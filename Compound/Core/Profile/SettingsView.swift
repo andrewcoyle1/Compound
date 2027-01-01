@@ -36,7 +36,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             Button("Find a Setting", systemImage: Symbol.search) { presenter.onFindPressed(nil) }
                 .buttonStyle(.platePrimaryWide)
         }

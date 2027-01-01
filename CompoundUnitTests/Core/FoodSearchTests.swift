@@ -124,6 +124,16 @@ struct FoodSearchTests {
         #expect(names(screen.search.ownResults) == ["Beef Chilli"])
     }
 
+    @Test("Test A Typo Still Finds A Saved Food")
+    func testATypoStillFindsASavedFood() {
+        let screen = makeScreen()
+        screen.interactor.foods = [food("Overnight Oats with Banana"), food("Banana"), food("Apple")]
+
+        screen.search.text = "bannana"
+
+        #expect(names(screen.search.ownResults) == ["Overnight Oats with Banana", "Banana"])
+    }
+
     /// Offline the remote search is not tried, and no alert rises per keystroke: the failed state
     /// says why the online results are missing.
     @Test("Test Offline The Remote Search Is Skipped And Marked Failed")

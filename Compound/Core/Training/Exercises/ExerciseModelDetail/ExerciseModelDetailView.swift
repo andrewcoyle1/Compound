@@ -36,7 +36,7 @@ struct ExerciseModelDetailView: View {
             about
         }
         .toolbar { toolbarContent }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .task { await presenter.onNextTask(exercise: exercise) }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
@@ -205,6 +205,7 @@ struct ExerciseModelDetailView: View {
             FootFigure(
                 figure: figure,
                 detail: next.change.map { String(localized: "to aim for next, \($0)") } ?? String(localized: "to aim for next"),
+                standsAlone: true,
                 method: workout.isDeloadCycle ? .mesocycleDeload : .smartProgression
             ) {
                 Button("See Workout") { presenter.onNextWorkoutPressed() }

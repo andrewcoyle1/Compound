@@ -134,7 +134,7 @@ struct WhoSeesView: View {
             muted
             blocked
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             Button("See It as a Friend Does", systemImage: Symbol.shown, action: presenter.onSeeAsFriendPressed).buttonStyle(.plateQuietWide)
         }
         .task { await presenter.onViewAppear() }

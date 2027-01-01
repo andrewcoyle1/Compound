@@ -91,21 +91,20 @@ class FoodsPresenter {
 
     var entries: [Entry] {
         let favourites = Set(interactor.foodLogSettings.favouriteFoodIds)
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let found = library.filter { food in
-            query.isEmpty || [food.name, food.brandName, food.description].contains { $0?.localizedStandardContains(query) == true }
-        }
-        let shown: [FoodModel]
+        let listed: [FoodModel]
         switch filter {
         case .all:
-            shown = found.sorted(by: Self.byName)
+            listed = library.sorted(by: Self.byName)
         case .favourites:
-            shown = found.filter { favourites.contains($0.id) }.sorted(by: Self.byName)
+            listed = library.filter { favourites.contains($0.id) }.sorted(by: Self.byName)
         case .mostEaten:
-            shown = found.filter { times($0) > 0 }.sorted {
+            listed = library.filter { times($0) > 0 }.sorted {
                 times($0) == times($1) ? Self.byName($0, $1) : times($0) > times($1)
             }
         }
+        let shown = FuzzySearch.narrow(
+            listed, to: searchText, order: filter == .mostEaten ? .asListed : .bestFirst, fields: \.searchFields
+        )
         let userId = interactor.currentUser?.userId
         return shown.map { food in
             Entry(

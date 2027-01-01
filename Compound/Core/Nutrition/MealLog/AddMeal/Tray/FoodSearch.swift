@@ -47,16 +47,15 @@ final class FoodSearch {
     var query: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// The user's own foods and recipes that match, foods by name or brand and recipes by name. They need
-    /// no connection.
+    /// no connection. Best first, typos forgiven.
     var ownResults: [RecentPick] {
         let query = query
         guard !query.isEmpty else { return [] }
         let showsBranded = interactor.foodLogSettings.showBrandedFoods
-        let foods = interactor.foods.filter {
-            (showsBranded || $0.brandName == nil)
-                && ($0.name.localizedStandardContains(query) || ($0.brandName?.localizedStandardContains(query) ?? false))
+        let foods = FuzzySearch.search(interactor.foods.filter { showsBranded || $0.brandName == nil }, for: query) {
+            [[$0.name], [$0.brandName ?? ""]]
         }
-        let recipes = interactor.userRecipeTemplates.filter { $0.name.localizedStandardContains(query) }
+        let recipes = FuzzySearch.search(interactor.userRecipeTemplates, for: query) { [[$0.name]] }
         return foods.prefix(Tray.mostMatches).map(RecentPick.food) + recipes.prefix(Tray.mostMatches).map(RecentPick.recipe)
     }
 

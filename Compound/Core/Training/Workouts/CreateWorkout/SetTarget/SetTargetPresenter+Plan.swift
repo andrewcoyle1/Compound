@@ -73,7 +73,7 @@ extension SetTargetPresenter {
     /// The planned alternatives the library knows, in the plan's order.
     var substitutes: [ExerciseModel] {
         let library = interactor.allExercises
-        return workingExercise.substituteExerciseIds.compactMap { id in library.first { $0.id == id } }
+        return workingExercise.alternativeIds.compactMap { id in library.first { $0.id == id } }
     }
 
     /// The picker shows the substitutions already chosen as ticked, adds what is ticked there, and

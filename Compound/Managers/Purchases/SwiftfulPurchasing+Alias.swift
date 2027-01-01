@@ -17,6 +17,12 @@ typealias MockPurchaseService = SwiftfulPurchasing.MockPurchaseService
 typealias StoreKitPurchaseService = SwiftfulPurchasing.StoreKitPurchaseService
 typealias RevenueCatPurchaseService = SwiftfulPurchasingRevenueCat.RevenueCatPurchaseService
 
+extension PurchaseProfileAttributes {
+    /// RevenueCat is told the user's id and nothing else. An empty value has it delete what it holds under
+    /// that name.
+    static let noneKept = PurchaseProfileAttributes(email: "", mixpanelDistinctId: "", firebaseAppInstanceId: "")
+}
+
 extension PurchaseLogType {
 
     var type: LogType {

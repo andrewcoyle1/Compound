@@ -169,6 +169,7 @@ struct LibrarySearchField: View {
     @Binding var text: String
 
     @FocusState private var isTyping: Bool
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     var body: some View {
         HStack(spacing: Spacing.s) {
@@ -191,8 +192,9 @@ struct LibrarySearchField: View {
         }
         .padding(.leading, Spacing.l)
         .padding(.trailing, text.isEmpty ? Spacing.l : 0)
-        .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)
-        .background(.quietFill, in: .capsule)
+        .frame(maxWidth: .infinity, minHeight: foldedHeight ?? PlateMetrics.action)
+        // Folded, the row beside the tab is the field.
+        .background(foldedHeight == nil ? Color.quietFill : .clear, in: .capsule)
         .contentShape(.capsule)
         .onTapGesture { isTyping = true }
     }

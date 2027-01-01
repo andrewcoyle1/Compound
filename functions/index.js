@@ -805,7 +805,7 @@ export const onUserDeleted = onDocumentDeleted(
         const comments = db.collection("workout_session_comments");
         const [
             followers, blockers, followRequests, likedSessions, commentsByUser, commentsOnSessions,
-            notifications, usernames, exercises, recipeTemplates, foods, owned, challenges,
+            notifications, usernames, exercises, recipeTemplates, foods, owned, challenges, invitedChallenges,
         ] = await Promise.all([
             paths(db.collection("users").where("following_ids", "array-contains", uid)),
             paths(db.collection("users").where("blocked_user_ids", "array-contains", uid)),
@@ -824,6 +824,7 @@ export const onUserDeleted = onDocumentDeleted(
                 ["reports", "reporter_id"], ["reports", "target_author_id"], ["moderation_queue", "target_author_id"],
             ].map(([collection, field]) => paths(db.collection(collection).where(field, "==", uid)))).then((lists) => lists.flat()),
             db.collection("challenges").where("member_ids", "array-contains", uid).select("owner_id").get().then((snap) => snap.docs),
+            paths(db.collection("challenges").where("invited_ids", "array-contains", uid)),
         ]);
         const ownChallenges = challenges.filter((doc) => doc.data().owner_id === uid);
 
@@ -840,6 +841,7 @@ export const onUserDeleted = onDocumentDeleted(
             comments: [...commentsByUser, ...commentsOnSessions],
             notifications, usernames, exercises, recipeTemplates, foods, owned,
             following: event.data?.data()?.following_ids,
+            invitedChallenges,
             joinedChallenges: challenges.filter((doc) => !ownChallenges.includes(doc)).map((doc) => doc.ref.path),
         });
         for (const writes of plan.batches) {
@@ -977,37 +979,45 @@ export const onReportCreated = onDocumentCreated(
 // ---------------------------------------------------------------------------
 
 import {
-    sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers, newChallengeMembers, buildChallengeAddedNotification,
-    withoutChallengeSession,
+    sessionJustEnded, activeChallengesFor, planChallengeProgress, newlyAsked, planAsking, buildChallengeInvitedNotification,
+    withoutChallengeSession, TOGETHER,
 } from "./lib.js";
 
-// The app offers only people who follow the owner back, but the rules cannot look up fifty members.
-// So anyone else the owner adds is taken out here, before they have any progress to show. The others are told,
-// which onActivityNotificationCreated turns into the push.
+// Everyone who follows `ownerId`: the only people they may ask into something.
+const followersOf = async (ownerId) => (await getFirestore().collection("users")
+    .where("following_ids", "array-contains", ownerId).select().get()).docs.map((doc) => doc.id);
+
+// Nobody is in a challenge until they say yes. Anyone its owner put straight into it, as the older apps do, is
+// asked instead, and only people who follow the owner are: the rules cannot look up fifty of them. Each is told
+// once, which onActivityNotificationCreated turns into the push.
 export const onChallengeMembersChanged = onDocumentWritten(
     { document: "challenges/{challengeId}", region: REGION },
     async (event) => {
-        const before = event.data?.before?.data();
         const after = event.data?.after?.data();
-        if (!after || uninvitedMembers(before, after, []).length === 0) return;
-        const followers = await getFirestore().collection("users")
-            .where("following_ids", "array-contains", after.owner_id).select().get();
-        const uninvited = uninvitedMembers(before, after, followers.docs.map((doc) => doc.id));
-        if (uninvited.length > 0) await event.data.after.ref.update({ member_ids: FieldValue.arrayRemove(...uninvited) });
+        const asking = after && newlyAsked(event.data.before?.data(), after);
+        if (!asking) return;
+        const db = getFirestore();
+        const { ref } = event.data.after;
+        const followers = await followersOf(after.owner_id);
+        const invited = await db.runTransaction(async (tx) => {
+            const current = (await tx.get(ref)).data();
+            if (!current) return [];
+            const { invited: people, ...lists } = planAsking(asking, current, followers);
+            tx.update(ref, lists);
+            return people;
+        });
 
-        const added = newChallengeMembers(before, after, uninvited);
         const endsAt = toDate(after.ends_at);
-        if (added.length === 0 || (endsAt && endsAt <= new Date())) return;
+        if (invited.length === 0 || (endsAt && endsAt <= new Date())) return;
         const { challengeId } = event.params;
-        const users = getFirestore().collection("users");
-        const owner = (await users.doc(after.owner_id).get()).data();
-        for (const memberId of added) {
+        const owner = (await db.collection("users").doc(after.owner_id).get()).data();
+        for (const memberId of invited) {
             try {
-                // create, not set: put back in after leaving, or by a retry, they aren't told twice.
-                await users.doc(memberId).collection("notifications").doc(`challenge_added_${challengeId}`)
-                    .create(buildChallengeAddedNotification(after, challengeId, owner, memberId));
+                // create, not set: asked again after leaving, or by a retry, they aren't told twice.
+                await db.collection("users").doc(memberId).collection("notifications").doc(`challenge_invited_${challengeId}`)
+                    .create(buildChallengeInvitedNotification(after, challengeId, owner, memberId));
             } catch (error) {
-                if (error.code !== 6) console.error(`Challenge ${challengeId}: could not tell ${memberId}: ${error.message}`); // 6 = ALREADY_EXISTS
+                if (error.code !== 6) console.error(`Challenge ${challengeId}: could not ask ${memberId}: ${error.message}`); // 6 = ALREADY_EXISTS
             }
         }
     }
@@ -1015,7 +1025,8 @@ export const onChallengeMembersChanged = onDocumentWritten(
 
 // When a member finishes a session, each running challenge they are in gains one session in
 // challenges/{id}/progress/{uid}, which only this function writes. Reaching the target writes a
-// challenge_complete notification, which onActivityNotificationCreated turns into the push. The
+// challenge_complete notification, which onActivityNotificationCreated turns into the push: for the one who
+// reached it in a race, for every member where the target is shared. The
 // counted session ids ride along in the progress doc, so a retried trigger does not count twice.
 export const onWorkoutSessionEndedForChallenges = onDocumentWritten(
     { document: "users/{uid}/workout_sessions/{sessionId}", region: REGION },
@@ -1031,16 +1042,26 @@ export const onWorkoutSessionEndedForChallenges = onDocumentWritten(
 
         const user = (await db.collection("users").doc(uid).get()).data();
         for (const challenge of challenges) {
-            const progressRef = db.collection("challenges").doc(challenge.id).collection("progress").doc(uid);
+            const everyones = db.collection("challenges").doc(challenge.id).collection("progress");
+            const progressRef = everyones.doc(uid);
             try {
                 await db.runTransaction(async (tx) => {
                     // Kept to themselves since, or deleted: then it counts for nobody else to see.
                     if (!(await tx.get(event.data.after.ref)).exists) return;
-                    const plan = planChallengeProgress(challenge, uid, sessionId, (await tx.get(progressRef)).data(), user);
+                    const own = (await tx.get(progressRef)).data();
+                    // Only who is in it now counts: the app adds up the same people.
+                    const others = challenge.kind === TOGETHER
+                        ? (await tx.get(everyones)).docs.filter((doc) => doc.id !== uid && challenge.member_ids.includes(doc.id)) : [];
+                    const plan = planChallengeProgress(challenge, uid, sessionId, own, user, new Date(),
+                        others.reduce((sum, doc) => sum + (doc.data().sessions ?? 0), 0));
                     if (!plan) return;
+                    const finishers = plan.completedFor.map((id) => db.collection("users").doc(id));
+                    const people = finishers.length > 1 ? await tx.getAll(...finishers) : [];
                     tx.set(progressRef, plan.progress);
-                    if (plan.notification) {
-                        tx.set(db.collection("users").doc(uid).collection("notifications").doc(plan.notificationId), plan.notification);
+                    for (const [index, ref] of finishers.entries()) {
+                        // Each person's own doing, so that muting whoever did the last one hides nothing.
+                        const named = people[index] ? { actor_id: ref.id, actor_name: userDisplayName(people[index].data()), session_author_id: ref.id } : {};
+                        tx.set(ref.collection("notifications").doc(plan.notificationId), { ...plan.notification, ...named });
                     }
                 });
             } catch (error) {

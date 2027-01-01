@@ -5,7 +5,7 @@ import {
     buildActivityPush, buildFollowAcceptedNotification, foodItems, labelPer100, newlyBlockedIds, normaliseName,
     planFollowAccepted, pushRecipientSettings, requireAuth, userDisplayName,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
-    deviceTokens, messagesForDevices, planDeadTokens, newChallengeMembers,
+    deviceTokens, messagesForDevices, planDeadTokens, newlyAsked, planAsking,
     buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, isNudgeOnCooldown,
     isStreakReminderDue, isWeeklyDigestDue, localTime, INTERRUPTION_LEVELS, formatLocKey, streakWeek,
     SOCIAL_PUSH_PREFERENCE_KEYS as SOCIAL_PUSH_PREFERENCE_KEYS_FOR_LEVELS, sessionPageContent, offProductToFood,
@@ -782,7 +782,7 @@ test("sessionPage: user text is escaped and non-https avatars are dropped", asyn
 test("likes and the weekly digest are passive; comments, mentions, follows, nudges and shares are active", () => {
     const level = (type) => buildActivityPush({ type, actor_name: "Jane" }, { fcm_token: "tok" }).apns.payload.aps["interruption-level"];
     assert.equal(level("like"), "passive");
-    for (const type of ["comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share", "challenge_added"]) {
+    for (const type of ["comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share", "challenge_invited"]) {
         assert.equal(level(type), "active", type);
     }
     // Every type that can push states a level.
@@ -1133,15 +1133,14 @@ test("a person with no name gets a key that can be translated", () => {
     assert.deepEqual(comment.locArgs, ["Nice"]);
 });
 
-test("a share says what was shared, and being added to a challenge says which", () => {
+test("a share says what was shared, and being asked into a challenge says by whom", () => {
     const body = (notification) => buildActivityPush({ actor_name: "Jane", ...notification }, { fcm_token: "tok" }).notification.body;
     assert.equal(body({ type: "share", comment_text: "Push Day" }), 'Jane shared "Push Day"');
     assert.equal(body({ type: "share" }), "Jane shared a workout");
-    assert.equal(body({ type: "challenge_added", comment_text: "12 in 30 days" }), 'Jane added you to "12 in 30 days"');
-    assert.equal(body({ type: "challenge_added" }), "Jane added you to a challenge");
+    assert.equal(body({ type: "challenge_invited" }), "Jane asks you to join a challenge");
     const push = buildActivityPush({ type: "share", share_id: "sh" }, { fcm_token: "tok" });
     assert.equal(push.data.share_id, "sh");
-    assert.equal(buildActivityPush({ type: "challenge_added", challenge_id: "c" }, { fcm_token: "tok", social_push_challenges: false }), null);
+    assert.equal(buildActivityPush({ type: "challenge_invited", challenge_id: "c" }, { fcm_token: "tok", social_push_challenges: false }), null);
 });
 
 test("pushes about one workout stack, and every push says when it is too late", () => {
@@ -1158,7 +1157,13 @@ test("pushes about one workout stack, and every push says when it is too late", 
         String(now.getTime() / 1000 + 86_400));
 });
 
-test("newChallengeMembers leaves out the owner, the uninvited and those already in", () => {
-    assert.deepEqual(newChallengeMembers(undefined, { owner_id: "o", member_ids: ["o", "a", "b"] }, ["b"]), ["a"]);
-    assert.deepEqual(newChallengeMembers({ member_ids: ["o", "a"] }, { owner_id: "o", member_ids: ["o", "a"] }, []), []);
+test("newlyAsked finds who a write puts in or asks, and planAsking asks only the owner's followers", () => {
+    const asking = newlyAsked(undefined, { owner_id: "o", member_ids: ["o", "a"], invited_ids: ["b", "x"] });
+    assert.deepEqual(asking, { put: ["a"], people: ["a", "b", "x"] });
+    assert.deepEqual(planAsking(asking, { member_ids: ["o", "a"], invited_ids: ["b", "x"] }, ["a", "b"]),
+        { member_ids: ["o"], invited_ids: ["a", "b"], invited: ["a", "b"] });
+    // Since taken back by the owner.
+    assert.deepEqual(planAsking(asking, { member_ids: ["o"] }, ["a", "b"]), { member_ids: ["o"], invited_ids: [], invited: [] });
+    assert.equal(newlyAsked({ member_ids: ["o"], invited_ids: ["a"] }, { owner_id: "o", member_ids: ["o", "a"], invited_ids: [] }), null);
+    assert.equal(newlyAsked({ member_ids: ["o", "a"] }, { owner_id: "o", member_ids: ["o", "a"] }), null);
 });

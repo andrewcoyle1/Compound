@@ -331,6 +331,50 @@ t("contract: a challenge is created by its owner and read by its members only", 
     await assertSucceeds(updateDoc(doc(db(FRIEND), `challenges/${full.id}`), { member_ids: arrayRemove(FRIEND) }));
 });
 
+t("challenges: nobody is in one without their own yes", async () => {
+    const challenge = { ...contractFixture("challenge"), member_ids: [ACTOR], invited_ids: [FRIEND, BOB], ends_at: later(5) };
+    const path = `challenges/${challenge.id}`;
+    const ref = (as) => doc(db(as), path);
+    await seed(path, challenge);
+    await seed(`${path}/progress/${ACTOR}`, contractFixture("challenge_progress"));
+    await seed("challenges/older", { ...contractFixture("challenge", "minimal"), id: "older", member_ids: [ACTOR] });
+    // Whoever is asked reads what they are asked, and nobody's count.
+    await assertSucceeds(getDoc(ref(FRIEND)));
+    await assertFails(getDoc(ref(MALLORY)));
+    await assertFails(getDoc(doc(db(FRIEND), `${path}/progress/${ACTOR}`)));
+    for (const field of ["member_ids", "invited_ids"]) {
+        await assertSucceeds(getDocs(query(collection(db(FRIEND), "challenges"), where(field, "array-contains", FRIEND))));
+        await assertFails(getDocs(query(collection(db(FRIEND), "challenges"), where(field, "array-contains", BOB))));
+    }
+    // Not by the owner, not for someone else, and not by someone nobody asked.
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, FRIEND] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: [ACTOR, FRIEND, BOB], invited_ids: [] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: [ACTOR, FRIEND] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: [FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(MALLORY), { member_ids: [ACTOR, MALLORY], invited_ids: [FRIEND, BOB] }));
+    await assertSucceeds(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND), invited_ids: arrayRemove(FRIEND) }));
+    await assertSucceeds(getDoc(doc(db(FRIEND), `${path}/progress/${ACTOR}`)));
+    // What it is can't be changed, and the owner may take an invitation back.
+    await assertFails(updateDoc(ref(ACTOR), { kind: "race" }));
+    await assertFails(updateDoc(ref(ACTOR), { target_sessions: 2 }));
+    await assertSucceeds(updateDoc(ref(ACTOR), { invited_ids: [] }));
+    await assertFails(updateDoc(ref(BOB), { member_ids: arrayUnion(BOB), invited_ids: [] }));
+    // Too late for one that is over.
+    await seed(path, { ...challenge, ends_at: later(-1) });
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND), invited_ids: arrayRemove(FRIEND) }));
+});
+
+t("challenges: one is created with a kind it can have, its owner in it, and fifty people at most", async () => {
+    const challenge = { ...contractFixture("challenge"), member_ids: [ACTOR], invited_ids: [FRIEND] };
+    const create = (change) => setDoc(doc(db(ACTOR), `challenges/${challenge.id}`), { ...challenge, ...change });
+    await assertFails(create({ kind: "league" }));
+    await assertFails(create({ invited_ids: [ACTOR] }));
+    await assertFails(create({ invited_ids: FRIEND }));
+    await assertFails(create({ invited_ids: Array.from({ length: 50 }, (_, index) => `u${index}`) }));
+    await assertSucceeds(create({}));
+});
+
 t("contract: challenge progress is read by members and written by no client", async () => {
     const challenge = contractFixture("challenge");
     const path = `challenges/${challenge.id}/progress/${FRIEND}`;
@@ -431,7 +475,7 @@ test("functions read only fields the social fixtures have", () => {
     assertKeysIn(["hidden"], "session_comment");
     assertKeysIn(["hidden", "ended_at", "is_rest_day", "deleted_at"], "workout_session");
     // onWorkoutSessionEndedForChallenges, activeChallengesFor, planChallengeProgress.
-    assertKeysIn(["id", "starts_at", "ends_at", "member_ids", "target_sessions", "title"], "challenge");
+    assertKeysIn(["id", "starts_at", "ends_at", "member_ids", "target_sessions", "title", "kind", "invited_ids"], "challenge");
     assertKeysIn(["sessions"], "challenge_progress");
     // acceptInvite, planInviteAcceptance.
     assertKeysIn(["inviter_id", "uses", "max_uses"], "invite");

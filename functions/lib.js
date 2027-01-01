@@ -53,7 +53,7 @@ export const SOCIAL_PUSH_PREFERENCE_KEYS = {
     follow_request: "social_push_follows",
     share: "social_push_shares",
     challenge_complete: "social_push_challenges",
-    challenge_added: "social_push_challenges",
+    challenge_invited: "social_push_challenges",
 };
 
 // The token and preferences moved from the public user doc to users/{uid}/private/settings. Each
@@ -119,7 +119,7 @@ export const INTERRUPTION_LEVELS = {
     nudge: "active",
     share: "active",
     challenge_complete: "active",
-    challenge_added: "active",
+    challenge_invited: "active",
 };
 
 // How long APNs keeps trying a phone that is off. Without it, that is up to a month.
@@ -158,8 +158,8 @@ export function activityAlert(notification) {
     case "follow_request": return by("%@ wants to follow you");
     // comment_text: the name of the workout or plan.
     case "share": return preview ? by("%@ shared \"%@\"", preview) : by("%@ shared a workout");
+    case "challenge_invited": return by("%@ asks you to join a challenge");
     // comment_text: the challenge's title.
-    case "challenge_added": return preview ? by("%@ added you to \"%@\"", preview) : by("%@ added you to a challenge");
     case "challenge_complete":
         return notification.comment_text
             ? { key: "You finished %@", args: [notification.comment_text] }
@@ -538,6 +538,7 @@ export function planUserDeletion(uid, lists = {}) {
     for (const path of lists.owned ?? []) remove(path);
     // A challenge someone else runs goes on without them.
     pull(lists.joinedChallenges, "member_ids");
+    pull(lists.invitedChallenges, "invited_ids");
     for (const path of new Set(lists.joinedChallenges ?? [])) remove(`${path}/progress/${uid}`);
 
     const batches = [];
@@ -628,22 +629,31 @@ export function activeChallengesFor(challenges, uid, endedAt) {
     });
 }
 
+// The `kind` of a challenge with one target between everyone. Any other, or none, is a race.
+export const TOGETHER = "together";
+
 // One member's progress write for one finished session, or null when that session was already
 // counted (a trigger retry). `progress` is the current progress doc or undefined. When this session
 // takes the member to the target, `notification` is the challenge_complete doc for
 // users/{uid}/notifications/{notificationId}, in the shape FirebaseActivityNotificationService parses.
-export function planChallengeProgress(challenge, uid, sessionId, progress, user, now = new Date()) {
+// A challenge together has one target for everyone: `othersSessions` is what the other members have done, a full
+// bar counts no more, and the last workout finishes it for everybody in `completedFor`.
+export function planChallengeProgress(challenge, uid, sessionId, progress, user, now = new Date(), othersSessions = 0) {
     const counted = progress?.session_ids ?? [];
     if (counted.includes(sessionId)) return null;
-    const previous = progress?.sessions ?? 0;
-    const sessions = previous + 1;
+    const isTogether = challenge.kind === TOGETHER;
+    const own = progress?.sessions ?? 0;
+    const previous = isTogether ? own + othersSessions : own;
     const target = challenge.target_sessions ?? 0;
+    if (isTogether && previous >= target) return null;
     const plan = {
-        progress: { sessions, updated_at: now, session_ids: [...counted, sessionId] },
+        progress: { sessions: own + 1, updated_at: now, session_ids: [...counted, sessionId] },
         notificationId: null,
         notification: null,
+        completedFor: [],
     };
-    if (target > 0 && previous < target && sessions >= target) {
+    if (target > 0 && previous < target && previous + 1 >= target) {
+        plan.completedFor = isTogether ? [...new Set(challenge.member_ids ?? [])] : [uid];
         plan.notificationId = `challenge_complete_${challenge.id}`;
         plan.notification = {
             type: "challenge_complete",
@@ -690,28 +700,37 @@ export function normaliseInviteCode(raw) {
     return [...code].every((c) => INVITE_CODE_ALPHABET.includes(c)) ? code : null;
 }
 
-// The people a write to a challenge added who do not follow its owner, so never agreed to be in it.
-// Someone already in it stays, whoever they follow now.
-export function uninvitedMembers(before, after, followerIds) {
-    const known = new Set([...(before?.member_ids ?? []), ...followerIds, after?.owner_id]);
-    return (after?.member_ids ?? []).filter((id) => !known.has(id));
+// What a write to a challenge (or a group) asks of people, or null when it asks nobody anything new. Everyone it
+// put in member_ids or invited_ids is someone to ask, except one who was asked already and moved themselves,
+// which the rules let only that person do. Someone already in it stays, whoever they follow now.
+export function newlyAsked(before, after) {
+    const was = new Set([...(before?.member_ids ?? []), ...(before?.invited_ids ?? []), after?.owner_id]);
+    const put = (after?.member_ids ?? []).filter((id) => !was.has(id));
+    const asked = (after?.invited_ids ?? []).filter((id) => !was.has(id));
+    const people = [...new Set([...put, ...asked])];
+    return people.length > 0 ? { put, people } : null;
 }
 
-// The people a write to a challenge really added: not its owner, and not the `uninvited`.
-export function newChallengeMembers(before, after, uninvited) {
-    const passed = new Set([...(before?.member_ids ?? []), ...uninvited, after?.owner_id]);
-    return [...new Set(after?.member_ids ?? [])].filter((id) => !passed.has(id));
+// The lists of `current` once `people` are asked and not in it: only those who follow the owner, so that a
+// stranger can't be asked. `invited` are the ones who really were.
+export function planAsking({ put, people }, current, followerIds) {
+    const followers = new Set(followerIds);
+    const members = (current?.member_ids ?? []).filter((id) => !put.includes(id));
+    const waiting = (current?.invited_ids ?? []).filter((id) => !people.includes(id));
+    const listed = new Set([...(current?.member_ids ?? []), ...(current?.invited_ids ?? [])]);
+    const invited = people.filter((id) => followers.has(id) && listed.has(id) && !members.includes(id));
+    return { member_ids: members, invited_ids: [...waiting, ...invited], invited };
 }
 
-// users/{memberId}/notifications/challenge_added_{id}: the owner put them in a challenge.
-export function buildChallengeAddedNotification(challenge, challengeId, owner, memberId, now = new Date()) {
+// users/{memberId}/notifications/challenge_invited_{id}: the owner asks them to join. Without the title, which
+// is the owner's words.
+export function buildChallengeInvitedNotification(challenge, challengeId, owner, memberId, now = new Date()) {
     const notification = {
-        type: "challenge_added",
+        type: "challenge_invited",
         actor_id: challenge.owner_id,
         actor_name: userDisplayName(owner),
         session_id: "",
         session_author_id: memberId,
-        comment_text: challenge.title ?? "",
         challenge_id: challengeId,
         date_created: now,
         is_read: false,

@@ -668,17 +668,24 @@ service cloud.firestore {
     }
 
     // MARK: - Challenges
-    // challenges/{id}: members read; the owner creates it (as a member) and may edit the title and
-    // members; any member may take only themselves out. progress/{uid} is written only by the
-    // onWorkoutSessionEndedForChallenges Cloud Function (the Admin SDK bypasses these rules).
+    // challenges/{id}: members and the people asked (invited_ids) read it; the owner creates it (as a member)
+    // and may edit the title, who is in it and who is asked. Nobody is in it without their own yes: only the
+    // person asked moves themselves from invited_ids to member_ids, and onChallengeMembersChanged moves anyone
+    // the owner put straight into member_ids (an older app) back to invited_ids. Any member may take only
+    // themselves out. `kind` is 'together' (one target for everyone) or a race, and is never changed.
+    // progress/{uid} is written only by the functions (the Admin SDK bypasses these rules), and read by members.
     match /challenges/{challenge_id} {
       function isValidChallenge(data) {
         return data.title is string && data.title.size() > 0 && data.title.size() <= 60
-            && data.member_ids is list && data.member_ids.size() <= 50
-            && data.owner_id in data.member_ids;
+            && data.member_ids is list && invited(data) is list
+            && data.member_ids.size() + invited(data).size() <= 50
+            && data.owner_id in data.member_ids && !(data.owner_id in invited(data))
+            && data.get('kind', 'race') in ['race', 'together'];
       }
+      function invited(data) { return data.get('invited_ids', []); }
 
-      allow read: if isAuthed() && request.auth.uid in resource.data.member_ids;
+      // Not through invited(): a list query has to name the field itself.
+      allow read: if isAuthed() && (request.auth.uid in resource.data.member_ids || request.auth.uid in resource.data.invited_ids);
       allow create: if isAuthed()
                     && request.resource.data.id == challenge_id
                     && request.resource.data.owner_id == request.auth.uid
@@ -692,8 +699,15 @@ service cloud.firestore {
                     && request.resource.data.date_created is timestamp;
       allow update: if isAuthed() && (
         (resource.data.owner_id == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'member_ids'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'member_ids', 'invited_ids'])
+          && !request.resource.data.member_ids.toSet().hasAny(invited(resource.data).toSet().difference(resource.data.member_ids.toSet()))
           && isValidChallenge(request.resource.data))
+        ||
+        (request.auth.uid in invited(resource.data) && request.time < resource.data.ends_at
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids', 'invited_ids'])
+          && request.resource.data.member_ids.toSet() == resource.data.member_ids.toSet().union([request.auth.uid].toSet())
+          && request.resource.data.member_ids.size() <= 50
+          && request.resource.data.invited_ids.toSet() == invited(resource.data).toSet().difference([request.auth.uid].toSet()))
         ||
         (request.auth.uid in resource.data.member_ids
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids'])

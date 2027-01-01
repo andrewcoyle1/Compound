@@ -209,6 +209,8 @@ struct SocialFeedPresenterTests {
         // MARK: - Challenges
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { shown.append("challenge:\(delegate.challenge.id)") }
         func showCreateChallengeView() { shown.append("createChallenge") }
+        func showNewGroupView(delegate: NewGroupDelegate) { shown.append("newGroup:\(delegate.group?.id ?? "")") }
+        func showGroupInvitationView(delegate: GroupInvitationDelegate) { shown.append("groupInvitation:\(delegate.group.id)") }
         func showFindPeopleView() { shown.append("findPeople") }
         func showInviteFriendView() { shown.append("inviteFriend") }
         func showInviteCodeView() { shown.append("inviteCode") }

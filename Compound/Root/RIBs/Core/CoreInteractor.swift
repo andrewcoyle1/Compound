@@ -68,6 +68,7 @@ struct CoreInteractor: GlobalInteractor {
     // MARK: - Challenges
     let challengeManager: ChallengeManager
     let friendStatusManager: FriendStatusManager
+    let groupManager: GroupManager
     // MARK: - Invites
     let inviteManager: InviteManager
     // MARK: - ProgressPhotos
@@ -131,6 +132,7 @@ struct CoreInteractor: GlobalInteractor {
         // MARK: - Challenges
         self.challengeManager = container.resolve(ChallengeManager.self)!
         self.friendStatusManager = container.resolve(FriendStatusManager.self)!
+        self.groupManager = container.resolve(GroupManager.self)!
         // MARK: - Invites
         self.inviteManager = container.resolve(InviteManager.self)!
         // MARK: - ProgressPhotos

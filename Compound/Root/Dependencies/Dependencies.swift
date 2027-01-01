@@ -1214,6 +1214,14 @@ struct Dependencies {
         }
         container.register(FriendStatusManager.self, service: FriendStatusManager(service: friendStatusService))
 
+        let groupService: GroupService
+        if case .mock = config {
+            groupService = MockGroupService()
+        } else {
+            groupService = FirebaseGroupService()
+        }
+        container.register(GroupManager.self, service: GroupManager(service: groupService))
+
         // MARK: - Invites
         let inviteService: InviteService
         if case .mock = config {

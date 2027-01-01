@@ -14,7 +14,8 @@ language. Somebody without a name has keys of their own, because a name is an ar
 | Follow request | the Notifications screen | `social_push_follows` |
 | Nudge | Today | `social_push_nudges` |
 | Something shared | what was shared | `social_push_shares` |
-| Challenge finished, added to a challenge | the challenge | `social_push_challenges` |
+| Challenge finished, asked into one | the challenge, or the question | `social_push_challenges` |
+| Asked into a group | the question, or the group on Social once joined | `social_push_challenges` |
 | Streak reminder, "Your Week" | Training | `social_push_streak_reminder`, off until chosen |
 | Weekly digest, Sunday evening | Social | `social_push_weekly_digest`, off until chosen |
 

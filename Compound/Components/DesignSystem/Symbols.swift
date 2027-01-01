@@ -139,6 +139,8 @@ enum Symbol {
     static let sendPlan = "paperplane"
     static let inviteCode = "ticket"
     static let challenge = "flag.checkered"
+    /// Somebody asked who hasn't answered.
+    static let waiting = "hourglass"
     static let roadmap = "map"
     static let knowledgeBase = "lightbulb"
     static let tutorials = "graduationcap"

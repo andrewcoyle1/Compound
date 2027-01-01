@@ -220,6 +220,10 @@ struct NotificationsView: View {
             return notification.challengeCompleteTitle
         case .challengeAdded:
             return notification.challengeAddedTitle
+        case .challengeInvited:
+            return notification.challengeInvitedTitle
+        case .groupInvited:
+            return notification.groupInvitedTitle
         }
     }
 

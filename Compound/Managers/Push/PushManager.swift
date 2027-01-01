@@ -147,7 +147,7 @@ class PushManager {
     /// Types the Cloud Functions send for social activity (`data.type` in `functions/lib.js`).
     nonisolated static let socialPushTypes: Set<String> = [
         "like", "comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share",
-        "challenge_complete", "challenge_added"
+        "challenge_complete", "challenge_added", "challenge_invited", "group_invited"
     ]
 
     /// How a notification shows while the app is in front. Social activity already appears in the
@@ -299,7 +299,9 @@ enum RemotePushCopy {
             String(localized: "Someone shared \"\(words)\""),
             String(localized: "Someone shared a workout"),
             String(localized: "Someone added you to \"\(words)\""),
-            String(localized: "Someone added you to a challenge")
+            String(localized: "Someone added you to a challenge"),
+            String(localized: "Someone asks you to join a challenge"),
+            String(localized: "Someone asks you to join a group")
         ]
     }
 }

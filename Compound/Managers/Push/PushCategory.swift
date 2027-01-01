@@ -19,6 +19,8 @@ enum PushCategory: String, CaseIterable {
     case share = "social_share"
     case challengeComplete = "social_challenge_complete"
     case challengeAdded = "social_challenge_added"
+    case challengeInvited = "social_challenge_invited"
+    case groupInvited = "social_group_invited"
     case streakReminder = "streak_reminder"
     case weeklyDigest = "weekly_digest"
 
@@ -33,7 +35,8 @@ enum PushCategory: String, CaseIterable {
         case .nudge: String(localized: "A nudge to train")
         case .share: String(localized: "A friend shared something")
         case .challengeComplete: String(localized: "Challenge finished")
-        case .challengeAdded: String(localized: "New challenge")
+        case .challengeAdded, .challengeInvited: String(localized: "New challenge")
+        case .groupInvited: String(localized: "New group")
         case .streakReminder, .weeklyDigest: String(localized: "About your week")
         }
     }

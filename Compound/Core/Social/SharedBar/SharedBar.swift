@@ -41,12 +41,17 @@ struct SharedBar: Equatable {
     /// The color of each friend on a break, who has no plates here, so that it stays theirs.
     var awayHues: [String: Int] = [:]
     var isReaderAway = false
+    /// One number between everyone, in a challenge done together, in place of each person's own goal.
+    var target: Int?
 
     func hue(of id: String) -> Int? { people.first { $0.id == id }?.hue ?? awayHues[id] }
 
-    var total: Int { people.reduce(0) { $0 + $1.goal } }
+    var total: Int { target ?? people.reduce(0) { $0 + $1.goal } }
     var missing: Int { max(total - plates.count, 0) }
-    var isFull: Bool { !people.isEmpty && people.allSatisfy { $0.isDone } }
+    var isFull: Bool {
+        guard let target else { return !people.isEmpty && people.allSatisfy { $0.isDone } }
+        return plates.count >= target
+    }
     var isEmpty: Bool { plates.isEmpty }
 
     /// - Parameters:

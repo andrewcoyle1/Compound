@@ -28,6 +28,12 @@ class SocialPresenter {
     /// Whose last workout is on the card, once a face has been tapped.
     var pickedPersonId: String?
 
+    /// The group in place of the reader's own bar, and the face tapped in it.
+    var pickedGroupId: String?
+    var pickedGroupPersonId: String?
+    /// Members of a group the reader doesn't follow.
+    var groupUsers: [String: UserModel] = [:]
+
     /// The answer just given to who sees the workouts, until the profile carries it.
     private var pickedPrivacy: Bool?
 
@@ -116,7 +122,7 @@ class SocialPresenter {
         }
     }
 
-    /// A push tap about a person, something shared or a challenge. Best effort, as above.
+    /// A push tap about a person, something shared, a challenge or a group. Best effort, as above.
     func onOpenFriendsItemReceived(_ notification: Notification) {
         guard let userInfo = notification.userInfo, let link = DeepLink(pushUserInfo: userInfo) else { return }
         Task {
@@ -140,6 +146,8 @@ class SocialPresenter {
             ))
         case .challenge(let id):
             router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: try await interactor.fetchChallenge(id: id)))
+        case .group(let id):
+            try await open(groupId: id)
         default: break
         }
     }
@@ -323,6 +331,8 @@ extension SocialPresenter {
         let challenge: ChallengeModel
         let daysLeft: Int
         let mySessions: Int
+        /// The reader's own in a race, and everyone's where there is one target.
+        let done: Int
         let topThree: [ChallengeStandings.Entry]
 
         var id: String { challenge.id }
@@ -344,6 +354,9 @@ extension SocialPresenter {
                     challenge: challenge,
                     daysLeft: challenge.daysLeft(from: now),
                     mySessions: readerId.flatMap { progress[$0] } ?? 0,
+                    done: challenge.isTogether
+                        ? SharedBar.together(challenge, progress: progress, readerId: readerId).plates.count
+                        : readerId.flatMap { progress[$0] } ?? 0,
                     topThree: Array(ChallengeStandings.entries(for: challenge, progress: progress, users: users).prefix(3))
                 )
             }
@@ -351,7 +364,20 @@ extension SocialPresenter {
 
     /// Shown once there is a circle to challenge, or a challenge someone else started.
     var showsChallengesSection: Bool {
-        !challengeCards.isEmpty || !circleMembers.isEmpty
+        !challengeCards.isEmpty || !circleMembers.isEmpty || !invitations.isEmpty || !groupInvitations.isEmpty
+    }
+
+    /// Challenges waiting for the reader's yes or no.
+    var invitations: [ChallengeModel] { interactor.challengeInvitations }
+
+    func askedBy(_ ownerId: String) -> String {
+        let name = interactor.followingUsers.first { $0.userId == ownerId }?.firstNameCalculated ?? String(localized: "Someone")
+        return String(localized: "\(name) asks you to join")
+    }
+
+    func onInvitationPressed(_ challenge: ChallengeModel) {
+        interactor.trackEvent(eventName: "SocialView_Invitation_Press", parameters: nil, type: .analytic)
+        router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: challenge))
     }
 
     func loadChallenges() async {

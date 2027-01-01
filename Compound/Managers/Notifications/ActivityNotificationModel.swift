@@ -34,6 +34,11 @@ struct ActivityNotificationModel: Identifiable {
         /// A friend put the user in their challenge. Written by `onChallengeMembersChanged` with the owner as
         /// the actor; `challengeId` is the challenge and `commentText` its title.
         case challengeAdded = "challenge_added"
+        /// A friend asks the user into their challenge, which they are in once they say yes. Written as
+        /// `challengeAdded` was, which the server no longer sends.
+        case challengeInvited = "challenge_invited"
+        /// A friend asks the user into a group. Written by `onGroupChanged`; `groupId` is the group.
+        case groupInvited = "group_invited"
     }
 
     let id: String
@@ -53,8 +58,10 @@ struct ActivityNotificationModel: Identifiable {
     /// A `.comment` that answers the recipient's own comment rather than one on their workout.
     var isReply: Bool = false
     // MARK: - Challenges
-    /// The `challenges/{id}` document behind a `.challengeComplete` or `.challengeAdded` notification; nil otherwise.
+    /// The `challenges/{id}` document behind a notification about a challenge; nil otherwise.
     var challengeId: String?
+    /// The `groups/{id}` document behind a `.groupInvited` notification; nil otherwise.
+    var groupId: String?
 }
 
 extension ActivityNotificationModel {
@@ -75,6 +82,10 @@ extension ActivityNotificationModel {
         guard let commentText else { return String(localized: "\(actorDisplayName) added you to a challenge") }
         return String(localized: "\(actorDisplayName) added you to \"\(commentText)\"")
     }
+
+    var challengeInvitedTitle: String { String(localized: "\(actorDisplayName) asks you to join a challenge") }
+
+    var groupInvitedTitle: String { String(localized: "\(actorDisplayName) asks you to join a group") }
 
     var challengeCompleteTitle: String {
         guard let commentText else { return String(localized: "You finished a challenge") }

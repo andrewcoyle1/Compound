@@ -62,6 +62,12 @@ enum CircleWords {
         String(localized: "\(bar.plates.count) of \(bar.total) workouts") + ", " + company(bar)
     }
 
+    /// "Maya, Priya and Tom", or the first two and how many more.
+    static func list(_ names: [String], most: Int = 3) -> String {
+        guard names.count > most else { return names.formatted(.list(type: .and)) }
+        return (Array(names.prefix(most - 1)) + [String(localized: "\(names.count - most + 1) more")]).formatted(.list(type: .and))
+    }
+
     /// Who cheered: the people the reader knows by name, then how many more. The reader is "you", last.
     static func cheers(_ names: [String], isCheered: Bool, others: Int) -> String {
         var parts = names

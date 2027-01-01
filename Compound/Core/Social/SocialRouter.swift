@@ -22,6 +22,9 @@ protocol SocialRouter: GlobalRouter, InviteAcceptRouter, WorkoutSessionRowRouter
     // MARK: - Challenges
     func showChallengeDetailView(delegate: ChallengeDetailDelegate)
     func showCreateChallengeView()
+    // MARK: - Groups
+    func showNewGroupView(delegate: NewGroupDelegate)
+    func showGroupInvitationView(delegate: GroupInvitationDelegate)
 }
 
 extension CoreRouter: SocialRouter { }

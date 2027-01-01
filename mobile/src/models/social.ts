@@ -38,6 +38,7 @@ export const activityNotification = model({
   shareId: lenient(string),
   isReply: trueOrOmitted,
   challengeId: lenient(string),
+  groupId: lenient(string),
 });
 
 export const sessionComment = model({

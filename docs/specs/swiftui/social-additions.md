@@ -43,3 +43,29 @@ It leads with their week, "3rd of 4", and never with the weight.
 
 `FriendsBar` is on the page after the summary when at least one friend is on the bar: "Your plate is on: 9 of 16", and
 who still has some to go. A workout kept private says only that the bar hasn't changed.
+
+## A challenge together
+
+- **Two kinds.** `kind: "together"` is one target between everyone. Without it, a challenge is a race, as every older one
+  is, and as an older version of the app shows both. The server completes a shared one once, from the sum.
+- **Asked first.** A challenge starts with only its owner in it. The others are in `invited_ids` until they say yes, and
+  only they can move themselves. A no is kept in the private settings (`declined_invitations`), so nobody is told: the
+  owner keeps seeing "asked". Older apps still add people outright, and the server turns that into asking.
+- **No ranking.** The bar has a plate for each workout in its owner's color, and no count beside a name. The server keeps
+  how many each person did and not in which order, so the plates take turns (`SharedBar.together`).
+- **What is left** is set beside each person's weekly goal (`TogetherMaths`), and asks for no more than one workout a day.
+- It names itself: "24 Together", or "8 in 2 weeks" for a race.
+- Someone who leaves a shared challenge takes their plates with them.
+
+## Groups
+
+- **Where they are.** `groups/{id}`: a name, an owner, `member_ids` and `invited_ids`, eight people across both. Each
+  member writes `groups/{id}/weeks/{uid}`: when they trained this week, and their goal. That is all the others learn.
+- **A group widens nothing else.** Who can open whose workouts, and who can nudge whom, is as it was. A workout kept
+  private isn't in the week.
+- **The week is written** when a workout is finished (`putOnGroupBars`) and when Social loads, and only when it changed.
+- **On Social** the name of what is on screen opens the others, once there is a group. The one on screen isn't kept
+  between launches.
+- **Leaving** tells nobody. A group passes to whoever has been in it longest when its owner leaves, and goes with its last
+  member. A block between two people in one takes out the one blocked where the blocker owns it, else the
+  blocker.

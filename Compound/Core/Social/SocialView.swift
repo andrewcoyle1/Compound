@@ -21,6 +21,7 @@ struct SocialView: View {
 
     var body: some View {
         let page = presenter.page()
+        let group = presenter.groupPage()
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 if presenter.asksWhoSees {
@@ -29,7 +30,9 @@ struct SocialView: View {
                 if presenter.needsUsername {
                     UsernameBannerView { presenter.onPickUsernamePressed() }
                 }
-                if let page, !presenter.isFeedLoading {
+                if let group {
+                    GroupView(presenter: presenter, page: group)
+                } else if let page, !presenter.isFeedLoading {
                     top(page)
                     card(page)
                     extras(page)
@@ -40,16 +43,19 @@ struct SocialView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
-            .reducedMotionAnimation(.plate, value: page?.phase)
+            .reducedMotionAnimation(.plate, value: group.map { $0.group.id + ($0.picked?.person.id ?? "") } ?? page?.phase)
         }
         .scrollIndicators(.hidden)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .navigationTitle("Social")
+        .navigationTitle(Text(verbatim: presenter.pageTitle))
         .toolbarTitleDisplayMode(.inlineLarge)
+        .modifier(GroupTitleMenu(presenter: presenter))
         .toolbar { toolbarContent(page) }
-        .footCard(phase: page?.phase, foldsBesideTab: true) {
-            if let page, !presenter.isFeedLoading { foot(page) }
+        .footCard(phase: group.map { "group-" + ($0.picked?.person.id ?? "") } ?? page?.phase, foldsBesideTab: true) {
+            if let group {
+                groupFoot(group)
+            } else if let page, !presenter.isFeedLoading { foot(page) }
         }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
@@ -65,6 +71,7 @@ struct SocialView: View {
             await presenter.loadStatuses()
             await presenter.loadNotifications()
             await presenter.loadChallenges()
+            await presenter.loadGroups()
         }
     }
 
@@ -202,16 +209,31 @@ struct SocialView: View {
         }
         if presenter.showsChallengesSection {
             PlateGrid {
+                ForEach(presenter.groupInvitations) { group in
+                    PlateCard(
+                        title: group.name, detail: presenter.askedBy(group.ownerId),
+                        action: { presenter.onGroupInvitationPressed(group) }
+                    )
+                }
+                ForEach(presenter.invitations) { challenge in
+                    PlateCard(
+                        title: challenge.title, detail: presenter.askedBy(challenge.ownerId),
+                        action: { presenter.onInvitationPressed(challenge) }
+                    )
+                }
                 ForEach(presenter.challengeCards) { card in
                     PlateCard(
                         title: card.challenge.title,
-                        figure: card.mySessions.formatted(),
+                        figure: card.done.formatted(),
                         unit: String(localized: "of \(card.challenge.targetSessions)"),
                         detail: String(localized: "\(card.daysLeft) days left"),
                         action: { presenter.onChallengePressed(card) }
                     )
                 }
                 AddPlate(title: String(localized: "New Challenge"), symbol: Symbol.challenge) { presenter.onCreateChallengePressed() }
+                if presenter.offersGroup {
+                    AddPlate(title: String(localized: "New Group"), symbol: Symbol.friends) { presenter.onNewGroupPressed() }
+                }
             }
         }
         PlateGrid {
@@ -225,6 +247,16 @@ struct SocialView: View {
     }
 
     // MARK: - The foot
+
+    @ViewBuilder
+    private func groupFoot(_ page: GroupPage) -> some View {
+        if let card = page.picked, let offer = presenter.followOffer(for: card) {
+            Button(offer.title, systemImage: Symbol.addFriend) { presenter.onFollowPressed(offer.user) }
+                .buttonStyle(.plateQuietWide)
+        } else {
+            StartTodayButton(today: today)
+        }
+    }
 
     @ViewBuilder
     private func foot(_ page: SocialPage) -> some View {
@@ -333,6 +365,19 @@ struct SocialView: View {
                 imageUrl: presenter.userImageUrl
             )
             .matchedTransitionSource(id: profileTransitionId, in: namespace)
+        }
+    }
+}
+
+/// Nothing to switch to, and no menu, until there is a group.
+private struct GroupTitleMenu: ViewModifier {
+    let presenter: SocialPresenter
+
+    func body(content: Content) -> some View {
+        if presenter.groups.isEmpty {
+            content
+        } else {
+            content.toolbarTitleMenu { GroupMenu(presenter: presenter) }
         }
     }
 }

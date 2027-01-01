@@ -49,10 +49,12 @@ struct DeleteAccountView: View {
             .padding(PlateMetrics.padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .plateSurface()
-            ChoiceRow(
-                title: String(localized: "Take a copy first"), detail: String(localized: "yours to keep"),
-                symbol: Symbol.spreadsheet, isPicked: false, action: presenter.onTakeCopyPressed
-            )
+            if presenter.canTakeCopy {
+                ChoiceRow(
+                    title: String(localized: "Take a copy first"), detail: String(localized: "yours to keep"),
+                    symbol: Symbol.spreadsheet, isPicked: false, action: presenter.onTakeCopyPressed
+                )
+            }
             ChoiceRow(
                 title: String(localized: "Manage Subscription"),
                 detail: String(localized: "Your subscription is billed by Apple and is not canceled by deleting your account. Cancel it here first if you do not want to be charged again."),
@@ -97,11 +99,12 @@ struct DeleteAccountView: View {
 }
 
 extension CoreBuilder {
-    func deleteAccountView(router: AnyRouter) -> some View {
+    func deleteAccountView(router: AnyRouter, delegate: DeleteAccountDelegate = DeleteAccountDelegate()) -> some View {
         DeleteAccountView(
             presenter: DeleteAccountPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, builder: self)
+                router: CoreRouter(router: router, builder: self),
+                delegate: delegate
             )
         )
     }
@@ -109,8 +112,12 @@ extension CoreBuilder {
 
 extension CoreRouter {
     func showDeleteAccountView() {
+        showDeleteAccountView(delegate: DeleteAccountDelegate())
+    }
+
+    func showDeleteAccountView(delegate: DeleteAccountDelegate) {
         router.showScreen(.push) { router in
-            builder.deleteAccountView(router: router)
+            builder.deleteAccountView(router: router, delegate: delegate)
         }
     }
 }

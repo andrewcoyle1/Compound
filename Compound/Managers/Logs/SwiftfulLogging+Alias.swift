@@ -32,6 +32,8 @@ extension MixpanelService {
         self.init(token: token, loggingEnabled: loggingEnabled)
         Mixpanel.mainInstance().serverURL = "https://api-eu.mixpanel.com"
         Mixpanel.mainInstance().registerSuperProperties(["build_configuration": buildConfiguration])
+        // Switched off on an earlier launch, and on again since.
+        StatisticsCollection.resume(Mixpanel.mainInstance())
     }
 }
 

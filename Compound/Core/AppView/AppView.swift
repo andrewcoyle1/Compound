@@ -8,12 +8,14 @@
 import SwiftUI
 import SwiftfulUI
 
-struct AppView<Content: View>: View {
+struct AppView<Content: View, Permission: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State var presenter: AppPresenter
 
     @ViewBuilder var content: () -> Content
+    /// What stands in front of the content until what is logged may be kept.
+    @ViewBuilder var permission: () -> Permission
 
     var body: some View {
         RootView(
@@ -32,9 +34,9 @@ struct AppView<Content: View>: View {
                 onApplicationWillTerminate: nil
             ),
             content: {
-                content()
-                    .task {
-                        await presenter.checkUserStatus()
+                gated
+                    .task(id: presenter.mayKeepData) {
+                        await presenter.onMayKeepDataChanged()
                     }
                     .onChange(of: presenter.auth?.uid) { _, newValue in
                         if newValue == nil || newValue?.isEmpty == true {
@@ -93,6 +95,20 @@ struct AppView<Content: View>: View {
             presenter.onViewDisappear()
         }
 
+    }
+
+    private var gated: some View {
+        let isAsking = presenter.isAskingToKeepData
+        return ZStack {
+            Color.canvas.ignoresSafeArea()
+            if presenter.hasShownApp {
+                content().accessibilityHidden(isAsking)
+            }
+            if isAsking {
+                permission().transition(.opacity)
+            }
+        }
+        .reducedMotionAnimation(.standard, value: isAsking)
     }
 
     /// Flicking a toast or banner up puts it away, as a system banner does.
@@ -166,7 +182,8 @@ extension CoreBuilder {
                         onboardingModuleEntryView()
                     }
                 }
-            }
+            },
+            permission: { dataPermissionView() }
         )
     }
     

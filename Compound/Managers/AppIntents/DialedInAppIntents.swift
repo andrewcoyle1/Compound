@@ -72,13 +72,13 @@ private extension AppIntent {
     /// nothing has signed in yet: bring the app forward, which runs the normal sign-in, and give
     /// its listeners a moment to deliver the profile.
     func readyInteractor() async throws -> any AppIntentsInteractor {
-        if let interactor = AppIntentsBridge.interactor, interactor.currentUser != nil { return interactor }
+        if let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil { return interactor }
         try await continueInForeground(alwaysConfirm: false)
         for _ in 0..<50 {
-            if let interactor = AppIntentsBridge.interactor, interactor.currentUser != nil { return interactor }
+            if let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil { return interactor }
             try await Task.sleep(for: .milliseconds(200))
         }
-        throw AppIntentsError.notSignedIn
+        throw AppIntentsBridge.interactor?.mayKeepData == false ? AppIntentsError.needsPermission : .notSignedIn
     }
 }
 

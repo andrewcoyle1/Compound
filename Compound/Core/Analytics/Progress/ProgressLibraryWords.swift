@@ -26,15 +26,29 @@ extension ProgressRow {
         }
     }
 
+    /// "82.4 kg", "7,963", "3.6": without what it is counted by.
+    func figureText(_ figures: ProgressFigures) -> String {
+        guard let figure else { return Format.placeholder }
+        return unit.map { figures.withUnit(figure, $0) } ?? Self.count(figure)
+    }
+
+    /// "a day", "a week", for a figure that is counted by one.
+    var rateText: String? {
+        switch subject {
+        case .habit(.trained): return String(localized: "a week")
+        case .habit: return String(localized: "days a week")
+        case .metric(let metric): return metric.isDailyMean || metric == .expenditure ? String(localized: "a day") : nil
+        }
+    }
+
     /// "82.4 kg", "7,963 a day", "3.6 a week".
     func standingText(_ figures: ProgressFigures) -> String {
-        guard let figure else { return Format.placeholder }
+        guard figure != nil else { return Format.placeholder }
+        let text = figureText(figures)
         switch subject {
-        case .habit(.trained): return String(localized: "\(Self.count(figure)) a week")
-        case .habit: return String(localized: "\(Self.count(figure)) days a week")
-        case .metric(let metric):
-            let text = unit.map { figures.withUnit(figure, $0) } ?? ""
-            return metric.isDailyMean || metric == .expenditure ? String(localized: "\(text) a day") : text
+        case .habit(.trained): return String(localized: "\(text) a week")
+        case .habit: return String(localized: "\(text) days a week")
+        case .metric: return rateText == nil ? text : String(localized: "\(text) a day")
         }
     }
 

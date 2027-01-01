@@ -52,10 +52,12 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
     private var day: some View {
         let moments = presenter.moments
         if let shown = presenter.shownMoment(of: moments, delegate: delegate) {
+            let strip = TodayStrip(moments.all, shownId: shown.id)
             VStack(spacing: 0) {
                 Ribbon(
-                    stops: moments.all.map(\.stop),
+                    stops: strip.moments.map(\.stop),
                     behind: moments.behind,
+                    stacks: strip.stacks.map(\.ribbonStack),
                     selection: Binding(
                         get: { shown.id },
                         set: { presenter.onMomentPicked($0, from: shown, in: moments) }
@@ -74,12 +76,31 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
     // MARK: - Under the stage
 
     @ViewBuilder
+    private var shortDay: some View {
+        if let done = presenter.shortDayDone {
+            ShortDayDonePlate(
+                title: done.title, detail: done.detail, isBusy: presenter.isAnsweringShortDay,
+                onUndo: done.canUndo ? { Task { await presenter.onShortDayUndoPressed(done) } } : nil
+            )
+        } else if let reading = presenter.shortDay {
+            ShortDayPlate(
+                reading: reading, isBusy: presenter.isAnsweringShortDay,
+                onEverything: { Task { await presenter.onShortDayEverythingPressed(reading) } },
+                onMissed: { presenter.onShortDayMissedPressed(reading) }
+            )
+            .onAppear { presenter.onShortDayShown(reading) }
+            .settles(0)
+        }
+    }
+
+    @ViewBuilder
     private var underneath: some View {
         if presenter.isOffline {
             OfflineNote(text: String(localized: "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back."))
                 .padding(.horizontal, PlateMetrics.padding)
                 .settles(0)
         }
+        shortDay
         if presenter.showsFoodOff {
             TodayLinkPlate(title: String(localized: "Food is off"), detail: String(localized: "Turn it on in Settings any day")) {
                 presenter.onFoodOffPressed()

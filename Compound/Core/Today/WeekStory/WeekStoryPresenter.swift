@@ -17,6 +17,7 @@ class WeekStoryPresenter {
     private let router: WeekStoryRouter
     private let calendar: Calendar
     private let now: () -> Date
+    private let defaults: UserDefaults
 
     /// How stale a weigh-in may be before the story asks for a new one.
     static let weighInRecencyDays = 3
@@ -49,6 +50,10 @@ class WeekStoryPresenter {
 
     enum BreakStage { case none, asking, started }
 
+    /// The days already answered for, on Today or in Habits, which aren't asked about again.
+    private var answeredDays: Set<String> = []
+    /// Yesterday, when it looks short. Today leaves it to the story on the morning a check-in comes due.
+    private var shortYesterday: String?
     private var savedIncompleteDays: Set<String> = []
     private var savedFasts: [String: Bool] = [:]
     private var hasStarted = false
@@ -57,12 +62,14 @@ class WeekStoryPresenter {
         interactor: WeekStoryInteractor,
         router: WeekStoryRouter,
         calendar: Calendar = .current,
-        now: @escaping () -> Date = { Date() }
+        now: @escaping () -> Date = { Date() },
+        defaults: UserDefaults = .standard
     ) {
         self.interactor = interactor
         self.router = router
         self.calendar = calendar
         self.now = now
+        self.defaults = defaults
     }
 
     // MARK: - Lifecycle
@@ -116,6 +123,16 @@ class WeekStoryPresenter {
 
     private func loadAnswers() {
         guard let story else { return }
+        let answers = shortDayAnswers
+        answeredDays = Set(story.days.map(\.dayKey).filter { key in
+            answers?.isAnswered(key) == true || interactor.nutritionDayAnnotation(dayKey: key)?.isEmpty == false
+        })
+        shortYesterday = story.days.last.flatMap { day in
+            ShortDayReading.make(
+                day: day.date, meals: interactor.userMeals, foodDays: interactor.foodDays,
+                target: interactor.currentDietPlan?.target(on: day.date, calendar: calendar)?.calories, calendar: calendar
+            )?.dayKey
+        }
         for day in story.days {
             guard let annotation = interactor.nutritionDayAnnotation(dayKey: day.dayKey) else { continue }
             if day.isLogged {
@@ -207,12 +224,21 @@ class WeekStoryPresenter {
     // MARK: - What was eaten
 
     /// The days to name in the question: those under half of what is burned in a fast check-in, else those
-    /// short of protein.
+    /// short of protein. Yesterday too when it looks short, and no day that was already answered for.
     var incompleteQuestionDays: [WeekStory.Day] {
         guard isCheckIn, interactor.nutritionStrategySettings.partialLoggingEnabled, let story else { return [] }
-        guard interactor.nutritionStrategySettings.fastCheckIn else { return story.shortDays }
+        let isFast = interactor.nutritionStrategySettings.fastCheckIn
         let least = interactor.currentExpenditure.kcal * Self.suspiciousIntakeFraction
-        return story.loggedDays.filter { ($0.intakeKcal ?? 0) < least }
+        let short = Set(story.shortDays.map(\.dayKey))
+        return story.loggedDays.filter { day in
+            guard !answeredDays.contains(day.dayKey) else { return false }
+            if day.dayKey == shortYesterday { return true }
+            return isFast ? (day.intakeKcal ?? 0) < least : short.contains(day.dayKey)
+        }
+    }
+
+    private var shortDayAnswers: ShortDayAnswers? {
+        interactor.currentUser.map { ShortDayAnswers(defaults: defaults, userId: $0.userId) }
     }
 
     private var fastQuestionDays: [WeekStory.Day] {
@@ -472,6 +498,10 @@ class WeekStoryPresenter {
                 try await interactor.markCheckInCompleted(weekStart: weekStart)
                 isCompleted = true
                 isSaving = false
+                // Asked and left as it was, so Today doesn't ask the same again.
+                if let shortYesterday, incompleteQuestionDays.contains(where: { $0.dayKey == shortYesterday }) {
+                    shortDayAnswers?.markAskedInStory(shortYesterday)
+                }
                 interactor.trackEvent(event: Event.completed(weekStart: weekStart))
                 router.dismissScreen()
             } catch {

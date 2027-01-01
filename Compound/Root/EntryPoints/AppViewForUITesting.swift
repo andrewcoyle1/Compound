@@ -188,7 +188,7 @@ extension AppViewForUITesting {
             ("STARTSCREEN_TODAY_WORKOUT", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .workout })).any() }),
             ("STARTSCREEN_TODAY_WEIGH_IN", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .weighIn })).any() }),
             ("STARTSCREEN_TODAY_STEPS", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .steps })).any() }),
-            ("STARTSCREEN_TODAY_MEAL", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .meals = $0 { true } else { false } })).any() }),
+            ("STARTSCREEN_TODAY_MEAL", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .meal = $0 { true } else { false } })).any() }),
             ("STARTSCREEN_TODAY_FOOD", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .nextMeal = $0 { true } else { false } })).any() }),
             ("STARTSCREEN_TODAY_BACK", { router in
                 StageScreen {
@@ -647,11 +647,19 @@ extension AppViewForUITesting {
         return { SheetMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// Today after enough was logged to stack.
+    private var todayMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = TodayScreenMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { TodayMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// In steps, which the compiler reads quicker than one long chain.
     private var momentScreen: ((AnyRouter) -> AnyView)? {
         if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
-        if let screen = firstRunMomentScreen ?? sheetMomentScreen { return screen }
+        if let screen = firstRunMomentScreen ?? sheetMomentScreen ?? todayMomentScreen { return screen }
         if let screen = settingsMomentScreen ?? runsMomentScreen ?? movedMomentScreen ?? habitMomentScreen { return screen }
         if let screen = programMomentScreen ?? blockMomentScreen { return screen }
         return trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen

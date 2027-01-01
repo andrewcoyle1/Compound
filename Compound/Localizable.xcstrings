@@ -974,6 +974,16 @@
         }
       }
     },
+    "%@ over today's target." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por encima del objetivo de hoy."
+          }
+        }
+      }
+    },
     "%@ reached its best: %@" : {
       "localizations" : {
         "es" : {
@@ -1163,6 +1173,9 @@
           }
         }
       }
+    },
+    "%@%@" : {
+      "shouldTranslate" : false
     },
     "%@," : {
       "localizations" : {
@@ -1690,6 +1703,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, después un día de descanso"
+          }
+        }
+      }
+    },
+    "%@, too little to count yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, aún es poco para que cuente"
           }
         }
       }
@@ -2540,6 +2563,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld done" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hechos"
           }
         }
       }
@@ -3437,6 +3470,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld más completan tu semana."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld More Measurements" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Measurement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Measurements"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medida más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medidas más"
                 }
               }
             }
@@ -5920,16 +5993,6 @@
         }
       }
     },
-    "A lift, a measurement, a food figure" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un levantamiento, una medida, un dato de comida"
-          }
-        }
-      }
-    },
     "A long way? %@ first" : {
       "localizations" : {
         "es" : {
@@ -6456,6 +6519,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "un calentamiento"
+          }
+        }
+      }
+    },
+    "a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a la semana"
           }
         }
       }
@@ -7060,6 +7133,16 @@
         }
       }
     },
+    "Add It to Yesterday" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a ayer"
+          }
+        }
+      }
+    },
     "Add It to Your Workouts" : {
       "localizations" : {
         "es" : {
@@ -7276,6 +7359,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "añadido a %@"
+          }
+        }
+      }
+    },
+    "Added to yesterday" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadido a ayer"
           }
         }
       }
@@ -8320,6 +8413,16 @@
         }
       }
     },
+    "as you logged it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tal como lo registraste"
+          }
+        }
+      }
+    },
     "Ask about a break" : {
       "localizations" : {
         "es" : {
@@ -8456,6 +8559,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en %@"
+          }
+        }
+      }
+    },
+    "At %@, so it counts toward %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora: %1$@, así que cuenta para el %2$@."
           }
         }
       }
@@ -10397,6 +10510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "día registrado hasta ahora"
+          }
+        }
+      }
+    },
+    "days a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días a la semana"
           }
         }
       }
@@ -17781,6 +17904,16 @@
         }
       }
     },
+    "I Missed Some" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me faltó algo"
+          }
+        }
+      }
+    },
     "I Only Train" : {
       "localizations" : {
         "es" : {
@@ -17951,12 +18084,32 @@
         }
       }
     },
+    "In the morning, Today asks about yesterday only when the log looks short: under 60% of what you usually log, or under 85% with a lunch or dinner missing that you log most days. Your usual is the middle of your last 14 full days, or that day's target when it is lower. A usual meal is the middle of your last 14 of that meal. Adding what you forgot keeps the day, and leaving it out takes the day away from your averages and from what you burn." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por la mañana, Hoy pregunta por el día de ayer solo cuando el registro parece corto: menos del 60 % de lo que sueles registrar, o menos del 85 % si falta un almuerzo o una cena que registras casi todos los días. Lo habitual es el valor central de tus últimos 14 días completos, o el objetivo de ese día si es menor. Una comida habitual es el valor central de tus últimas 14 de esa comida. Añadir lo que olvidaste conserva el día; dejarlo fuera lo quita de tus medias y de lo que quemas."
+          }
+        }
+      }
+    },
     "Is %@ still a good time?" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Sigue siendo buen momento %@?"
+          }
+        }
+      }
+    },
+    "It can't tell a forgotten meal from a skipped one, so it asks rather than guesses. A light day is not a wrong day. Lunch is what you logged from 11 AM to 4 PM and dinner from 5 PM to 10 PM, so a late dinner can look like a missing one. People also tend to log less than they eat on days that look whole." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puede distinguir una comida olvidada de una que te saltaste, así que pregunta en vez de suponer. Un día ligero no es un día mal registrado. El almuerzo es lo que registraste de 11:00 a 16:00 y la cena, de 17:00 a 22:00, así que una cena tardía puede parecer que falta. Además, la gente suele registrar menos de lo que come incluso en días que parecen completos."
           }
         }
       }
@@ -18047,6 +18200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambió más de lo que varían tus propias semanas. No se cuentan las semanas con menos de 4 días de pasos."
+          }
+        }
+      }
+    },
+    "it won't count in your averages" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no contará en tus medias"
           }
         }
       }
@@ -19231,92 +19394,12 @@
         }
       }
     },
-    "kcal at breakfast" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en el desayuno"
-          }
-        }
-      }
-    },
-    "kcal at dinner" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en la cena"
-          }
-        }
-      }
-    },
-    "kcal at lunch" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en el almuerzo"
-          }
-        }
-      }
-    },
     "kcal eaten" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "kcal consumidas"
-          }
-        }
-      }
-    },
-    "kcal in %lld meals" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal in %lld meal"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal in %lld meals"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal en %lld comida"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal en %lld comidas"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "kcal in a snack" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en un tentempié"
           }
         }
       }
@@ -20017,12 +20100,52 @@
         }
       }
     },
+    "Leaves %@ and %@ of protein." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja %1$@ y %2$@ de proteína."
+          }
+        }
+      }
+    },
+    "Leaves %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja %@."
+          }
+        }
+      }
+    },
+    "Leaves %@. Protein is done." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja %@. La proteína ya está."
+          }
+        }
+      }
+    },
     "Leave Without Them" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir sin ellos"
+          }
+        }
+      }
+    },
+    "Leave Yesterday Out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar ayer fuera"
           }
         }
       }
@@ -20213,6 +20336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "levantados"
+          }
+        }
+      }
+    },
+    "Lifts, measurements, food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejercicios, medidas, comida"
           }
         }
       }
@@ -20623,6 +20756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar calentamiento de %@"
+          }
+        }
+      }
+    },
+    "Log What I Ate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar lo que comí"
           }
         }
       }
@@ -21609,6 +21752,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La mayoría de los pesajes caen a menos de %@ de la línea. Los puntos son pesajes; la línea es la tendencia."
+          }
+        }
+      }
+    },
+    "Mostly %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre todo %@."
           }
         }
       }
@@ -25253,6 +25406,16 @@
         }
       }
     },
+    "opens yesterday" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "abre el día de ayer"
+          }
+        }
+      }
+    },
     "Opens your plan" : {
       "localizations" : {
         "es" : {
@@ -28147,16 +28310,6 @@
         }
       }
     },
-    "See Today's Food" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver la comida de hoy"
-          }
-        }
-      }
-    },
     "see what each muscle gets" : {
       "localizations" : {
         "es" : {
@@ -28900,6 +29053,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra todos los ejercicios"
+          }
+        }
+      }
+    },
+    "Shows each one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cada uno"
           }
         }
       }
@@ -31424,6 +31587,36 @@
         }
       }
     },
+    "That left %@ and %@ of protein." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso quedaban %1$@ y %2$@ de proteína."
+          }
+        }
+      }
+    },
+    "That left %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso quedaban %@."
+          }
+        }
+      }
+    },
+    "That left %@. Protein was done." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso quedaban %@. La proteína ya estaba."
+          }
+        }
+      }
+    },
     "That matters more than the exact spot. Keep the tape level and snug, and measure at the same time of day." : {
       "localizations" : {
         "es" : {
@@ -31720,6 +31913,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El 5 y el 6 son decisiones propias de Compound, igual que los 14 pesajes, el 80% y la mitad de un día de los que salen. Ningún estudio los fija."
+          }
+        }
+      }
+    },
+    "The 60%, the 85%, the 70%, the 14, 28 and 7 days, the two weeks of quiet and the hours of each meal are Compound's own choices. They were picked on made-up histories to catch most forgotten dinners for a few questions a month. No study sets them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El 60 %, el 85 %, el 70 %, los 14, 28 y 7 días, las dos semanas sin preguntas y las horas de cada comida son decisiones propias de Compound. Se eligieron con historiales inventados para detectar la mayoría de las cenas olvidadas con unas pocas preguntas al mes. Ningún estudio las fija."
           }
         }
       }
@@ -32354,6 +32557,16 @@
         }
       }
     },
+    "the middle of your last %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el valor central de tus últimas %lld"
+          }
+        }
+      }
+    },
     "The middle of your last mornings." : {
       "localizations" : {
         "es" : {
@@ -32840,6 +33053,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La semana también va por encima"
+          }
+        }
+      }
+    },
+    "The weekly check-in cleans up the week before your targets are reviewed. Days you mark as incomplete, and days inside a logging break, are left out of your expenditure estimate's intake but still count as weigh-ins. A day you mark as a fast counts as a real, low intake. Any other day logged at under half your expenditure is read as partly logged and skipped, which is why a fast check-in asks about those days, and about yesterday when it looks short. It asks for a weigh-in if you have none from the last three days." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La revisión semanal limpia la semana antes de revisar tus objetivos. Los días que marcas como incompletos, y los días dentro de una pausa en el registro, quedan fuera de la ingesta de tu estimación del gasto, pero siguen contando como pesajes. Un día que marcas como ayuno cuenta como una ingesta real y baja. Cualquier otro día registrado por debajo de la mitad de tu gasto se interpreta como registrado en parte y se omite, por eso una revisión rápida pregunta por esos días, y por ayer cuando parece corto. Te pide un pesaje si no tienes ninguno de los últimos tres días."
           }
         }
       }
@@ -35150,6 +35373,26 @@
         }
       }
     },
+    "Usual Dinner" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena habitual"
+          }
+        }
+      }
+    },
+    "Usual Lunch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almuerzo habitual"
+          }
+        }
+      }
+    },
     "usually" : {
       "localizations" : {
         "es" : {
@@ -35491,6 +35734,16 @@
       }
     },
     "Was that everything?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eso fue todo?"
+          }
+        }
+      }
+    },
+    "Was That Everything?" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -36570,6 +36823,16 @@
         }
       }
     },
+    "What's missing?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué falta?"
+          }
+        }
+      }
+    },
     "What's Next" : {
       "localizations" : {
         "es" : {
@@ -37550,6 +37813,16 @@
         }
       }
     },
+    "Yes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        }
+      }
+    },
     "Yes, %@" : {
       "localizations" : {
         "es" : {
@@ -37566,6 +37839,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ayer"
+          }
+        }
+      }
+    },
+    "Yesterday counts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer cuenta"
+          }
+        }
+      }
+    },
+    "Yesterday is left out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer queda fuera"
+          }
+        }
+      }
+    },
+    "Yesterday, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer, %@"
+          }
+        }
+      }
+    },
+    "Yesterday: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer: %@"
+          }
+        }
+      }
+    },
+    "Yesterday: %@, no dinner" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer: %@, sin cena"
+          }
+        }
+      }
+    },
+    "Yesterday: %@, no lunch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer: %@, sin almuerzo"
+          }
+        }
+      }
+    },
+    "Yesterday: %@, no lunch or dinner" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer: %@, sin almuerzo ni cena"
           }
         }
       }
@@ -38578,6 +38921,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tu cuenta se conserva"
+          }
+        }
+      }
+    },
+    "Your averages skip it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus medias lo omiten"
           }
         }
       }
@@ -39842,6 +40195,16 @@
         }
       }
     },
+    "Your usual dinner" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cena habitual"
+          }
+        }
+      }
+    },
     "Your usual for a workout is the middle of the last six times you did that same workout, once you have done it twice. An easy round is held against easy rounds only. Without a plan it is the middle of your last six weeks with a workout in them. A workout within 5% of it is about your usual. After three weeks or more without a workout, your first round back isn't compared." : {
       "localizations" : {
         "es" : {
@@ -39868,6 +40231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo habitual es el valor central de tus últimas %lld."
+          }
+        }
+      }
+    },
+    "Your usual lunch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu almuerzo habitual"
           }
         }
       }
@@ -63431,16 +63804,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La opción habitual y la más precisa para la mayoría de las personas."
-          }
-        }
-      }
-    },
-    "The weekly check-in cleans up the week before your targets are reviewed. Days you mark as incomplete, and days inside a logging break, are left out of your expenditure estimate's intake but still count as weigh-ins. A day you mark as a fast counts as a real, low intake. Any other day logged at under half your expenditure is read as partly logged and skipped, which is why a fast check-in only asks about those days. It asks for a weigh-in if you have none from the last three days." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La revisión semanal limpia la semana antes de revisar tus objetivos. Los días que marcas como incompletos, y los días dentro de una pausa en el registro, quedan fuera de la ingesta de tu estimación del gasto, pero siguen contando como pesajes. Un día que marcas como ayuno cuenta como una ingesta real y baja. Cualquier otro día registrado por debajo de la mitad de tu gasto se interpreta como registrado en parte y se omite, por eso una revisión rápida solo pregunta por esos días. Te pide un pesaje si no tienes ninguno de los últimos tres días."
           }
         }
       }

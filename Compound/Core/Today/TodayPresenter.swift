@@ -41,6 +41,12 @@ class TodayPresenter {
     /// Food and weight are off. Held, because Observation can't see where it is kept.
     var isTrainingOnly: Bool
 
+    /// What was just said about a short day, shown with its Undo until the screen goes.
+    var shortDayDone: ShortDayDone?
+    var isAnsweringShortDay = false
+    /// The logger comes up once the sheet over Today has gone.
+    @ObservationIgnored var shortDayOpensLog = false
+
     init(
         interactor: TodayInteractor,
         router: TodayRouter,
@@ -86,6 +92,7 @@ class TodayPresenter {
     }
 
     func onViewDisappear(delegate: TodayDelegate) {
+        shortDayDone = nil
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 
@@ -164,9 +171,13 @@ class TodayPresenter {
     func onLogMealPressed() {
         guard let userId = interactor.currentUser?.userId else { return }
         interactor.trackEvent(event: Event.logMealPressed)
-        let newMeal = MealLogModel(authorId: userId, dayKey: Date().dayKey, date: Date(), items: [])
+        logMeal(MealLogModel(authorId: userId, dayKey: Date().dayKey, date: Date(), items: []))
+    }
+
+    /// A meal already begun is offered first, and `onLogged` is only for the new one.
+    func logMeal(_ newMeal: MealLogModel, onLogged: (@MainActor @Sendable (String) -> Void)? = nil) {
         guard let draft = interactor.draftMeal else {
-            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal))
+            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: { onLogged?($0) }))
             return
         }
         router.showDraftMealDialog(
@@ -182,7 +193,7 @@ class TodayPresenter {
                     } catch {
                         self?.interactor.trackEvent(event: Event.deleteDraftMealFail(error: error))
                     }
-                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal))
+                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: { onLogged?($0) }))
                 }
             }
         )
@@ -295,6 +306,13 @@ extension TodayPresenter {
         case endBreakPressed
         case endBreakSuccess
         case endBreakFail(error: Error)
+        case shortDayEverythingPressed
+        case shortDayMissedPressed
+        case shortDayUsualAdded
+        case shortDayLogPressed
+        case shortDayLeftOut
+        case shortDayUndone
+        case shortDayFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -331,6 +349,13 @@ extension TodayPresenter {
             case .endBreakPressed:          return "TodayView_EndBreak_Start"
             case .endBreakSuccess:          return "TodayView_EndBreak_Success"
             case .endBreakFail:             return "TodayView_EndBreak_Fail"
+            case .shortDayEverythingPressed: return "TodayView_ShortDay_Everything_Press"
+            case .shortDayMissedPressed:    return "TodayView_ShortDay_Missed_Press"
+            case .shortDayUsualAdded:       return "TodayView_ShortDay_AddUsual_Press"
+            case .shortDayLogPressed:       return "TodayView_ShortDay_Log_Press"
+            case .shortDayLeftOut:          return "TodayView_ShortDay_LeaveOut_Press"
+            case .shortDayUndone:           return "TodayView_ShortDay_Undo_Press"
+            case .shortDayFail:             return "TodayView_ShortDay_Fail"
             }
         }
 
@@ -341,7 +366,7 @@ extension TodayPresenter {
             case .startBlankWorkoutFail(let error), .deleteActiveSessionFail(let error),
                  .deleteDraftMealFail(let error),
                  .skipCheckInFail(let error), .stepGoalSaveFail(let error), .connectHealthFail(let error),
-                 .endBreakFail(let error):
+                 .endBreakFail(let error), .shortDayFail(let error):
                 return error.eventParameters
             case .checklistItemPressed(let kind):
                 return ["item": kind.rawValue]
@@ -362,7 +387,7 @@ extension TodayPresenter {
 
         var type: LogType {
             switch self {
-            case .startBlankWorkoutFail, .skipCheckInFail, .stepGoalSaveFail, .endBreakFail:
+            case .startBlankWorkoutFail, .skipCheckInFail, .stepGoalSaveFail, .endBreakFail, .shortDayFail:
                 return .severe
             case .deleteActiveSessionFail, .deleteDraftMealFail, .connectHealthFail:
                 return .warning

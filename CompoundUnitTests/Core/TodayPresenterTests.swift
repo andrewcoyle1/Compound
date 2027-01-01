@@ -82,6 +82,18 @@ struct TodayPresenterTests {
             skippedWeeks.append(weekStart)
         }
 
+        // MARK: - A day of food that looks short
+        var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")
+        private(set) var annotations: [String: NutritionDayAnnotation] = [:]
+        var annotationError: Error?
+        var foodDays: FoodDays { FoodDays(meals: userMeals, annotations: Array(annotations.values)) { _ in 2_600 } }
+        func saveNutritionDayAnnotations(_ new: [NutritionDayAnnotation]) async throws {
+            if let annotationError { throw annotationError }
+            for annotation in new { annotations[annotation.dayKey] = annotation.isEmpty ? nil : annotation }
+        }
+        func saveMeal(_ meal: MealLogModel) async throws { userMeals.append(meal) }
+        func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws { userMeals.removeAll { $0.mealId == id } }
+
         // MARK: - Setting up
         var isTrainingOnly = false
         func setTrainingOnly(_ isOn: Bool) async { isTrainingOnly = isOn }
@@ -136,6 +148,11 @@ struct TodayPresenterTests {
         func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate) { shown.append(delegate.isPicking ? "pickProgram" : "programs") }
         func showBlockEndView() { shown.append("blockEnd") }
         func showLogWeightView() { shown.append("logWeight") }
+        private(set) var onShortDayGone: (() -> Void)?
+        func showShortDayView(presenter: TodayPresenter, reading: ShortDayReading, onGone: @escaping () -> Void) {
+            shown.append("shortDay")
+            onShortDayGone = onGone
+        }
         func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }
         func showMealDetailView(delegate: MealDetailDelegate) { shown.append("mealDetail") }
         func showWeekStoryView(delegate: WeekStoryDelegate) {

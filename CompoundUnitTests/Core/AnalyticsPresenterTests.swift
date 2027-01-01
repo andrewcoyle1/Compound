@@ -291,9 +291,38 @@ struct AnalyticsPresenterTests {
         interactor.workoutSessions = [Logs.session(9, ["a", "b", "c", "d", "e", "f"].map { .init($0, 60, 5) })]
         let presenter = makeLibrary()
         #expect(subjects(presenter, .training).count == 4)
-        #expect(presenter.moreLifts(presenter.library.section(.training)) == 2)
-        presenter.onMoreLiftsPressed()
+        #expect(presenter.more(presenter.library.section(.training)) == 2)
+        presenter.onMorePressed(.training)
         #expect(subjects(presenter, .training).count == 6)
+        #expect(presenter.more(presenter.library.section(.training)) == 2)
+        presenter.onMorePressed(.training)
+        #expect(subjects(presenter, .training).count == 4)
+    }
+
+    @Test("Test Only Measurements That Held Are Put Away")
+    func testMoreMeasurements() throws {
+        // One tape of each, all level but the neck and the left calf.
+        func entry(_ daysAgo: Int, moved: Double) -> BodyMeasurementEntry {
+            BodyMeasurementEntry(
+                authorId: "author-1", weightKg: 82, neckCircumference: 39 + moved, shoulderCircumference: 120, chestCircumference: 100,
+                waistCircumference: 84, hipCircumference: 98, leftCalfCircumference: 38 + moved, rightCalfCircumference: 38,
+                date: Date().addingTimeInterval(Double(-daysAgo) * 86_400)
+            )
+        }
+        interactor.bodyMeasurements = [entry(20, moved: 0), entry(2, moved: 4)]
+        let presenter = makeLibrary()
+        let section = presenter.library.section(.body)
+        #expect(section.rows.count == 8)
+        let shown = presenter.rows(section)
+        #expect(presenter.more(section) == section.rows.count - shown.count)
+        #expect(presenter.more(section) > 0)
+        #expect(shown.contains { $0.subject == .metric(.weight) })
+        let away = section.rows.filter { !shown.contains($0) }
+        #expect(away.allSatisfy { !$0.hasMoved && !$0.isOnTab })
+        presenter.onMorePressed(.body)
+        #expect(presenter.rows(section) == section.rows)
+        // The lifts are opened on their own.
+        #expect(presenter.opened == [.body])
     }
 
     @Test("Test Every Overview Is In One Group And Opens A Screen Of Its Own")

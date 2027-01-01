@@ -54,6 +54,7 @@ struct TrainingView: View {
         ScrollView {
             VStack(spacing: PlateMetrics.gap) {
                 content()
+                racePlan
                 library
             }
             .padding(.horizontal, Spacing.l)
@@ -210,6 +211,15 @@ struct TrainingView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .plateSurface()
         .settles(0)
+    }
+
+    // MARK: - The training plan
+
+    @ViewBuilder
+    private var racePlan: some View {
+        if let entry = presenter.racePlanEntry {
+            ChoiceRow(title: entry.title, detail: entry.detail, symbol: Symbol.racePlan, isPicked: false) { presenter.onRacePlanPressed() }
+        }
     }
 
     // MARK: - The library

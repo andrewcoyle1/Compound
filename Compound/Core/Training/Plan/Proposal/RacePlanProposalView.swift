@@ -63,3 +63,7 @@ struct RacePlanProposalView: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#Preview {
+    RouterView { RacePlanMomentScreen(router: $0, moment: .proposal) }
+}

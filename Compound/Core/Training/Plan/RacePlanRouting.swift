@@ -7,16 +7,21 @@
 
 import SwiftUI
 
+/// The ways in, for a screen outside the plan.
 @MainActor
-protocol RacePlanRouter: GlobalRouter {
+protocol RacePlanEntryRouter: GlobalRouter {
     func showRacePlanView()
     func showMakeRacePlanView()
     func showRacePlanWeekView(weekId: String)
     func showRacePlanSessionView(delegate: RacePlanSessionDelegate)
     func showRacePlanMoveView(delegate: RacePlanSessionDelegate)
+    func showRacePlanProposalView()
+}
+
+@MainActor
+protocol RacePlanRouter: RacePlanEntryRouter {
     func showRacePlanTestView(delegate: RacePlanSessionDelegate)
     func showRacePlanHealthView(weekId: String)
-    func showRacePlanProposalView()
 }
 
 /// One planned session: its week, and its place among that week's sessions.

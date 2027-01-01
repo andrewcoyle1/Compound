@@ -6,7 +6,7 @@
 import SwiftUI
 
 @MainActor
-protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
+protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter, RacePlanEntryRouter {
     #if DEV || MOCK
     func showDevSettingsView()
     #endif

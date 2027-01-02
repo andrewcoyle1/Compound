@@ -59,7 +59,8 @@ struct ExerciseModelDetailDeletionTests {
         }
 
         var userExercises: [ExerciseModel] = []
-        func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws { }
+        var systemExercises: [ExerciseModel] = []
+        func updateOwnExercises(_ exercises: [ExerciseModel]) async throws { }
 
         func deleteExerciseModel(exerciseId: String) async throws {
             if let deleteError { throw deleteError }
@@ -69,6 +70,7 @@ struct ExerciseModelDetailDeletionTests {
 
     private final class Router: AlertRecordingRouter, ExerciseModelDetailRouter {
         func showPickMusclesView(delegate: PickMusclesDelegate) { }
+        func showEditExerciseView(delegate: EditExerciseDelegate) { }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { }
         func showCoach(context: CoachContext) { }
     }

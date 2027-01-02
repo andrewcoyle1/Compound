@@ -595,6 +595,7 @@ struct ExercisesPresenterTests {
 
     final class Interactor: SpyGlobalInteractor, ExercisesInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
+        var userExercises: [ExerciseModel] = []
         var workoutSessions: [WorkoutSessionModel] = []
         var weightUnit: ExerciseWeightUnit = .kilograms
 
@@ -612,6 +613,7 @@ struct ExercisesPresenterTests {
         private(set) var shown: [String] = []
 
         func showCreateExerciseView() { shown.append("createExercise") }
+        func showExerciseGapsView() { shown.append("exerciseGaps") }
 
         func showExerciseModelDetailView(delegate: ExerciseModelDetailDelegate) {
             openedExercises.append(delegate.exerciseModel)

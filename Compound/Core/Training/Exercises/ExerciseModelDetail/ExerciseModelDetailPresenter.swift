@@ -33,6 +33,8 @@ class ExerciseModelDetailPresenter {
     /// What to lift next, and the workout it comes up in.
     private(set) var next: NextTarget?
     private(set) var nextWorkout: WorkoutTemplateDetailDelegate?
+    /// The built-in exercise its blanks could be filled in from.
+    private(set) var fillSource: ExerciseModel?
 
     /// Read again each time it appears: a workout may have been logged since.
     func onViewAppear(delegate: ExerciseModelDetailDelegate) {
@@ -120,6 +122,8 @@ class ExerciseModelDetailPresenter {
         case loadNextFail(error: Error)
         case setMusclesSuccess
         case setMusclesFail(error: Error)
+        case fillSuccess
+        case fillFail(error: Error)
         case deleteExerciseStart
         case deleteExerciseSuccess
         case deleteExerciseFail(error: Error)
@@ -132,6 +136,8 @@ class ExerciseModelDetailPresenter {
             case .loadNextFail:          return "ExerciseModelDetailView_LoadNext_Fail"
             case .setMusclesSuccess:     return "ExerciseModelDetailView_SetMuscles_Success"
             case .setMusclesFail:        return "ExerciseModelDetailView_SetMuscles_Fail"
+            case .fillSuccess:           return "ExerciseModelDetailView_Fill_Success"
+            case .fillFail:              return "ExerciseModelDetailView_Fill_Fail"
             case .deleteExerciseStart:   return "ExerciseModelDetailView_DeleteExercise_Start"
             case .deleteExerciseSuccess: return "ExerciseModelDetailView_DeleteExercise_Success"
             case .deleteExerciseFail:    return "ExerciseModelDetailView_DeleteExercise_Fail"
@@ -142,7 +148,7 @@ class ExerciseModelDetailPresenter {
             switch self {
             case .onAppear(let delegate), .onDisappear(let delegate):
                 return ["exercise_id": delegate.exerciseModel.id]
-            case .deleteExerciseFail(let error), .loadNextFail(let error), .setMusclesFail(let error):
+            case .deleteExerciseFail(let error), .loadNextFail(let error), .setMusclesFail(let error), .fillFail(let error):
                 return error.eventParameters
             default:
                 return nil
@@ -151,7 +157,7 @@ class ExerciseModelDetailPresenter {
 
         var type: LogType {
             switch self {
-            case .deleteExerciseFail, .setMusclesFail: return .severe
+            case .deleteExerciseFail, .setMusclesFail, .fillFail: return .severe
             case .loadNextFail:       return .warning
             default:                  return .analytic
             }
@@ -160,7 +166,7 @@ class ExerciseModelDetailPresenter {
     
 }
 
-// MARK: - What it trains
+// MARK: - Changing one of their own
 
 extension ExerciseModelDetailPresenter {
     /// The library's own copy of it, where it is one of theirs: it may have been changed since the page opened.
@@ -168,7 +174,7 @@ extension ExerciseModelDetailPresenter {
         interactor.userExercises.first { $0.id == exercise.id } ?? exercise
     }
 
-    func canChangeMuscles(of exercise: ExerciseModel) -> Bool {
+    func canEdit(_ exercise: ExerciseModel) -> Bool {
         interactor.userExercises.contains { $0.id == exercise.id }
     }
 
@@ -179,12 +185,35 @@ extension ExerciseModelDetailPresenter {
     }
 
     func setMuscles(_ muscles: [Muscles: MuscleTargetType], of exercise: ExerciseModel) async {
+        var new = current(exercise)
+        new.muscleGroups = muscles
+        await save(new, success: .setMusclesSuccess, fail: Event.setMusclesFail)
+    }
+
+    func onEditPressed(exercise: ExerciseModel) {
+        router.showEditExerciseView(delegate: EditExerciseDelegate(exercise: current(exercise)))
+    }
+
+    /// What it doesn't say yet. Empty for one they can't change.
+    func gaps(of exercise: ExerciseModel) -> Set<ExerciseGap> {
+        canEdit(exercise) ? exercise.gaps : []
+    }
+
+    func findFillSource(for exercise: ExerciseModel) {
+        fillSource = gaps(of: exercise).isEmpty ? nil : ExerciseFiller(library: interactor.systemExercises).source(for: exercise)
+    }
+
+    func fill(_ exercise: ExerciseModel, from source: ExerciseModel) async {
+        await save(current(exercise).filled(from: source), success: .fillSuccess, fail: Event.fillFail)
+    }
+
+    private func save(_ exercise: ExerciseModel, success: Event, fail: (Error) -> Event) async {
         do {
-            try await interactor.setMuscles(muscles, ofOwnExercise: exercise.id)
-            interactor.trackEvent(event: Event.setMusclesSuccess)
+            try await interactor.updateOwnExercises([exercise])
+            interactor.trackEvent(event: success)
             interactor.playHaptic(option: .success)
         } catch {
-            interactor.trackEvent(event: Event.setMusclesFail(error: error))
+            interactor.trackEvent(event: fail(error))
             interactor.playHaptic(option: .error)
             router.showSimpleAlert(title: String(localized: "Unable to Save"), subtitle: String(localized: "Please try again."))
         }

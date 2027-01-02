@@ -36,6 +36,11 @@ class ExercisesPresenter {
         router.showCreateExerciseView()
     }
 
+    /// How many of their own say nothing about their muscles or equipment.
+    var gapCount: Int { interactor.userExercises.count { !$0.gaps.isEmpty } }
+
+    func onGapsPressed() { router.showExerciseGapsView() }
+
     /// The ones of an area, those done lately first. What a search found keeps its order, the best match first.
     func shown(_ exercises: [ExerciseModel], isSearching: Bool = false) -> [ExerciseModel] {
         let inArea = exercises.filter { area.trains($0) }

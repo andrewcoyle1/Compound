@@ -8,12 +8,13 @@ import SwiftUI
 @Observable
 @MainActor
 class ChallengeDetailPresenter {
-    private let interactor: ChallengeDetailInteractor
-    private let router: ChallengeDetailRouter
+    let interactor: ChallengeDetailInteractor
+    let router: ChallengeDetailRouter
     private let delegate: ChallengeDetailDelegate
 
     /// Members the reader does not follow, fetched on appear so the standings can name them.
     private(set) var fetchedUsers: [String: UserModel] = [:]
+    var isAnswering = false
 
     init(interactor: ChallengeDetailInteractor, router: ChallengeDetailRouter, delegate: ChallengeDetailDelegate) {
         self.interactor = interactor
@@ -23,14 +24,16 @@ class ChallengeDetailPresenter {
 
     /// The manager's copy once it has one — it carries member edits — else the one opened with.
     var challenge: ChallengeModel {
-        interactor.challenges.first { $0.id == delegate.challenge.id } ?? delegate.challenge
+        interactor.challenges.first { $0.id == delegate.challenge.id }
+            ?? interactor.challengeInvitations.first { $0.id == delegate.challenge.id }
+            ?? delegate.challenge
     }
 
     var currentUserId: String? {
         interactor.currentUser?.userId
     }
 
-    private var knownUsers: [String: UserModel] {
+    var knownUsers: [String: UserModel] {
         var users = fetchedUsers
         for user in interactor.followingUsers { users[user.userId] = user }
         if let reader = interactor.currentUser { users[reader.userId] = reader }
@@ -87,6 +90,8 @@ class ChallengeDetailPresenter {
     /// How it ended: "All 3 did it", or how many of them.
     var ending: String {
         let done = standings.filter { $0.isComplete }.count
+        // Nobody who was asked said yes.
+        if standings.count == 1, allDone { return String(localized: "You did it") }
         return allDone ? String(localized: "All \(done) did it") : String(localized: "\(done) of \(standings.count) did it")
     }
 
@@ -104,13 +109,9 @@ class ChallengeDetailPresenter {
     }
 
     func loadStandings() async {
-        // Silent: the standings already on screen stay put if the refresh fails.
-        do {
-            try await interactor.refreshChallengeProgress(challengeId: challenge.id)
-        } catch {
-            interactor.trackEvent(event: Event.refreshProgressFail(error: error))
-        }
-        let missing = challenge.memberIds.filter { knownUsers[$0] == nil }
+        // Only those in it may read how it is going.
+        if isMember { await refreshProgress() }
+        let missing = (challenge.memberIds + (challenge.invitedIds ?? [])).filter { knownUsers[$0] == nil }
         for userId in missing {
             // Silent: an unfetchable member stays "Member".
             do {
@@ -118,6 +119,18 @@ class ChallengeDetailPresenter {
             } catch {
                 interactor.trackEvent(event: Event.loadMemberFail(error: error))
             }
+        }
+    }
+
+    /// Silent: what is already on screen stays put if it fails.
+    @discardableResult
+    func refreshProgress() async -> Bool {
+        do {
+            try await interactor.refreshChallengeProgress(challengeId: challenge.id)
+            return true
+        } catch {
+            interactor.trackEvent(event: Event.refreshProgressFail(error: error))
+            return false
         }
     }
 

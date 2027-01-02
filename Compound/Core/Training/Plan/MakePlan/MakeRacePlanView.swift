@@ -100,8 +100,8 @@ private struct RacesStep: View {
         StageTitle(title: String(localized: "What are you training for?"))
         VStack(spacing: Spacing.s) {
             ChoiceRow(
-                title: String(localized: "A race"), detail: String(localized: "The plan is built back from race day"), symbol: Symbol.race,
-                isPicked: presenter.isForRace
+                title: String(localized: "plan.for.race", defaultValue: "A race"), detail: String(localized: "The plan is built back from race day"),
+                symbol: Symbol.race, isPicked: presenter.isForRace
             ) { presenter.onForRacePressed(true) }
             ChoiceRow(
                 title: String(localized: "No race"), detail: String(localized: "A year of training, week by week"), symbol: Symbol.calendar,

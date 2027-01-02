@@ -133,7 +133,7 @@ enum MuscleVolume {
         let endDay = calendar.startOfDay(for: endDate)
 
         for session in sessions {
-            let day = calendar.startOfDay(for: session.endedAt ?? session.dateCreated)
+            let day = calendar.startOfDay(for: session.dateCreated)
             guard let daysAgo = calendar.dateComponents([.day], from: day, to: endDay).day,
                   daysAgo >= 0, daysAgo < weeks * 7 else { continue }
             let bucket = weeks - 1 - daysAgo / 7

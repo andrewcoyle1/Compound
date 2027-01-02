@@ -50,6 +50,9 @@ class FirebaseActivityNotificationService: ActivityNotificationService {
         if let challengeId = notification.challengeId {
             data["challenge_id"] = challengeId
         }
+        if let groupId = notification.groupId {
+            data["group_id"] = groupId
+        }
         collection(userId: userId).document(notification.id).queueSet(data)
     }
 
@@ -131,7 +134,8 @@ class FirebaseActivityNotificationService: ActivityNotificationService {
             isRead: data["is_read"] as? Bool ?? false,
             shareId: data["share_id"] as? String,
             isReply: data["is_reply"] as? Bool ?? false,
-            challengeId: data["challenge_id"] as? String
+            challengeId: data["challenge_id"] as? String,
+            groupId: data["group_id"] as? String
         )
     }
 }

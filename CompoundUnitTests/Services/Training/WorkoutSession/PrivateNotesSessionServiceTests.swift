@@ -13,7 +13,7 @@ import SwiftfulDataManagers
 struct PrivateNotesSessionServiceTests {
 
     /// A collection that answers as Firestore's listener does: a save comes straight back, unless it changed nothing.
-    private final class Remote<T: DataSyncModelProtocol & Equatable>: RemoteCollectionService {
+    final class Remote<T: DataSyncModelProtocol & Equatable>: RemoteCollectionService {
         private(set) var stored: [T]
         var error: Error?
         private var listeners: [AsyncThrowingStream<CollectionChanges<T>, Error>.Continuation] = []

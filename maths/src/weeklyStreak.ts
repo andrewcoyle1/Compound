@@ -2,7 +2,7 @@ import { addDays, daysBetween, isoWeekday } from './dayKey.ts';
 
 // The app's one streak: weeks in a row in which the user finished at least their weekly session goal. A
 // rest day never breaks it, and neither does a week with nothing in it: only a week begun and left short does,
-// and only once there is no spare week left to fill it.
+// and only once there is no spare week left to fill it. A short week with a day of a break in it changes nothing.
 
 /** Every fourth met week in a row earns a spare week. */
 export const weeksPerSpare = 4;
@@ -15,6 +15,9 @@ export const weeklySessionGoal = (stored: number | null | undefined): number => 
 /** The first day of `dayKey`'s week, for a week starting on `firstWeekday` (1 for Monday to 7 for Sunday). */
 export const weekStartOf = (dayKey: string, firstWeekday: number): string =>
   addDays(dayKey, -((isoWeekday(dayKey) - firstWeekday + 7) % 7));
+
+/** Days away from training: `from` is the first, and `until` the day back, which isn't one of them. */
+export type TrainingBreak = { from: string; until: string };
 
 export type WeeklyStreak = {
   /**
@@ -51,19 +54,23 @@ export type WeeklyStreak = {
 /**
  * The streak as of `today`. `sessionDays` are the start days of the sessions that count: the user's own,
  * finished, not rest days, not deleted, not in the future. Past weeks are judged by today's `goal`,
- * because the app keeps no history of goal changes.
+ * because the app keeps no history of goal changes. A week that meets the goal counts, break or not.
  */
-export function weeklyStreak({ sessionDays, today, goal, firstWeekday }: {
+export function weeklyStreak({ sessionDays, today, goal, firstWeekday, breaks = [] }: {
   sessionDays: readonly string[];
   today: string;
   goal: number;
   firstWeekday: number;
+  breaks?: readonly TrainingBreak[];
 }): WeeklyStreak {
   const perWeek = new Map<string, number>();
   for (const day of sessionDays) {
     const week = weekStartOf(day, firstWeekday);
     perWeek.set(week, (perWeek.get(week) ?? 0) + 1);
   }
+
+  const isAway = (week: string) =>
+    breaks.some(({ from, until }) => from < until && from < addDays(week, 7) && until > week);
 
   const thisWeek = weekStartOf(today, firstWeekday);
   const lastWeek = addDays(thisWeek, -7);
@@ -80,7 +87,7 @@ export function weeklyStreak({ sessionDays, today, goal, firstWeekday }: {
       const earns = weeks % weeksPerSpare === 0 && spares < mostSpares;
       if (earns) spares++;
       if (week === thisWeek) earnedSpare = earns;
-    } else if (week < thisWeek) {
+    } else if (week < thisWeek && !isAway(week)) {
       if (spares > 0) {
         spares--;
         filledWeeks.push(week);
@@ -99,7 +106,7 @@ export function weeklyStreak({ sessionDays, today, goal, firstWeekday }: {
   const trainedToday = sessionDays.includes(today);
   const state = (): WeeklyStreak['state'] => {
     if (sessionsRemaining === 0) return 'met';
-    if (weeks > 0 && sessionsThisWeek > 0 && !trainedToday && sessionsRemaining >= daysRemaining) return 'atRisk';
+    if (weeks > 0 && sessionsThisWeek > 0 && !trainedToday && !isAway(thisWeek) && sessionsRemaining >= daysRemaining) return 'atRisk';
     return weeks === 0 && sessionsThisWeek === 0 ? 'none' : 'onTrack';
   };
   return {

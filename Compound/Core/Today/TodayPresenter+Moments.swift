@@ -125,7 +125,9 @@ extension TodayPresenter {
 
     /// What the story is about to show.
     var weekFan: WeekFan.Content {
-        let days = WeekStory.finishedDays(before: now())
+        let days = dueCheckInWeekStart.map {
+            WeekStory.checkInDays(weekStart: $0, checkInWeekday: interactor.nutritionStrategySettings.checkInWeekday, today: now())
+        } ?? WeekStory.finishedDays(before: now())
         let user = interactor.currentUser
         let story = WeekStory.build(WeekStory.Logs(
             sessions: interactor.workoutSessions,

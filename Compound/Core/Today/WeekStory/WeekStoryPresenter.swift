@@ -80,7 +80,12 @@ class WeekStoryPresenter {
         switch delegate.week {
         case .checkIn(let weekStart):
             checkInWeekStart = weekStart
-            let days = WeekStory.finishedDays(before: now(), calendar: calendar)
+            let days = WeekStory.checkInDays(
+                weekStart: weekStart,
+                checkInWeekday: interactor.nutritionStrategySettings.checkInWeekday,
+                today: now(),
+                calendar: calendar
+            )
             story = WeekStory.build(logs(week: days.week, calendar: days.calendar), week: days.week, calendar: days.calendar)
             loadAnswers()
         case .past(let date):

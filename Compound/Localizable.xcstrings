@@ -160,6 +160,56 @@
         }
       }
     },
+    "%@ are in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ están en el grupo."
+          }
+        }
+      }
+    },
+    "%@ asks you into %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te invita a %2$@"
+          }
+        }
+      }
+    },
+    "%@ asks you to join" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te invita a unirte"
+          }
+        }
+      }
+    },
+    "%@ asks you to join a challenge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te invita a un reto"
+          }
+        }
+      }
+    },
+    "%@ asks you to join a group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te invita a un grupo"
+          }
+        }
+      }
+    },
     "%@ at %@" : {
       "localizations" : {
         "es" : {
@@ -470,6 +520,26 @@
         }
       }
     },
+    "%@ hasn’t answered yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no ha respondido."
+          }
+        }
+      }
+    },
+    "%@ haven’t answered yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no han respondido."
+          }
+        }
+      }
+    },
     "%@ help" : {
       "localizations" : {
         "es" : {
@@ -630,6 +700,16 @@
         }
       }
     },
+    "%@ is in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ está en el grupo."
+          }
+        }
+      }
+    },
     "%@ is left out" : {
       "localizations" : {
         "es" : {
@@ -780,6 +860,16 @@
         }
       }
     },
+    "%@ is taking a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se está tomando un descanso"
+          }
+        }
+      }
+    },
     "%@ is the lowest we go" : {
       "localizations" : {
         "es" : {
@@ -816,6 +906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no está completo"
+          }
+        }
+      }
+    },
+    "%@ isn’t told. You can leave later, too." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se avisa a %@. También puedes salir más adelante."
           }
         }
       }
@@ -980,6 +1080,16 @@
         }
       }
     },
+    "%@ needs %lld more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %1$@ le faltan %2$lld"
+          }
+        }
+      }
+    },
     "%@ now." : {
       "localizations" : {
         "es" : {
@@ -1015,7 +1125,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de %lld esta semana"
+            "value" : "%1$@ de %2$lld esta semana"
           }
         }
       }
@@ -1879,6 +1989,46 @@
         }
       }
     },
+    "%@, with %lld days to spare." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, with a day to spare."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, with %2$lld days to spare."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, con un día de margen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, con %2$lld días de margen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@, with race effort" : {
       "localizations" : {
         "es" : {
@@ -1999,6 +2149,16 @@
         }
       }
     },
+    "%@’s plates are off the bar, so nobody has to lift them. The streak waits." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los discos de %@ no están en la barra, así que nadie tiene que levantarlos. La racha espera."
+          }
+        }
+      }
+    },
     "%@’s ride" : {
       "localizations" : {
         "es" : {
@@ -2025,6 +2185,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Natación del %@"
+          }
+        }
+      }
+    },
+    "%@’s week is full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana de %@ está completa"
           }
         }
       }
@@ -3609,6 +3779,46 @@
         }
       }
     },
+    "%lld more fill it" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more fills it"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more fill it"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Falta %lld para llenarla"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faltan %lld para llenarla"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld more foods" : {
       "localizations" : {
         "en" : {
@@ -3645,6 +3855,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld more from you would do it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %lld más por tu parte bastaría"
           }
         }
       }
@@ -5005,6 +5225,26 @@
         }
       }
     },
+    "%lld to go, between %lld of you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan %1$lld, entre %2$lld."
+          }
+        }
+      }
+    },
+    "%lld Together" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld entre todos"
+          }
+        }
+      }
+    },
     "%lld weeks in a row" : {
       "localizations" : {
         "es" : {
@@ -5405,6 +5645,46 @@
         }
       }
     },
+    "%lld workouts together, in %@." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld workout together, in %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld workouts together, in %2$@."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld entrenamiento entre todos, en %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld entrenamientos entre todos, en %2$@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld workouts wait" : {
       "localizations" : {
         "en" : {
@@ -5715,6 +5995,16 @@
         }
       }
     },
+    "1 Week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 semana"
+          }
+        }
+      }
+    },
     "1 workout, and it counts" : {
       "localizations" : {
         "es" : {
@@ -5805,6 +6095,16 @@
         }
       }
     },
+    "2 Weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 semanas"
+          }
+        }
+      }
+    },
     "240 ml, as on labels" : {
       "localizations" : {
         "es" : {
@@ -5841,6 +6141,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3 meses"
+          }
+        }
+      }
+    },
+    "30 Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 días"
           }
         }
       }
@@ -6051,16 +6361,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una polea"
-          }
-        }
-      }
-    },
-    "A Challenge" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un reto"
           }
         }
       }
@@ -6361,6 +6661,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una máquina"
+          }
+        }
+      }
+    },
+    "A max is estimated from sets of %lld reps or fewer, counting the reps you had left. At RPE 8, that's %lld reps or fewer. Longer sets still count toward your muscles." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El máximo se estima con series de %1$lld repeticiones o menos, contando las que te quedaban. Con RPE 8, son %2$lld repeticiones o menos. Las series más largas siguen contando para tus músculos."
           }
         }
       }
@@ -6720,7 +7030,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una competición"
+            "value" : "Una carrera"
           }
         }
       }
@@ -6751,6 +7061,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una carrera de paso lleva un descanso corto antes, no una preparación completa."
+          }
+        }
+      }
+    },
+    "A race to %lld workouts each, in %@." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A race to %1$lld workout each, in %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A race to %1$lld workouts each, in %2$@."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Una carrera hasta %1$lld entrenamiento cada uno, en %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Una carrera hasta %1$lld entrenamientos cada uno, en %2$@."
+                }
+              }
+            }
           }
         }
       }
@@ -7085,6 +7435,16 @@
         }
       }
     },
+    "A week with a break in it never ends it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una semana con un descanso nunca la termina."
+          }
+        }
+      }
+    },
     "A week with nothing in it doesn't end a run. A short one does, once no spare is left." : {
       "localizations" : {
         "es" : {
@@ -7121,6 +7481,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un juego entero"
+          }
+        }
+      }
+    },
+    "A workout kept to yourself stays out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un entrenamiento que guardas para ti no aparece"
           }
         }
       }
@@ -8695,6 +9065,16 @@
         }
       }
     },
+    "And nobody here can nudge you unless you follow them back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y nadie de aquí puede darte un toque si no le sigues también."
+          }
+        }
+      }
+    },
     "and people asking to follow" : {
       "localizations" : {
         "es" : {
@@ -9145,6 +9525,66 @@
         }
       }
     },
+    "Ask" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar"
+          }
+        }
+      }
+    },
+    "Ask %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a %@"
+          }
+        }
+      }
+    },
+    "Ask %lld People" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ask %lld Person"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ask %lld People"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Invitar a %lld persona"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Invitar a %lld personas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Ask a physio or a doctor before you start." : {
       "localizations" : {
         "es" : {
@@ -9245,6 +9685,26 @@
         }
       }
     },
+    "Ask More People" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a más gente"
+          }
+        }
+      }
+    },
+    "Ask more people" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a más gente"
+          }
+        }
+      }
+    },
     "Ask Next" : {
       "localizations" : {
         "es" : {
@@ -9281,6 +9741,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solicitado"
+          }
+        }
+      }
+    },
+    "asked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin responder"
           }
         }
       }
@@ -9445,6 +9915,16 @@
         }
       }
     },
+    "Back already?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya has vuelto?"
+          }
+        }
+      }
+    },
     "Back from a break" : {
       "localizations" : {
         "es" : {
@@ -9461,6 +9941,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelta poco a poco"
+          }
+        }
+      }
+    },
+    "Back on" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelves el"
           }
         }
       }
@@ -10615,6 +11105,16 @@
         }
       }
     },
+    "Changes who sees this workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia quién ve este entrenamiento"
+          }
+        }
+      }
+    },
     "changing a later set" : {
       "localizations" : {
         "es" : {
@@ -10745,6 +11245,16 @@
         }
       }
     },
+    "Cheer %@ On" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animar a %@"
+          }
+        }
+      }
+    },
     "Cheer All %lld" : {
       "localizations" : {
         "es" : {
@@ -10791,6 +11301,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los ánimos no vuelven"
+          }
+        }
+      }
+    },
+    "Cheers on it go, and a friend who already saw it has seen it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pierden sus ánimos, y quien ya la vio, la vio."
           }
         }
       }
@@ -12086,12 +12606,32 @@
         }
       }
     },
+    "Each of them counted for your own week, too." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno contó también para tu propia semana."
+          }
+        }
+      }
+    },
     "Each one makes the app know you better." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con cada una, la app te conoce mejor."
+          }
+        }
+      }
+    },
+    "Each plate has its color. There is no count beside a name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada disco tiene su color. No hay ninguna cifra junto a un nombre."
           }
         }
       }
@@ -12426,6 +12966,16 @@
         }
       }
     },
+    "Eight people at most" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocho personas como máximo"
+          }
+        }
+      }
+    },
     "Either can be right: labels round, and fiber counts for less. What you set is what is logged." : {
       "localizations" : {
         "es" : {
@@ -12442,6 +12992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminarlo"
+          }
+        }
+      }
+    },
+    "Ended %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminó el %@"
           }
         }
       }
@@ -12832,6 +13392,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos han cumplido su propio objetivo."
+          }
+        }
+      }
+    },
+    "Everyone in it sees the same bar." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos sus miembros ven la misma barra."
+          }
+        }
+      }
+    },
+    "Everyone reached their own goal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno llegó a su meta"
+          }
+        }
+      }
+    },
+    "everyone to the same number, first one wins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "todos al mismo número, gana quien llegue antes"
           }
         }
       }
@@ -17310,16 +17900,6 @@
         }
       }
     },
-    "for people who like to race" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "para quien disfruta compitiendo"
-          }
-        }
-      }
-    },
     "for reminders" : {
       "localizations" : {
         "es" : {
@@ -17450,12 +18030,52 @@
         }
       }
     },
+    "Friends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amigos"
+          }
+        }
+      }
+    },
     "Friends keep following you" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus amigos te siguen siguiendo"
+          }
+        }
+      }
+    },
+    "Friends See It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ven tus amigos"
+          }
+        }
+      }
+    },
+    "Friends see that you’re away, and until when." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus amigos ven que estás de descanso y hasta cuándo."
+          }
+        }
+      }
+    },
+    "Friends see this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta la ven tus amigos"
           }
         }
       }
@@ -19256,6 +19876,26 @@
         }
       }
     },
+    "If %@ meet their own weekly goals." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si %@ cumplen sus propios objetivos semanales."
+          }
+        }
+      }
+    },
+    "If %@ meets their own weekly goal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si %@ cumple su propio objetivo semanal."
+          }
+        }
+      }
+    },
     "If a week comes up short, a spare fills the gap and your run goes on. You don't have to do anything." : {
       "localizations" : {
         "es" : {
@@ -19346,12 +19986,32 @@
         }
       }
     },
+    "Ill, hurt, away or just tired. You don’t have to say why." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfermedad, lesión, viaje o simple cansancio. No tienes que decir por qué."
+          }
+        }
+      }
+    },
     "Ill, with a fever or in the chest" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con enfermedad, con fiebre o en el pecho"
+          }
+        }
+      }
+    },
+    "In a group, everyone sees everyone’s plates and week, even without following. Who can open whose workouts doesn’t change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un grupo, todos ven los discos y la semana de todos, aunque no se sigan. Quién puede abrir los entrenamientos de quién no cambia."
           }
         }
       }
@@ -19476,6 +20136,16 @@
         }
       }
     },
+    "It counts for you. Friends still see you as away." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta para ti. Tus amigos te siguen viendo de descanso."
+          }
+        }
+      }
+    },
     "It counts toward your week, and not against your usual." : {
       "localizations" : {
         "es" : {
@@ -19522,6 +20192,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se envía por correo a %@"
+          }
+        }
+      }
+    },
+    "It has started without waiting. A late yes counts from that day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha empezado sin esperar. Un sí tardío cuenta desde ese día."
           }
         }
       }
@@ -19612,6 +20292,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parte de lo que hiciste y sube desde ahí."
+          }
+        }
+      }
+    },
+    "it still counts for your week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta igual para tu semana"
+          }
+        }
+      }
+    },
+    "it still counts for your week and streak" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta igual para tu semana y tu racha"
           }
         }
       }
@@ -20616,6 +21316,16 @@
         }
       }
     },
+    "I’m Back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He vuelto"
+          }
+        }
+      }
+    },
     "Join Them" : {
       "localizations" : {
         "es" : {
@@ -21472,6 +22182,16 @@
         }
       }
     },
+    "Leave %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir de %@"
+          }
+        }
+      }
+    },
     "Leave it at 0. Then we count only the plates." : {
       "localizations" : {
         "es" : {
@@ -21558,6 +22278,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no las incluyen"
+          }
+        }
+      }
+    },
+    "Leave whenever you like" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sal cuando quieras"
           }
         }
       }
@@ -21888,6 +22618,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Como un suplemento de 2 kg junto al pasador."
+          }
+        }
+      }
+    },
+    "Like “3 of 4”. Someone who doesn’t follow you can’t open your workouts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como «3 de 4». Quien no te sigue no puede abrir tus entrenamientos."
+          }
+        }
+      }
+    },
+    "Like “3 of 4”. Who can open your workouts doesn’t change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como «3 de 4». Quién puede abrir tus entrenamientos no cambia."
           }
         }
       }
@@ -23298,6 +24048,16 @@
         }
       }
     },
+    "More than that and a plate is too thin to see." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con más, los discos son demasiado finos para verse."
+          }
+        }
+      }
+    },
     "More than you planned" : {
       "localizations" : {
         "es" : {
@@ -23888,6 +24648,26 @@
         }
       }
     },
+    "New Group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo grupo"
+          }
+        }
+      }
+    },
+    "New group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo grupo"
+          }
+        }
+      }
+    },
     "New Gym" : {
       "localizations" : {
         "es" : {
@@ -24328,6 +25108,16 @@
         }
       }
     },
+    "No is fine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decir que no está bien"
+          }
+        }
+      }
+    },
     "No kilos on this one? Then we don’t make any up." : {
       "localizations" : {
         "es" : {
@@ -24404,6 +25194,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin músculos elegidos, así que sus series no contarán para ninguno"
+          }
+        }
+      }
+    },
+    "No nudges, and no training reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin toques ni recordatorios de entrenamiento"
           }
         }
       }
@@ -24824,6 +25624,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadie tiene que hacer más que su propio objetivo."
+          }
+        }
+      }
+    },
+    "Nobody is ranked here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay clasificación"
+          }
+        }
+      }
+    },
+    "Nobody is told." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se avisa a nadie."
           }
         }
       }
@@ -26258,6 +27078,16 @@
         }
       }
     },
+    "on a break until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de descanso hasta el %@"
+          }
+        }
+      }
+    },
     "On a day without time for all of it, you can do the warm-ups and first working set of up to four exercises. It counts as one workout toward your week. It never lowers your next weights, and it isn't used for your usual time or your usual sets. An overview of small doses of resistance exercise found that one set of each exercise, or a few sets once a week, can raise strength in people new to it. A whole workout usually does more." : {
       "localizations" : {
         "es" : {
@@ -26938,6 +27768,16 @@
         }
       }
     },
+    "one target, and every workout helps" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un solo objetivo, y cada entrenamiento ayuda"
+          }
+        }
+      }
+    },
     "One week doesn't change your target." : {
       "localizations" : {
         "es" : {
@@ -27004,6 +27844,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "solo se registran sus discos"
+          }
+        }
+      }
+    },
+    "Only Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo yo"
           }
         }
       }
@@ -27224,6 +28074,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo tú las ves."
+          }
+        }
+      }
+    },
+    "Only you see this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solo la ves tú"
           }
         }
       }
@@ -27848,6 +28708,26 @@
         }
       }
     },
+    "people who follow you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quienes te siguen"
+          }
+        }
+      }
+    },
+    "people who follow you, and your bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quienes te siguen, y tu barra"
+          }
+        }
+      }
+    },
     "People you follow" : {
       "localizations" : {
         "es" : {
@@ -28358,6 +29238,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piscina"
+          }
+        }
+      }
+    },
+    "plan.for.race" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A race"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una competición"
           }
         }
       }
@@ -31374,6 +32270,16 @@
         }
       }
     },
+    "Sets too long for a max" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series muy largas para un máximo"
+          }
+        }
+      }
+    },
     "sets, %@" : {
       "localizations" : {
         "es" : {
@@ -32031,6 +32937,26 @@
         }
       }
     },
+    "So %lld asks a little more of everyone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que %lld pide un poco más a todos."
+          }
+        }
+      }
+    },
+    "So %lld is within reach." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que %lld está a vuestro alcance."
+          }
+        }
+      }
+    },
     "so far" : {
       "localizations" : {
         "es" : {
@@ -32187,6 +33113,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alguien te añadió a un reto"
+          }
+        }
+      }
+    },
+    "Someone asks you to join a challenge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te invita a un reto"
+          }
+        }
+      }
+    },
+    "Someone asks you to join a group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te invita a un grupo"
           }
         }
       }
@@ -32661,6 +33607,16 @@
         }
       }
     },
+    "Start My Break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar mi descanso"
+          }
+        }
+      }
+    },
     "Start Program" : {
       "localizations" : {
         "es" : {
@@ -32741,62 +33697,12 @@
         }
       }
     },
-    "Start With %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar con %@"
-          }
-        }
-      }
-    },
     "Start with %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar con %@"
-          }
-        }
-      }
-    },
-    "Start With %lld People" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Start With %lld Person"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Start With %lld People"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Empezar con %lld persona"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Empezar con %lld personas"
-                }
-              }
-            }
           }
         }
       }
@@ -32887,6 +33793,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener"
+          }
+        }
+      }
+    },
+    "Stay Away" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir de descanso"
           }
         }
       }
@@ -33731,6 +34647,16 @@
         }
       }
     },
+    "Take a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tómate un descanso"
+          }
+        }
+      }
+    },
     "Take a Break First" : {
       "localizations" : {
         "es" : {
@@ -34217,6 +35143,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "toca para decir qué trabaja"
+          }
+        }
+      }
+    },
+    "Tap to see %@’s workouts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para ver los entrenamientos de %@."
           }
         }
       }
@@ -34961,6 +35897,16 @@
         }
       }
     },
+    "The bar is at %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barra va por %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "The Bar Is Full" : {
       "localizations" : {
         "es" : {
@@ -35101,12 +36047,12 @@
         }
       }
     },
-    "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines." : {
+    "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts or a short week with a break in it, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El valor predeterminado de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, y también lo son pasar por alto una semana sin entrenamientos, dar una reserva cada 4 semanas y guardar 2 como máximo. Solo el mínimo de 2 días por semana procede de las directrices."
+            "value" : "El valor predeterminado de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, y también lo son pasar por alto una semana sin entrenamientos o una semana corta con un descanso, dar una reserva cada 4 semanas y guardar 2 como máximo. Solo el mínimo de 2 días por semana procede de las directrices."
           }
         }
       }
@@ -36511,6 +37457,16 @@
         }
       }
     },
+    "They may not know each other" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quizá no se conozcan entre ellos"
+          }
+        }
+      }
+    },
     "They need the app first" : {
       "localizations" : {
         "es" : {
@@ -36537,6 +37493,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aparecen junto a tus entrenamientos, solo para ti."
+          }
+        }
+      }
+    },
+    "They start again the day you’re back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelven el día que regresas."
           }
         }
       }
@@ -36617,6 +37583,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es donde la app empieza a fiarse de tu gasto. Ningún estudio las fija."
+          }
+        }
+      }
+    },
+    "They’ll see your plates and your week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verán tus discos y tu semana"
           }
         }
       }
@@ -36961,6 +37937,26 @@
         }
       }
     },
+    "This one has ended" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ya ha terminado"
+          }
+        }
+      }
+    },
+    "This one is only yours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es solo tuya"
+          }
+        }
+      }
+    },
     "This picture is sent too. Take it out if it shows something you'd rather keep to yourself." : {
       "localizations" : {
         "es" : {
@@ -37037,6 +38033,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "esta semana, solo tú"
+          }
+        }
+      }
+    },
+    "this week, without you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esta semana, sin ti"
+          }
+        }
+      }
+    },
+    "This workout can't be kept to yourself yet. Try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no puedes guardar este entrenamiento solo para ti. Inténtalo en un momento."
           }
         }
       }
@@ -37177,16 +38193,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempos y método"
-          }
-        }
-      }
-    },
-    "times in %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "veces en %@"
           }
         }
       }
@@ -37467,6 +38473,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En conjunto"
+          }
+        }
+      }
+    },
+    "together" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entre todos"
           }
         }
       }
@@ -38007,6 +39023,26 @@
         }
       }
     },
+    "Unable to Ask Them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo invitar"
+          }
+        }
+      }
+    },
+    "Unable to Change Who Sees It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar quién la ve"
+          }
+        }
+      }
+    },
     "Unable to Change Your Bar" : {
       "localizations" : {
         "es" : {
@@ -38067,6 +39103,16 @@
         }
       }
     },
+    "Unable to Join" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo unir"
+          }
+        }
+      }
+    },
     "Unable to Load Followers" : {
       "localizations" : {
         "es" : {
@@ -38103,6 +39149,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudieron crear los archivos"
+          }
+        }
+      }
+    },
+    "Unable to Make the Group" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear el grupo"
           }
         }
       }
@@ -38243,6 +39299,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo empezar el programa"
+          }
+        }
+      }
+    },
+    "Unable to Start Your Break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo empezar el descanso"
           }
         }
       }
@@ -38463,6 +39529,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin leer"
+          }
+        }
+      }
+    },
+    "until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta el %@"
           }
         }
       }
@@ -39203,6 +40279,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No las subimos."
+          }
+        }
+      }
+    },
+    "We filled the bar: %lld workouts, together." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "We filled the bar: %lld workout, together."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "We filled the bar: %lld workouts, together."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hemos llenado la barra: %lld entrenamiento, entre todos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hemos llenado la barra: %lld entrenamientos, entre todos."
+                }
+              }
+            }
           }
         }
       }
@@ -40607,12 +41723,12 @@
         }
       }
     },
-    "when you're added to one, or finish it" : {
+    "when you're asked into one or a group, or finish one" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cuando te añaden a uno o lo terminas"
+            "value" : "cuando te invitan a uno o a un grupo, o terminas uno"
           }
         }
       }
@@ -40887,12 +42003,32 @@
         }
       }
     },
+    "Who Sees It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién la ve"
+          }
+        }
+      }
+    },
     "who sees me" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "quién me ve"
+          }
+        }
+      }
+    },
+    "Who sees this one?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quién ve esta?"
           }
         }
       }
@@ -41043,6 +42179,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con"
+          }
+        }
+      }
+    },
+    "With %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %@"
+          }
+        }
+      }
+    },
+    "With %@, who said yes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %@, que ya ha dicho que sí"
           }
         }
       }
@@ -41267,6 +42423,16 @@
         }
       }
     },
+    "workouts between you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos entre todos"
+          }
+        }
+      }
+    },
     "Workouts count this bar’s weight." : {
       "localizations" : {
         "es" : {
@@ -41277,12 +42443,32 @@
         }
       }
     },
+    "workouts each" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos cada uno"
+          }
+        }
+      }
+    },
     "workouts friends send you" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "entrenamientos que te envían"
+          }
+        }
+      }
+    },
+    "Workouts from now on count." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuentan los entrenamientos desde ahora."
           }
         }
       }
@@ -41827,6 +43013,16 @@
         }
       }
     },
+    "You can start one of your own." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes empezar uno tú."
+          }
+        }
+      }
+    },
     "You can undo Mute and Block in Settings." : {
       "localizations" : {
         "es" : {
@@ -41927,6 +43123,26 @@
         }
       }
     },
+    "You don’t follow %@, so the workout itself stays closed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sigues a %@, así que su entrenamiento no se puede abrir."
+          }
+        }
+      }
+    },
+    "You don’t follow each other, so the workout itself stays closed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No os seguís, así que su entrenamiento no se puede abrir."
+          }
+        }
+      }
+    },
     "You eat what you burn" : {
       "localizations" : {
         "es" : {
@@ -41943,6 +43159,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comes lo que gastas. Si tu peso se desvía, te lo decimos y sugerimos un pequeño cambio."
+          }
+        }
+      }
+    },
+    "You filled the bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habéis llenado la barra"
           }
         }
       }
@@ -42337,6 +43563,16 @@
         }
       }
     },
+    "You start when you join, and it ends %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiezas cuando te unes, y termina el %@"
+          }
+        }
+      }
+    },
     "You stay friends, and nobody is told. Their notifications still come to your phone." : {
       "localizations" : {
         "es" : {
@@ -42383,6 +43619,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te tomaste un descanso"
+          }
+        }
+      }
+    },
+    "You trained on your break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has entrenado en tu descanso"
           }
         }
       }
@@ -42659,6 +43905,16 @@
         }
       }
     },
+    "Your Bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu barra"
+          }
+        }
+      }
+    },
     "Your best %@ goes back to %@" : {
       "localizations" : {
         "es" : {
@@ -42825,6 +44081,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu descanso ha terminado"
+          }
+        }
+      }
+    },
+    "Your break runs until %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu descanso dura hasta el %@."
           }
         }
       }
@@ -43339,6 +44605,16 @@
         }
       }
     },
+    "Your latest sets were too long for a max" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimas series fueron demasiado largas para un máximo"
+          }
+        }
+      }
+    },
     "Your legs have other work this week." : {
       "localizations" : {
         "es" : {
@@ -43549,6 +44825,16 @@
         }
       }
     },
+    "Your part of it was already on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu parte ya estaba puesta."
+          }
+        }
+      }
+    },
     "Your People" : {
       "localizations" : {
         "es" : {
@@ -43685,6 +44971,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu plato"
+          }
+        }
+      }
+    },
+    "Your plate filled it: %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu disco la llenó: %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Your plate is on: %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu disco está en la barra: %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Your plates are off the bar, nobody can nudge you, and your streak waits. You can still cheer." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus discos no están en la barra, nadie puede darte un toque y tu racha te espera. Aún puedes animar."
+          }
+        }
+      }
+    },
+    "Your plates come off its bar. Nobody is told." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus discos salen de su barra. No se avisa a nadie."
+          }
+        }
+      }
+    },
+    "Your plates come off the bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus discos salen de la barra"
           }
         }
       }
@@ -44019,12 +45355,22 @@
         }
       }
     },
-    "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count, doesn't break it and uses no spare. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none." : {
+    "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count, doesn't break it and uses no spare. Nor does a week that came up short with a break you set in it. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu racha es el número de semanas en las que cumpliste tu meta semanal de sesiones desde la última semana que se quedó corta sin una de reserva que la cubriera. La semana en curso nunca la rompe. Una semana sin ningún entrenamiento, por ejemplo por un viaje o una enfermedad, no cuenta, no la rompe y no gasta ninguna reserva. Cada cuarta semana cumplida te da una semana de reserva, y puedes tener dos. Una reserva cubre una semana que empezaste y no terminaste. La meta empieza en 3 sesiones por semana y puede ajustarse de 1 a 7. Las directrices de la OMS y del ACSM recomiendan ejercicios de fortalecimiento muscular al menos 2 días por semana. En la investigación sobre hábitos, saltarse una sola ocasión no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses. En un ensayo con una meta diaria de pasos, quienes tenían días de reserva siguieron cumpliendo más días que quienes no tenían ninguno."
+            "value" : "Tu racha es el número de semanas en las que cumpliste tu meta semanal de sesiones desde la última semana que se quedó corta sin una de reserva que la cubriera. La semana en curso nunca la rompe. Una semana sin ningún entrenamiento, por ejemplo por un viaje o una enfermedad, no cuenta, no la rompe y no gasta ninguna reserva. Tampoco la rompe una semana corta en la que pusiste un descanso. Cada cuarta semana cumplida te da una semana de reserva, y puedes tener dos. Una reserva cubre una semana que empezaste y no terminaste. La meta empieza en 3 sesiones por semana y puede ajustarse de 1 a 7. Las directrices de la OMS y del ACSM recomiendan ejercicios de fortalecimiento muscular al menos 2 días por semana. En la investigación sobre hábitos, saltarse una sola ocasión no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses. En un ensayo con una meta diaria de pasos, quienes tenían días de reserva siguieron cumpliendo más días que quienes no tenían ninguno."
+          }
+        }
+      }
+    },
+    "Your streak waits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu racha te espera"
           }
         }
       }
@@ -44329,6 +45675,26 @@
         }
       }
     },
+    "Your week has it. Your friends’ bar stays at %lld of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta en tu semana. La barra de tus amigos sigue en %1$lld de %2$lld."
+          }
+        }
+      }
+    },
+    "Your week is full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana está completa"
+          }
+        }
+      }
+    },
     "Your week is ready" : {
       "localizations" : {
         "es" : {
@@ -44365,6 +45731,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tu semana, el domingo por la tarde"
+          }
+        }
+      }
+    },
+    "Your weekly goals add up to %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuestros objetivos semanales suman %lld"
           }
         }
       }
@@ -44645,6 +46021,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te lo ofreceremos en los ejercicios que registres en %@."
+          }
+        }
+      }
+    },
+    "You’re on a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás de descanso"
           }
         }
       }
@@ -62059,16 +63445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una duración."
-          }
-        }
-      }
-    },
-    "Pick a target between %@ and %@ sessions." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un objetivo de entre %1$@ y %2$@ sesiones."
           }
         }
       }

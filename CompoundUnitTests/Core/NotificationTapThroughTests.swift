@@ -94,6 +94,7 @@ struct NotificationTapThroughTests {
             pushedDelegates.append(delegate.isPushed)
         }
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { shown.append("challenge:\(delegate.challenge.id)") }
+        func showGroupInvitationView(delegate: GroupInvitationDelegate) { shown.append("groupInvitation:\(delegate.group.id)") }
         func showNotificationSettingsView(delegate: NotificationSettingsDelegate) { }
     }
 

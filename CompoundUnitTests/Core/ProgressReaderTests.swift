@@ -139,6 +139,42 @@ struct ProgressReaderTests {
         #expect(series.verdict == .moved)
     }
 
+    @Test("Test A Lift Whose Sets Are Too Long For A Max Stays And Says So")
+    func testTooLongForAMax() throws {
+        var reader = Logs.reader()
+        reader.sessions = Logs.weekly("bench", [60, 60, 60], reps: 12)
+        let never = try #require(reader.lifts.first)
+        #expect(never.lacksMax)
+        #expect(never.figure == nil)
+        #expect(never.unit == .load(templateId: "bench"))
+        #expect(ProgressPlateText(never, figures: ProgressFigures(), isBig: true).detail == ProgressSeries.lacksMaxText)
+        let row = try #require(ProgressRow(never, figures: ProgressFigures(), isOnTab: false))
+        #expect(row.change == .lacksMax)
+        #expect(row.lastLogged == nil)
+        #expect(row.waitingText == ProgressSeries.lacksMaxText)
+        #expect(row.standingText(ProgressFigures()) == Format.placeholder)
+    }
+
+    @Test("Test Only The Latest Workout Says A Lift's Sets Are Too Long")
+    func testLatestTooLong() {
+        var reader = Logs.reader()
+        reader.sessions = [Logs.session(20, [.init("bench", 80, 8)]), Logs.session(10, [.init("bench", 80, 12)])]
+        #expect(reader.lift("bench").lacksMax)
+        #expect(reader.lift("bench").figure != nil)
+        #expect(reader.lift("bench").latest == Logs.date(10))
+        reader.sessions.append(Logs.session(5, [.init("bench", 85, 8)]))
+        #expect(!reader.lift("bench").lacksMax)
+        #expect(reader.lift("bench").verdict == .needs(4))
+    }
+
+    @Test("Test A Lift Too Long For A Max Before The Range Isn't In It")
+    func testTooLongBeforeTheRange() {
+        var reader = Logs.reader(.fourWeeks)
+        reader.sessions = [Logs.session(60, [.init("bench", 60, 12)])]
+        #expect(reader.lifts.isEmpty)
+        #expect(!reader.lift("bench").lacksMax)
+    }
+
     // MARK: - Expenditure
 
     @Test("Test Expenditure Is Judged By How Sure It Is")

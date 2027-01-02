@@ -109,6 +109,16 @@ extension WorkoutTrackerPresenter {
         }
     }
 
+    // MARK: - Who sees it
+
+    var canKeepPrivate: Bool { interactor.canKeepWorkoutsPrivate }
+    var isKeptPrivate: Bool { workoutSession.isKeptPrivate == true }
+
+    func onWhoSeesItPressed() {
+        workoutSession.isKeptPrivate = isKeptPrivate ? nil : true
+        interactor.playHaptic(option: .selection)
+    }
+
     // MARK: - Finishing
 
     /// From the menu's Finish or the bottom button's. A workout with

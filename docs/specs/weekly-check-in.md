@@ -84,6 +84,10 @@ check-in stays due through Sunday); `checkInRecord.lastCompletedWeekStart` and
 `lastSkippedWeekStart` are both before this week's start; no open logging break. Pure function
 `CheckInSchedule.state(today:settings:record:break:calendar:)`, unit-tested.
 
+It goes over the seven days before the day it was due, however late it is opened (owner, 1 Jan 2027): a Monday check-in
+done on Wednesday covers last Monday to Sunday. One opened before it is due covers the seven days before today. The
+target still comes from every log up to now.
+
 Surface: a card at the top of the nutrition overview ("Weekly check-in ready" with Start and
 Skip this week). Skip sets `lastSkippedWeekStart`. The card replaces the plain proposal card
 from the expenditure spec when a check-in is due; outside a check-in the proposal card stays as

@@ -121,7 +121,13 @@ struct ProgressLibraryRow: View {
             } else {
                 Text(verbatim: row.figureText(figures)).plateFont(.figureSmall).foregroundStyle(.inkPrimary)
                 if let rate = row.rateText { Text(verbatim: rate).plateFont(.note) }
-                if let waiting = row.waitingText { Text(verbatim: waiting).plateFont(.note) }
+                if let waiting = row.waitingText {
+                    // Why there is no figure is longer than one, in Spanish most of all.
+                    Text(verbatim: waiting)
+                        .plateFont(.note)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                        .multilineTextAlignment(dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
+                }
             }
         }
         .foregroundStyle(.inkSecondary)

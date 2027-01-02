@@ -85,6 +85,22 @@ struct WorkoutSessionFixTests {
         #expect(presenter.fixing.done == nil)
     }
 
+    @Test("Who sees it changes at once, and goes back when it can't be saved")
+    func whoSeesIt() async {
+        let (presenter, interactor) = screen()
+        let box = Box(workout)
+        interactor.storedSessions = [workout]
+        presenter.onSaveWhoSeesPressed(isKept: true, session: box.binding)
+        #expect(box.session.isKeptPrivate == true)
+        #expect(await TestManagers.eventually { interactor.keptPrivate == [true] })
+
+        interactor.storedSessions = [box.session]
+        interactor.keptPrivateError = URLError(.notConnectedToInternet)
+        presenter.onSaveWhoSeesPressed(isKept: false, session: box.binding)
+        #expect(box.session.isKeptPrivate == nil)
+        #expect(await TestManagers.eventually { box.session.isKeptPrivate == true })
+    }
+
     @Test("Test A Slip Is Asked About Once")
     func testASlipIsAskedAboutOnce() async {
         let (presenter, interactor) = screen()

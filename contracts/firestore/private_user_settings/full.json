@@ -7,6 +7,9 @@
     "$timestamp": "2026-09-01T12:00:00.500Z"
   },
   "coach_enabled": false,
+  "declined_invitations": [
+    "challenge_contract_full"
+  ],
   "fcm_token": "fcm-token",
   "last_trained_at": {
     "$timestamp": "2026-10-13T17:45:30.250Z"
@@ -28,6 +31,16 @@
   "social_push_streak_reminder": true,
   "social_push_weekly_digest": false,
   "timezone": "Europe/London",
+  "training_breaks": [
+    {
+      "from": {
+        "$timestamp": "2026-08-03T23:00:00.000Z"
+      },
+      "until": {
+        "$timestamp": "2026-08-17T23:00:00.000Z"
+      }
+    }
+  ],
   "training_cue": "After work",
   "training_cue_minutes": 1050,
   "training_days": [

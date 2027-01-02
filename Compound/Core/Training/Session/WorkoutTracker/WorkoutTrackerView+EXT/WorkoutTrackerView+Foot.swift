@@ -101,8 +101,17 @@ extension WorkoutTrackerView {
 
     var allDoneButtons: some View {
         PlateButtonPair {
-            Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
             Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
+            if presenter.canKeepPrivate {
+                // One more set is in the menu.
+                Button(presenter.isKeptPrivate ? "Only Me" : "Friends See It", systemImage: presenter.isKeptPrivate ? Symbol.locked : Symbol.friends) {
+                    presenter.onWhoSeesItPressed()
+                }
+                .accessibilityHint("Changes who sees this workout")
+                .accessibilityIdentifier("WorkoutTracker.whoSees")
+            } else {
+                Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
+            }
         }
         .buttonStyle(PlateCanvasStyle())
     }

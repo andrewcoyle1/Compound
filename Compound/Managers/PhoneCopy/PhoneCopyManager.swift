@@ -57,7 +57,7 @@ struct FirebasePhoneCopyService: PhoneCopyService {
     }
 
     func unsentWork(userId: String) async -> UnsentWork {
-        let workouts = await unsent("workout_sessions", userId: userId)
+        let workouts = await unsent("workout_sessions", userId: userId) + unsent("private_workouts", userId: userId)
         return UnsentWork(
             workouts: workouts.map { document in
                 UnsentWork.Workout(

@@ -78,6 +78,13 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     var trainingIdentity: String?
     /// The reminders on those days, scheduled on the device. Absent means off.
     var pushTrainingReminders: Bool?
+    /// Breaks from training, the one under way and those before it, oldest first. `streakReminder` and the
+    /// nudges in `functions/` read them. Saves merge, so taking the last one away writes an empty list.
+    var trainingBreaks: [TrainingBreak]?
+    // MARK: - Invitations
+    /// The challenges and groups the reader said no to, oldest first. Nobody else can tell: whoever asked
+    /// still sees them as asked.
+    var declinedInvitations: [String]?
 
     enum CodingKeys: String, CodingKey {
         case fcmToken = "fcm_token"
@@ -118,6 +125,8 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case trainingCueMinutes = "training_cue_minutes"
         case trainingIdentity = "training_identity"
         case pushTrainingReminders = "push_training_reminders"
+        case trainingBreaks = "training_breaks"
+        case declinedInvitations = "declined_invitations"
     }
 
     var eventParameters: [String: Any] {
@@ -134,7 +143,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case .nudge: return .socialPushNudges
         case .mention: return .socialPushMentions
         case .share: return .socialPushShares
-        case .challengeComplete, .challengeAdded: return .socialPushChallenges
+        case .challengeComplete, .challengeAdded, .challengeInvited, .groupInvited: return .socialPushChallenges
         }
     }
 
@@ -146,7 +155,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case .nudge: \.socialPushNudges
         case .mention: \.socialPushMentions
         case .share: \.socialPushShares
-        case .challengeComplete, .challengeAdded: \.socialPushChallenges
+        case .challengeComplete, .challengeAdded, .challengeInvited, .groupInvited: \.socialPushChallenges
         }
     }
 
@@ -184,6 +193,15 @@ extension PrivateUserSettings {
     mutating func setMuted(_ isMuted: Bool, _ userId: String) {
         let others = (mutedUserIds ?? []).filter { $0 != userId }
         mutedUserIds = isMuted ? others + [userId] : others
+    }
+
+    /// The oldest are forgotten first: by then what they were about has long ended.
+    private static let mostDeclined = 100
+
+    func hasDeclined(_ id: String) -> Bool { declinedInvitations?.contains(id) ?? false }
+
+    mutating func decline(_ id: String) {
+        declinedInvitations = Array(((declinedInvitations ?? []).filter { $0 != id } + [id]).suffix(Self.mostDeclined))
     }
 }
 

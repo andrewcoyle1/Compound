@@ -38,26 +38,41 @@ struct SharedBar: Equatable {
     let people: [Person]
     /// In the order they were earned; the first goes on next to the collar.
     let plates: [Plate]
+    /// The color of each friend on a break, who has no plates here, so that it stays theirs.
+    var awayHues: [String: Int] = [:]
+    var isReaderAway = false
+    /// One number between everyone, in a challenge done together, in place of each person's own goal.
+    var target: Int?
 
-    var total: Int { people.reduce(0) { $0 + $1.goal } }
+    func hue(of id: String) -> Int? { people.first { $0.id == id }?.hue ?? awayHues[id] }
+
+    var total: Int { target ?? people.reduce(0) { $0 + $1.goal } }
     var missing: Int { max(total - plates.count, 0) }
-    var isFull: Bool { !people.isEmpty && people.allSatisfy { $0.isDone } }
+    var isFull: Bool {
+        guard let target else { return !people.isEmpty && people.allSatisfy { $0.isDone } }
+        return plates.count >= target
+    }
     var isEmpty: Bool { plates.isEmpty }
 
-    /// - Parameter users: everyone on the bar, the reader included.
+    /// - Parameters:
+    ///   - users: everyone on the bar, the reader included.
+    ///   - away: those of them on a break. They and their goals are left off it.
     static func make(
         users: [UserModel],
         readerId: String,
         sessions: [WorkoutSessionModel],
+        away: Set<String> = [],
         inWeekOf date: Date,
         calendar: Calendar = .current
     ) -> SharedBar {
         let hues = hues(for: users.map(\.userId).filter { $0 != readerId })
         var earned: [(plate: Plate, date: Date)] = []
-        let people = users.map { user in
+        let people = users.filter { !away.contains($0.userId) }.map { user in
             let hue = user.userId == readerId ? nil : hues[user.userId]
             let goal = CircleWeek.goal(for: user)
+            // One kept private is on its author's own week, and not on the bar friends share.
             let done = WorkoutSessionHighlights.sessions(of: user.userId, inWeekOf: date, history: sessions, calendar: calendar)
+                .filter { $0.isKeptPrivate != true }
                 .sorted { $0.dateCreated < $1.dateCreated }
             earned += done.prefix(goal).map { session in
                 (plate: Plate(id: session.id, personId: user.userId, hue: hue), date: session.dateCreated)
@@ -70,7 +85,17 @@ struct SharedBar: Equatable {
                 sessions: done.count
             )
         }
-        return SharedBar(people: people, plates: earned.sorted { $0.date < $1.date }.map(\.plate))
+        return SharedBar(
+            people: people,
+            plates: earned.sorted { $0.date < $1.date }.map(\.plate),
+            awayHues: hues.filter { away.contains($0.key) },
+            isReaderAway: away.contains(readerId)
+        )
+    }
+
+    /// The people `reader` follows who follow back: nobody is on a bar without having agreed to it.
+    static func whoFollowBack(_ reader: UserModel, among following: [UserModel]) -> [UserModel] {
+        following.filter { $0.userId != reader.userId && !reader.hasBlocked($0.userId) && $0.follows(reader.userId) }
     }
 
     /// The friends on the bar: the ones the reader chose, else the ones who trained last. Never someone muted.

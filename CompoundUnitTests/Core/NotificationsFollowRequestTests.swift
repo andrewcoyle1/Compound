@@ -82,6 +82,7 @@ struct NotificationsFollowRequestTests {
         func showSharedItemView(delegate: SharedItemDelegate) { }
         func showGoneView(delegate: GoneDelegate) { }
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { }
+        func showGroupInvitationView(delegate: GroupInvitationDelegate) { }
         func showNotificationSettingsView(delegate: NotificationSettingsDelegate) { }
     }
 

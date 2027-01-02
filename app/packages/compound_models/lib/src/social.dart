@@ -214,6 +214,9 @@ abstract final class ActivityNotificationModelKeys {
   /// `challenge_id`.
   static const challengeId = 'challenge_id';
 
+  /// `group_id`.
+  static const groupId = 'group_id';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     type,
@@ -228,6 +231,7 @@ abstract final class ActivityNotificationModelKeys {
     shareId,
     isReply,
     challengeId,
+    groupId,
   ];
 }
 
@@ -273,6 +277,9 @@ class const ActivityNotificationModel({
 
   /// The `challenges/{id}` behind a completed challenge.
   final String? challengeId,
+
+  /// The `groups/{id}` someone asks the recipient into.
+  final String? groupId,
 }) {
   /// Creates an [ActivityNotificationModel].
   this;
@@ -303,6 +310,7 @@ class const ActivityNotificationModel({
     shareId: lenientString(data[ActivityNotificationModelKeys.shareId]),
     isReply: lenientBool(data[ActivityNotificationModelKeys.isReply]) ?? false,
     challengeId: lenientString(data[ActivityNotificationModelKeys.challengeId]),
+    groupId: lenientString(data[ActivityNotificationModelKeys.groupId]),
   );
 
   /// The map `addNotification` writes: absent optionals and a false
@@ -320,6 +328,7 @@ class const ActivityNotificationModel({
     ActivityNotificationModelKeys.shareId: ?shareId,
     if (isReply) ActivityNotificationModelKeys.isReply: true,
     ActivityNotificationModelKeys.challengeId: ?challengeId,
+    ActivityNotificationModelKeys.groupId: ?groupId,
   };
 }
 

@@ -60,6 +60,16 @@ struct CheckInScheduleTests {
 
     // MARK: - Due
 
+    @Test("The due day is the chosen weekday of the week, wherever its Monday was midnight")
+    func dueDay() {
+        for shift in [-10.0, 0, 10] {
+            let weekStart = monday.addingTimeInterval(shift * 3_600)
+            #expect(CheckInSchedule.dueDay(weekStart: weekStart, checkInWeekday: 2, calendar: calendar) == monday)
+            #expect(CheckInSchedule.dueDay(weekStart: weekStart, checkInWeekday: 4, calendar: calendar) == day(2))
+            #expect(CheckInSchedule.dueDay(weekStart: weekStart, checkInWeekday: 1, calendar: calendar) == day(6))
+        }
+    }
+
     /// Due on the chosen weekday.
     @Test("Test Due On The Check In Weekday")
     func testDueOnTheCheckInWeekday() {

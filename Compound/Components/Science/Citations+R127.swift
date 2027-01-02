@@ -130,22 +130,15 @@ extension Citation {
     )
 
     /// R144
-    static let spiering2021 = Citation(
-        reportNumber: 144,
-        reference: "Spiering BA, Mujika I, Sharp MA, Foulis SA (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. J Strength Cond Res 35(5):1449–1458.",
-        doi: "10.1519/JSC.0000000000003964"
-    )
-
-    /// R145
     static let hickson1985 = Citation(
-        reportNumber: 145,
+        reportNumber: 144,
         reference: "Hickson RC, Foster C, Pollock ML, Galassi TM, Rich S (1985). Reduced training intensities and loss of aerobic power, endurance, and cardiac growth. J Appl Physiol 58(2):492–499.",
         doi: "10.1152/jappl.1985.58.2.492"
     )
 
-    /// R146
+    /// R145
     static let buist2008 = Citation(
-        reportNumber: 146,
+        reportNumber: 145,
         reference: "Buist I, Bredeweg SW, van Mechelen W, Lemmink KAPM, Pepping GJ, Diercks RL (2008). No effect of a graded training program on the number of running-related injuries in novice runners: a randomized controlled trial. Am J Sports Med 36(1):33–39.",
         doi: "10.1177/0363546507307505"
     )

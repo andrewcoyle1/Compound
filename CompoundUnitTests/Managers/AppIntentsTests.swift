@@ -263,6 +263,8 @@ private final class StubAppIntentsInteractor: AppIntentsInteractor {
         updatedWeights.append((weight, weightUnitPreference))
     }
 
+    func openKeptLogs() async { }
+
     func openWorkoutTracker() {
         trackerOpenCount += 1
     }

@@ -83,10 +83,9 @@ class WorkoutStreakPresenter {
     /// Days this week with a session that counts toward the goal; rest days do not.
     var workoutDaysThisWeek: Set<Date> {
         let calendar = Calendar.current
-        let weekStart = startOfWeek
+        let week = calendar.weekRange(of: startOfWeek)
         return Set(interactor.workoutSessions.compactMap { session -> Date? in
-            guard session.endedAt != nil, !session.isRestDay, session.deletedAt == nil,
-                  calendar.isDate(session.dateCreated, equalTo: weekStart, toGranularity: .weekOfYear) else { return nil }
+            guard week.contains(session.dateCreated), session.endedAt != nil, !session.isRestDay, session.deletedAt == nil else { return nil }
             return calendar.startOfDay(for: session.dateCreated)
         })
     }

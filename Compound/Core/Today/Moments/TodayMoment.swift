@@ -121,7 +121,8 @@ struct TodayMoments: Equatable {
     /// When something was first done on the same day last week, as a time today.
     static func plannedTime(_ times: [Date], now: Date, calendar: Calendar = .current) -> Date? {
         guard let lastWeek = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
-        let minutes = times.filter { calendar.isDate($0, inSameDayAs: lastWeek) }.map { minute(of: $0, calendar) }
+        let day = calendar.dayRange(of: lastWeek)
+        let minutes = times.filter(day.contains).map { minute(of: $0, calendar) }
         guard let first = minutes.min() else { return nil }
         return calendar.date(bySettingHour: first / 60, minute: first % 60, second: 0, of: now)
     }
@@ -129,11 +130,16 @@ struct TodayMoments: Equatable {
     /// The meals eaten on the same day last week that are still to come today.
     static func expectedMeals(_ meals: [MealLogModel], now: Date, calendar: Calendar = .current) -> [(name: MealName, time: Date)] {
         // The day's totals from Apple Health are not a meal, and carry no time of one.
-        let times = meals.filter { !$0.isHealthKitImport }.map(\.date)
+        // Only these two days are asked about, so only their meals are named.
+        let today = calendar.dayRange(of: now)
+        let lastWeek = calendar.date(byAdding: .day, value: -7, to: now).map { calendar.dayRange(of: $0) }
+        let times = meals
+            .filter { (today.contains($0.date) || lastWeek?.contains($0.date) == true) && !$0.isHealthKitImport }
+            .map(\.date)
         return [MealName.breakfast, .lunch, .dinner].compactMap { name in
             let own = times.filter { MealName(at: $0, calendar: calendar) == name }
             guard let time = plannedTime(own, now: now, calendar: calendar),
-                  !own.contains(where: { calendar.isDate($0, inSameDayAs: now) }),
+                  !own.contains(where: today.contains),
                   minute(of: now, calendar) <= minute(of: time, calendar) + lateMinutes else { return nil }
             return (name, time)
         }
@@ -155,7 +161,7 @@ struct TodayMoments: Equatable {
         if input.hasSetUp { others.append(TodayMoment(id: "setUp", kind: .setUp)) }
         if input.hasCheckIn { others.append(TodayMoment(id: "checkIn", kind: .checkIn)) }
 
-        let weighedAt = input.weighInTimes.filter { calendar.isDate($0, inSameDayAs: now) }.max()
+        let weighedAt = input.weighInTimes.filter(calendar.dayRange(of: now).contains).max()
         if weighedAt != nil || !input.isTrainingOnly {
             others.append(TodayMoment(
                 id: "weighIn",
@@ -180,7 +186,8 @@ struct TodayMoments: Equatable {
             others.append(TodayMoment(id: "health", kind: .health))
         }
 
-        let eaten = input.meals.filter { $0.dayKey == now.dayKey }.sorted { $0.date < $1.date }
+        let today = now.dayKey
+        let eaten = input.meals.filter { $0.dayKey == today }.sorted { $0.date < $1.date }
         let meals = eaten.map { TodayMoment(id: $0.mealId, kind: .meal($0), isDone: true, time: $0.date) }
         return TodayMoments(all: ordered(others + meals, planned: planned, now: now, calendar: calendar))
     }

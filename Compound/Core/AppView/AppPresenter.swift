@@ -40,6 +40,14 @@ class AppPresenter {
     /// The app stays behind the question once it has been shown, so that signing out finds its way back.
     private(set) var hasShownApp: Bool
 
+    /// What the phone keeps of somebody signed in is read before the app draws, so no screen takes it for empty.
+    /// With nobody signed in there is nothing to wait for.
+    private var hasOpenedLogs: Bool
+
+    var showsApp: Bool {
+        hasShownApp && hasOpenedLogs
+    }
+
     func onMayKeepDataChanged() async {
         guard mayKeepData else { return }
         hasShownApp = true
@@ -67,9 +75,11 @@ class AppPresenter {
     init(interactor: AppInteractor) {
         self.interactor = interactor
         hasShownApp = interactor.mayKeepData
+        hasOpenedLogs = interactor.auth == nil
     }
     
     func onViewAppear() {
+        LaunchClock.mark(.shown)
         interactor.trackScreenEvent(event: Event.onAppear)
     }
     
@@ -81,6 +91,7 @@ class AppPresenter {
     /// write that covers everything changed while it was open: a mesocycle started or edited, a
     /// session deleted, a workout synced from another device.
     func onAppDidEnterBackground() {
+        guard hasOpenedLogs else { return }
         interactor.refreshWidgetSnapshot(weeklyGoal: nil)
     }
     
@@ -99,6 +110,10 @@ class AppPresenter {
         if let user = interactor.auth {
             // User is authenticated
             interactor.trackEvent(event: Event.existingAuthStart)
+            if !hasOpenedLogs {
+                await interactor.openKeptLogs()
+                hasOpenedLogs = true
+            }
             
             do {
                 try await interactor.logIn(user: user, isNewUser: false)
@@ -109,7 +124,8 @@ class AppPresenter {
                 await retryAfterFailure(attempt: attempt)
             }
         } else {
-            
+            hasOpenedLogs = true
+
             // User is not authenticated
             interactor.trackEvent(event: Event.anonAuthStart)
 

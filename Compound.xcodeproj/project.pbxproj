@@ -1636,7 +1636,7 @@
 			repositoryURL = "https://github.com/andrewcoyle1/SwiftfulDataManagers.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
+				minimumVersion = 1.3.0;
 			};
 		};
 		D06E0A8B2F282F8400746BD6 /* XCRemoteSwiftPackageReference "SwiftfulRouting" */ = {

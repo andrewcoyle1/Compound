@@ -240,8 +240,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/andrewcoyle1/SwiftfulDataManagers.git",
       "state" : {
-        "revision" : "86413d7c52cb2c0fb068e6656f7e1e70d7a712aa",
-        "version" : "1.2.1"
+        "revision" : "d7491181fb7f924c1856bf60c23a829c7cc5c350",
+        "version" : "1.3.0"
       }
     },
     {

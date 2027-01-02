@@ -29,6 +29,18 @@ struct DatedReading<Unit: Hashable, Extra: View>: View {
     @State private var typing: KeypadEntry?
 
     var body: some View {
+        ScrollViewReader { scroll in
+            content
+                // What is wrong is said under the field, where Save covers it with the keyboard up.
+                .onChange(of: isExtraRight) {
+                    if !isExtraRight { withReducedMotionAnimation(.plate) { scroll.scrollTo(Self.extraId, anchor: .bottom) } }
+                }
+        }
+    }
+
+    private static var extraId: String { "extra" }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 ProgressHeadline(
@@ -52,7 +64,7 @@ struct DatedReading<Unit: Hashable, Extra: View>: View {
                 SegmentPills(options: units, selection: $unit, title: unitName)
                 // The keypad needs the room, and its number belongs to the day already picked.
                 if typing == nil {
-                    extra
+                    extra.id(Self.extraId)
                     day
                 }
             }

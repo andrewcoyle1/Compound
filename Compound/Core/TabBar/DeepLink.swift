@@ -52,6 +52,17 @@ enum DeepLink: Equatable {
     /// version of today's workout.
     case startShortWorkout
 
+    /// `compound://log/weight`, from the What's Next widget. Opens the weigh-in's ruler.
+    case logWeight
+
+    /// `compound://log/meal`, or `compound://log/meal/photo`, `barcode` or `search`, from the What's Next
+    /// widget. Opens the meal logger, on one of its ways in.
+    case logMeal(MealEntry?)
+
+    enum MealEntry: String {
+        case photo, barcode, search
+    }
+
     /// The tab bar's roots, and the `TabView`'s selection. One job each: Today is what to do now,
     /// Training and Nutrition are the plan and the library for each, Progress is the trends, and
     /// Social is everyone else.
@@ -101,16 +112,33 @@ enum DeepLink: Equatable {
             return
         }
         if host == "workout" {
-            switch firstPath {
-            case "start": self = .startWorkout
-            case "short": self = .startShortWorkout
-            default: self = .workout
-            }
+            self = Self.workout(firstPath)
+            return
+        }
+        if host == "log" {
+            guard let link = Self.log(components.path.split(separator: "/").map { $0.lowercased() }) else { return nil }
+            self = link
             return
         }
         guard host == "tab" else { return nil }
         guard let name = firstPath ?? queryName, let tab = Tab(name: name) else { return nil }
         self = .tab(tab)
+    }
+
+    private static func workout(_ path: String?) -> DeepLink {
+        switch path {
+        case "start": .startWorkout
+        case "short": .startShortWorkout
+        default: .workout
+        }
+    }
+
+    private static func log(_ path: [String]) -> DeepLink? {
+        switch path.first {
+        case "weight": .logWeight
+        case "meal": .logMeal(path.dropFirst().first.flatMap(MealEntry.init(rawValue:)))
+        default: nil
+        }
     }
 
     /// Asks the tab bar to show this destination from inside the app — the Dashboard's empty feed
@@ -148,19 +176,21 @@ enum DeepLink: Equatable {
             NotificationCenter.default.post(name: Constants.openNotifications, object: nil)
         case .join(let code):
             NotificationCenter.default.post(name: Constants.acceptInvite, object: nil, userInfo: ["code": code])
-        case .workout, .startWorkout, .startShortWorkout:
+        case .workout, .startWorkout, .startShortWorkout, .logWeight, .logMeal:
             NotificationCenter.default.post(
                 name: Constants.selectTab,
                 object: nil,
-                userInfo: ["deep_link": workoutURL.absoluteString]
+                userInfo: ["deep_link": widgetURL.absoluteString]
             )
         }
     }
 
-    private var workoutURL: URL {
+    private var widgetURL: URL {
         switch self {
         case .startWorkout: WidgetSnapshotStore.startURL
         case .startShortWorkout: WidgetSnapshotStore.shortStartURL
+        case .logWeight: DaySnapshotStore.logWeightURL
+        case .logMeal(let entry): entry.map { DaySnapshotStore.logMealURL.appending(path: $0.rawValue) } ?? DaySnapshotStore.logMealURL
         default: WidgetSnapshotStore.workoutURL
         }
     }

@@ -383,6 +383,36 @@ struct AnalyticsLogWeightPresenterTests {
         )
     }
 
+    /// The last one is only shown, so that an old reading isn't saved as a new one.
+    @Test("Test Body Fat Is Saved With The Weight Only When It Is Given")
+    func testBodyFatIsSavedWithTheWeightOnlyWhenItIsGiven() async {
+        let screen = makeScreen()
+        screen.interactor.bodyMeasurements = [
+            BodyMeasurementEntry(authorId: "user-1", weightKg: 80, bodyFatPercentage: 18.4, date: Date(timeIntervalSinceNow: -86_400))
+        ]
+        await screen.presenter.loadInitialData()
+        #expect(screen.presenter.lastBodyFat == BodyFat.words(18.4))
+
+        await screen.presenter.saveWeight()
+        screen.presenter.bodyFat = 18.1
+        await screen.presenter.saveWeight()
+
+        #expect(screen.interactor.saved.map(\.bodyFatPercentage) == [nil, 18.1])
+        #expect(screen.interactor.saved.map(\.weightKg) == [80, 80])
+    }
+
+    @Test("Test A Body Fat Nobody Has Is Not Saved", arguments: [0, 1.9, 75.1, 180])
+    func testABodyFatNobodyHasIsNotSaved(bodyFat: Double) async {
+        let screen = makeScreen()
+        screen.presenter.value = 80
+        screen.presenter.bodyFat = bodyFat
+
+        await screen.presenter.saveWeight()
+
+        #expect(!screen.presenter.isBodyFatRight)
+        #expect(screen.interactor.saved.isEmpty)
+    }
+
     /// The ruler moves both units, so that switching keeps the weight.
     @Test("Test The Ruler Moves Both Units")
     func testTheRulerMovesBothUnits() {

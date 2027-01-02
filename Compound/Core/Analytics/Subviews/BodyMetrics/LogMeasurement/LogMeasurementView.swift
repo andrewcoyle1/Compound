@@ -25,7 +25,8 @@ struct LogMeasurementView: View {
             unit: $presenter.unit,
             date: $presenter.selectedDate,
             onClose: { presenter.onDismissPressed() },
-            onSave: { Task { await presenter.saveMeasurement() } }
+            onSave: { Task { await presenter.saveMeasurement() } },
+            extra: { EmptyView() }
         )
         .task { await presenter.loadInitialData() }
         .onAppear { presenter.onViewAppear() }

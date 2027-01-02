@@ -366,6 +366,38 @@ struct WidgetSnapshotTests {
         #expect(presenter.selectedTab == .today)
     }
 
+    @Test("Test The What's Next Links Open The Weigh In And The Meal Logger")
+    func testTheWhatsNextLinksOpenTheWeighInAndTheMealLogger() {
+        let router = TabBarRouterDouble()
+        let presenter = TabBarPresenter(interactor: TabBarInteractorDouble(), router: router)
+        presenter.selectedTab = .social
+
+        presenter.onOpenURL(DaySnapshotStore.logWeightURL)
+        #expect(router.logWeightShown == 1)
+        #expect(presenter.selectedTab == .today)
+
+        for url in [DaySnapshotStore.logMealURL, DaySnapshotStore.photoMealURL, DaySnapshotStore.scanMealURL, DaySnapshotStore.searchMealURL] {
+            presenter.onOpenURL(url)
+        }
+        #expect(router.mealsStarted.map(\.opensOn) == [nil, .photo, .barcode, .search])
+    }
+
+    @Test("Test The What's Next Links Survive Being Posted", arguments: [
+        DeepLink.logWeight, .logMeal(nil), .logMeal(.photo), .logMeal(.barcode), .logMeal(.search)
+    ])
+    func testTheWhatsNextLinksSurviveBeingPosted(link: DeepLink) async {
+        var received: DeepLink?
+        let observer = NotificationCenter.default.addObserver(forName: Constants.selectTab, object: nil, queue: nil) { note in
+            let posted = note.userInfo.flatMap(DeepLink.init(pushUserInfo:))
+            MainActor.assumeIsolated { if posted == link { received = posted } }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        link.post()
+
+        #expect(received == link)
+    }
+
     private final class TabBarInteractorDouble: SpyGlobalInteractor, TabBarInteractor {
         func consumePendingDeepLink() -> DeepLink? { nil }
         var hasWorkoutToStart = false
@@ -378,6 +410,8 @@ struct WidgetSnapshotTests {
         var draftMeal: MealLogModel?
         var activityNotifications: [ActivityNotificationModel] = []
         var incomingFollowRequests: [FollowRequestModel] = []
+        var userId: String? = "user-1"
+        func deleteDraftMeal() throws { draftMeal = nil }
     }
 
     private final class TabBarRouterDouble: TabBarRouter {
@@ -385,6 +419,10 @@ struct WidgetSnapshotTests {
         private(set) var trackerShown = 0
 
         func showWorkoutTrackerView() { trackerShown += 1 }
+        private(set) var logWeightShown = 0
+        private(set) var mealsStarted: [AddMealDelegate] = []
+        func showLogWeightView() { logWeightShown += 1 }
+        func showAddMealView(delegate: AddMealDelegate) { mealsStarted.append(delegate) }
         func showAlert(error: Error) { }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }
         func showSimpleAlert(title: String, subtitle: String?) { }

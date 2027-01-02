@@ -21,6 +21,8 @@ struct AppShellTabBarPresenterTests {
         var draftMeal: MealLogModel?
         var activityNotifications: [ActivityNotificationModel] = []
         var incomingFollowRequests: [FollowRequestModel] = []
+        var userId: String? = "user-1"
+        func deleteDraftMeal() throws { draftMeal = nil }
         /// The real one is `PushManager`; its gating is covered in `PushPendingDeepLinkTests`.
         var pendingDeepLink: DeepLink?
 
@@ -42,6 +44,8 @@ struct AppShellTabBarPresenterTests {
     private final class Router: TabBarRouter {
         let router: AnyRouter = TestRouting.anyRouter
         func showWorkoutTrackerView() { }
+        func showLogWeightView() { }
+        func showAddMealView(delegate: AddMealDelegate) { }
 
         func showAlert(error: Error) { }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }

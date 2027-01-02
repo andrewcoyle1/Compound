@@ -126,7 +126,7 @@ struct DayRings: View {
         // The rings can't grow: seven of them share the width.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .reducedMotionAnimation(.plate, value: selection)
-        .sensoryFeedback(.selection, trigger: selection)
+        .vibrates(.selection, trigger: selection)
     }
 }
 
@@ -181,7 +181,7 @@ struct RoundRings: View {
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .reducedMotionAnimation(.plate, value: selection)
-        .sensoryFeedback(.selection, trigger: selection)
+        .vibrates(.selection, trigger: selection)
     }
 }
 

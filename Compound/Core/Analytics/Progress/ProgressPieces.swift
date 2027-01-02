@@ -54,7 +54,7 @@ struct ProgressStrip: View {
             }
         }
         .padding(.horizontal, -Spacing.l)
-        .sensoryFeedback(.selection, trigger: items.first(where: \.isPicked)?.id)
+        .vibrates(.selection, trigger: items.first(where: \.isPicked)?.id)
     }
 
     private func face(_ item: Item) -> some View {

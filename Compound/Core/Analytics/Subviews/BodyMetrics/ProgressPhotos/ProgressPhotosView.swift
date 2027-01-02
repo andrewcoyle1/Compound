@@ -104,7 +104,7 @@ struct ProgressPhotosView: View {
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -Spacing.l)
-        .sensoryFeedback(.selection, trigger: presenter.selectedIds)
+        .vibrates(.selection, trigger: presenter.selectedIds)
     }
 
     private func face(_ photo: ProgressPhotoModel) -> some View {

@@ -275,7 +275,7 @@ class FoodAmountPresenter {
             do {
                 try await interactor.addMeal(meal)
                 interactor.trackEvent(event: Event.logSuccess)
-                interactor.playHaptic(option: .success)
+                interactor.celebrate(.mealLogged)
                 interactor.showAppToast(AppToast(style: .success, message: String(localized: "Logged in \(place.name.title).")))
                 router.dismissScreen()
             } catch {

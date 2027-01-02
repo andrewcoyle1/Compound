@@ -153,7 +153,7 @@ class LogWeightPresenter {
             try await interactor.updateWeight(userId: user.userId, weight: later?.weightKg ?? weightKg, weightUnitPreference: unit == .kilograms ? .kilograms : .pounds)
             interactor.trackEvent(event: Event.saveSuccess)
 
-            interactor.playHaptic(option: .success)
+            interactor.celebrate(.weighIn)
             router.dismissScreen()
         } catch {
             interactor.trackEvent(event: Event.saveFail(error: error))

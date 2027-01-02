@@ -20,7 +20,7 @@ struct RacePlanShareView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .overlay(alignment: .bottom) { CardDots(cards: content.cards, card: $presenter.card) }
-                .sensoryFeedback(.selection, trigger: presenter.card)
+                .vibrates(.selection, trigger: presenter.card)
             } else {
                 StageMessage(String(localized: "This week isn’t in your plan any more."))
                     .padding(Spacing.l)

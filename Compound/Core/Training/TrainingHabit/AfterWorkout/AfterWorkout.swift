@@ -24,6 +24,9 @@ struct AfterWorkout: Equatable {
     var isShort: Bool { session.isShort == true }
     var isWeekDone: Bool { streak.sessionsThisWeek >= streak.goal }
 
+    /// It is the one that got to the goal. A fourth of three is one more plate.
+    var fillsWeek: Bool { steps.contains(.week) }
+
     /// Nil for a workout that isn't this week's: there is no bar to put it on.
     init?(
         session: WorkoutSessionModel, sessions: [WorkoutSessionModel], goal: Int, identity: String?,

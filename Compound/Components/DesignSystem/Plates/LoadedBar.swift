@@ -63,7 +63,7 @@ struct LoadedBar: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .reducedMotionAnimation(.plate, value: picked)
-        .sensoryFeedback(.selection, trigger: picked)
+        .vibrates(.selection, trigger: picked)
         .modifier(Spoken(text: onPick == nil ? plates.map(\.spoken).joined(separator: ". ") : nil))
     }
 

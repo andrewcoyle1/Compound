@@ -145,11 +145,15 @@ struct FinishedTotal: View {
     let figure: String
     let unit: String
     let detail: String
+    /// It was finished just now.
+    var isNew = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Figure(figure, unit: String(localized: "\(unit) lifted"), font: .figureHuge, unitColor: .inkPrimary)
+                    .popsIn(isNew)
+                    .burstsPlates(isNew, after: 0.28)
                 Spacer(minLength: 0)
                 MethodInfoButton(.tonnage, color: .inkSecondary)
             }

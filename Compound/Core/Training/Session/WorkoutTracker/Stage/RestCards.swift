@@ -101,6 +101,10 @@ struct LastSetCard: View {
     let repsLeft: Int?
     /// Not asked of a warm-up.
     var asksRepsLeft = true
+    /// "Best yet, up 2.5 kg", when it was.
+    var record: String?
+    /// It was logged a moment ago, so the record plays in.
+    var isNew = false
     let onReps: (Int) -> Void
     let onRepsLeft: (Int) -> Void
     let onUndo: () -> Void
@@ -128,6 +132,7 @@ struct LastSetCard: View {
                 : AnyLayout(HStackLayout(spacing: Spacing.s))
             layout {
                 Text(verbatim: figure).plateFont(.figure).plateLines(1).minimumScaleFactor(0.7)
+                    .popsIn(isNew && record != nil)
                 if let reps {
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     HStack(spacing: Spacing.s) {
@@ -140,6 +145,7 @@ struct LastSetCard: View {
                     .buttonStyle(PlateRoundStyle(size: PlateMetrics.target))
                 }
             }
+            if let record { RecordPill(text: record, isNew: isNew) }
             if reps != nil, asksRepsLeft {
                 Text("Could have done this many more").plateFont(.noteStrong).foregroundStyle(.inkSecondary)
                 HStack(spacing: Spacing.xs) {
@@ -262,6 +268,10 @@ struct BarbellPicture: View {
         VStack(spacing: Spacing.s) {
             RestCard(title: "Rest", startedAt: .now, endsAt: .now.addingTimeInterval(106), onAdd: { }, onTake: { })
             LastSetCard(title: "Set 2, how did it go?", figure: "60 kg", reps: 10, repsLeft: 2, onReps: { _ in }, onRepsLeft: { _ in }, onUndo: { })
+            LastSetCard(
+                title: "Set 3, how did it go?", figure: "62.5 kg", reps: 10, repsLeft: 2, record: "Best yet, up 2.5 kg", isNew: true,
+                onReps: { _ in }, onRepsLeft: { _ in }, onUndo: { }
+            )
             NextSetCard(title: "Next, set 3", figure: "60 kg × 10", loading: StageLoading(text: "20 a side", plates: [15, 5], isPlates: true), onChange: { })
             NextExerciseCard(title: "Next exercise", name: "Lat Pulldown", detail: "55 kg × 10", imageName: nil, onOpen: { })
         }

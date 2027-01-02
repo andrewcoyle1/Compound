@@ -116,7 +116,7 @@ struct TapRow: View {
         .buttonStyle(.platePress)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isPicked == true ? [.isButton, .isSelected] : .isButton)
-        .sensoryFeedback(.selection, trigger: isPicked) { _, isPicked in isPicked == true }
+        .vibrates(.selection, trigger: isPicked) { _, isPicked in isPicked == true }
     }
 
     @ViewBuilder

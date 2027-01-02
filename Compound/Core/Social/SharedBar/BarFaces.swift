@@ -44,7 +44,7 @@ struct BarFaces: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .scrollClipDisabled()
-        .sensoryFeedback(.selection, trigger: pickedId)
+        .vibrates(.selection, trigger: pickedId)
     }
 
     private func spoken(_ person: BarPerson) -> String {

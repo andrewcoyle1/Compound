@@ -25,7 +25,7 @@ struct KitTile<Extra: View>: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             Button { isHere.toggle() } label: { words }
                 .buttonStyle(.platePress)
-                .sensoryFeedback(.selection, trigger: isHere)
+                .vibrates(.selection, trigger: isHere)
                 .accessibilityRepresentation {
                     Toggle(isOn: $isHere) {
                         Text(verbatim: title)

@@ -47,6 +47,42 @@ enum WorkoutSessionHighlights {
         return records
     }
 
+    /// How far `setId` beat everything done before it, in words: "up 2.5 kg". Nil when it didn't, and nil the first
+    /// time an exercise is done. `session` is still running. A later set has to beat this one as well, so three equal
+    /// sets are one record.
+    static func record(of setId: String, in exercise: WorkoutExerciseModel, session: WorkoutSessionModel, priorSessions: [WorkoutSessionModel]) -> String? {
+        let templateId = exercise.templateId
+        let earlier = priorSessions.filter { prior in
+            counts(prior, author: session.authorId) && prior.id != session.id && prior.dateCreated < session.dateCreated
+                && prior.exercises.contains { $0.templateId == templateId }
+        }
+        var ended = session
+        ended.endSession(at: session.endedAt ?? Date())
+        var without = ended
+        without.exercises = ended.exercises.map { exercise in
+            var exercise = exercise
+            exercise.sets.removeAll { $0.id == setId }
+            return exercise
+        }
+        let mode = exercise.trackingMode
+        guard let now = best(templateId, mode: mode, in: [ended]),
+              let before = best(templateId, mode: mode, in: earlier) else { return nil }
+        let toBeat = [before, best(templateId, mode: mode, in: [without])].compactMap { $0 }.max { ($0.value, $0.reps) < ($1.value, $1.reps) } ?? before
+        guard (now.value, now.reps) > (toBeat.value, toBeat.reps) else { return nil }
+        let unit = exercise.loggedWorkingSets.lazy.compactMap(\.weightUnit).first ?? exercise.weightUnit ?? session.authorWeightUnit
+        return gain(from: before, to: now, mode: mode, unit: unit)
+    }
+
+    private static func gain(from before: Mark, to now: Mark, mode: TrackingMode, unit: ExerciseWeightUnit) -> String {
+        let more = now.value - before.value
+        switch mode {
+        case .weightReps where more <= 0: return String(localized: "Best yet, \(now.reps - before.reps) more reps")
+        case .weightReps: return String(localized: "Best yet, up \(Format.weight(kg: more, unit: unit))")
+        case .repsOnly: return String(localized: "Best yet, \(Int(more)) more reps")
+        case .timeOnly, .distanceTime: return String(localized: "Best yet, up \(describe((more, 0), mode: mode, unit: unit))")
+        }
+    }
+
     /// Where `session` falls among the author's finished, non-rest sessions in its calendar week:
     /// 1 for the first, 3 for the third. Later sessions that week do not change it.
     static func weeklyWorkoutNumber(

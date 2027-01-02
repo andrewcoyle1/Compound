@@ -185,7 +185,7 @@ struct ProgressCompareView: View {
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -Spacing.l)
-        .sensoryFeedback(.selection, trigger: page.second?.metric)
+        .vibrates(.selection, trigger: page.second?.metric)
     }
 }
 

@@ -181,7 +181,7 @@ struct TickPlate: View {
         .buttonStyle(.plain)
         .plateSurface()
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .sensoryFeedback(.selection, trigger: isOn)
+        .vibrates(.selection, trigger: isOn)
     }
 }
 

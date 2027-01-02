@@ -120,7 +120,7 @@ private struct FirstLogPlate: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isPicked ? .isSelected : [])
         .accessibilityIdentifier("Welcome.\(log.rawValue)")
-        .sensoryFeedback(.selection, trigger: isPicked) { _, isPicked in isPicked }
+        .vibrates(.selection, trigger: isPicked) { _, isPicked in isPicked }
     }
 }
 

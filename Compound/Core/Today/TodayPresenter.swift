@@ -46,6 +46,8 @@ class TodayPresenter {
     var isAnsweringShortDay = false
     /// The meal that the widget tip is about, and how often they have had it.
     var homeScreenLogTip: (mealId: String, times: Int)?
+    /// Reached just now, so their bars play. See `+Wins`.
+    var newTargets: Set<DayTarget> = []
     /// Apple Health's sheet is up.
     var isAskingForSleep = false
     /// The logger comes up once the sheet over Today has gone.
@@ -97,6 +99,7 @@ class TodayPresenter {
 
     func onViewDisappear(delegate: TodayDelegate) {
         shortDayDone = nil
+        newTargets = []
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 

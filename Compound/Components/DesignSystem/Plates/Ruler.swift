@@ -103,7 +103,7 @@ struct Ruler: View {
             guard !isTouched else { return }
             withReducedMotionAnimation(.plate) { position.scrollTo(x: CGFloat(scale.mark(for: new)) * gap) }
         }
-        .sensoryFeedback(trigger: scale.mark(for: value)) { _, _ in isTouched ? .selection : nil }
+        .vibrates(trigger: scale.mark(for: value)) { _, _ in isTouched ? .selection : nil }
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityValue(Text(verbatim: spoken(value)))

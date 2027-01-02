@@ -64,15 +64,15 @@ enum FindMoment: String, CaseIterable, Identifiable {
     var finds: [SettingFind] {
         switch self {
         case .training:
-            [SettingKey.rest, .restSound, .restTap, .screenOn, .goesUpFirst, .changeAsIGo, .setStartsWith].map(SettingFind.setting) + [.place(.workoutLook)]
+            [SettingKey.rest, .restSound, .restTap, .sounds, .screenOn, .goesUpFirst, .changeAsIGo, .setStartsWith].map(SettingFind.setting) + [.place(.workoutLook)]
         case .food:
             [.place(.foodLook)] + SettingKey.all(in: .eat).map(SettingFind.setting)
         case .pocket:
-            [SettingKey.restTap, .restSound, .lockScreen, .streak, .reminderHour, .meals, .weeklyDigest].map(SettingFind.setting)
+            [SettingKey.restTap, .restSound, .vibration, .lockScreen, .streak, .reminderHour, .meals, .weeklyDigest].map(SettingFind.setting)
         case .number:
             [SettingKey.weight, .height, .distance, .setStartsWith, .goesUpFirst].map(SettingFind.setting) + [.place(.plan), .place(.goal), .place(.burn)]
         case .people:
-            [.place(.whoSees)] + ([.restSound] + SettingKey.all(in: .people)).map(SettingFind.setting)
+            [.place(.whoSees)] + ([.restSound, .sounds] + SettingKey.all(in: .people)).map(SettingFind.setting)
         case .anything:
             SettingKey.offered.map(SettingFind.setting)
         }

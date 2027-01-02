@@ -69,6 +69,8 @@ class WorkoutTrackerPresenter {
     var workoutNotes = ""
     /// The tip over "Friends See It" has its place.
     var showsPrivateTip = false
+    /// The set that just beat everything before it. See `+Wins`.
+    var record: SetRecord?
     var currentExerciseIndex = 0
     /// Each exercise's bodyweight contribution by template id, read from the library on first use.
     @ObservationIgnored var bodyweightPercents: [String: Int] = [:]

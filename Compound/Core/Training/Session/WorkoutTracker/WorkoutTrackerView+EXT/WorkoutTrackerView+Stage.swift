@@ -108,6 +108,7 @@ extension WorkoutTrackerView {
             scrolling { list }
         case .allDone:
             scrolling {
+                recordPill
                 AllDoneStage(
                     sets: presenter.loggedSets,
                     minutes: Int(presenter.elapsedSeconds(at: .now) / 60),
@@ -121,7 +122,10 @@ extension WorkoutTrackerView {
         case .set, .fixing:
             // The way out of a weight that can't be loaded is under both rulers, so it's brought into sight.
             ScrollViewReader { proxy in
-                scrolling { figures }
+                scrolling {
+                    recordPill
+                    figures
+                }
                     .onChange(of: presenter.unloadable != nil) { _, isShown in
                         guard isShown else { return }
                         Task { withReducedMotionAnimation(.standard) { proxy.scrollTo(UnloadableCard.scrollID, anchor: .bottom) } }
@@ -129,6 +133,16 @@ extension WorkoutTrackerView {
             }
         case .between:
             scrolling { between }
+        }
+    }
+
+    /// Where the last set has no card of its own to say it on.
+    @ViewBuilder
+    private var recordPill: some View {
+        if let record = presenter.shownRecord, presenter.stage.fixing == nil {
+            RecordPill(text: record, isNew: presenter.isRecordNew)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, Spacing.s)
         }
     }
 
@@ -251,6 +265,8 @@ extension WorkoutTrackerView {
             reps: countsReps ? last.set.reps : nil,
             repsLeft: ActiveWorkout.rirChip(forRPE: last.set.rpe),
             asksRepsLeft: !last.set.isWarmup,
+            record: presenter.shownRecord,
+            isNew: presenter.isRecordNew,
             onReps: presenter.onCorrectRepsPressed,
             onRepsLeft: presenter.onRepsLeftPressed,
             onUndo: presenter.onUndoLogPressed

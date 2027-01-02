@@ -54,6 +54,8 @@ class SettingPagePresenter {
             String(localized: "A rest set on an exercise or in your plan still comes first.")
         case .week:
             String(localized: "These are asked in your week's story, once a week.")
+        case .feedback:
+            String(localized: "For this phone only. Sounds mix with your music and follow the silent switch. The sound when a rest ends has its own switch, under Train.")
         case .restEnds, .nextWeight, .foodSearch, .friends, .reminders, .coach:
             nil
         }

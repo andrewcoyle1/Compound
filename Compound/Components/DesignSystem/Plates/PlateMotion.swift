@@ -22,6 +22,15 @@
 //  | Flicker | A symbol bounces once (`flickers`) | Nothing |
 //  | Shine | A band of light crosses a record, once | Nothing |
 //
+//  What a little win adds is in `RewardMotion.swift`:
+//
+//  | Motion | What moves | With Reduce Motion |
+//  |---|---|---|
+//  | Pop | A plate squashes and springs back as it lands (`pops`) | Nothing |
+//  | Hop | The plates on a full bar jump, one after another (`hops`) | Nothing |
+//  | Spin | A dropped plate rocks until it lies flat (`spinsToRest`) | It fades in |
+//  | Burst | Small plates fly out from a big win (`burstsPlates`) | Nothing |
+//
 
 import SwiftUI
 
@@ -330,7 +339,7 @@ private struct ShineModifier: ViewModifier {
                     .accessibilityHidden(true)
                 }
             }
-            .sensoryFeedback(.success, trigger: isOn) { _, isOn in isOn }
+            .vibrates(.success, trigger: isOn) { _, isOn in isOn }
     }
 }
 
@@ -350,6 +359,6 @@ private struct ShakeModifier: ViewModifier {
                     SpringKeyframe(0, duration: 0.2)
                 }
             }
-            .sensoryFeedback(.error, trigger: count) { old, new in new > old }
+            .vibrates(.error, trigger: count) { old, new in new > old }
     }
 }

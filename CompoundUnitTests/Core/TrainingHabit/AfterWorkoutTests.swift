@@ -52,6 +52,8 @@ struct AfterWorkoutTests {
         #expect(after(last, [workout(daysAgo: 1), last])?.steps == [.bar, .week])
         // One over is one more plate.
         #expect(after(last, [workout(daysAgo: 1), workout(daysAgo: 2)])?.steps == [.bar])
+        #expect(after(last, [workout(daysAgo: 1)])?.fillsWeek == true)
+        #expect(after(last, [workout(daysAgo: 1), workout(daysAgo: 2)])?.fillsWeek == false)
     }
 
     @Test("The fourth week brings a spare and a milestone")

@@ -46,8 +46,8 @@ enum SettingGroup: String, CaseIterable, Identifiable {
         case .train: String(localized: "for training")
         case .eat: String(localized: "for food")
         case .people: String(localized: "taps you can get from friends")
-        case .app where CoachAccess.isReleased: String(localized: "for reminders and the coach")
-        case .app: String(localized: "for reminders")
+        case .app where CoachAccess.isReleased: String(localized: "for sounds, reminders and the coach")
+        case .app: String(localized: "for sounds and reminders")
         }
     }
 }
@@ -57,7 +57,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
     case rest, restSound, restTap, lockScreen, screenOn, goesUpFirst, changeAsIGo, setStartsWith
     case brandedFoods, openFoodFacts, weekDay, straightToTarget, missedDays, foodBreak, fasting, weighIn
     case likes, comments, mentions, followers, nudges, shares, challenges
-    case streak, reminderHour, weeklyDigest, meals, coachOn, coachReads
+    case sounds, vibration, streak, reminderHour, weeklyDigest, meals, coachOn, coachReads
 
     var id: String { rawValue }
 
@@ -67,7 +67,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .rest, .restSound, .restTap, .lockScreen, .screenOn, .goesUpFirst, .changeAsIGo, .setStartsWith: .train
         case .brandedFoods, .openFoodFacts, .weekDay, .straightToTarget, .missedDays, .foodBreak, .fasting, .weighIn: .eat
         case .likes, .comments, .mentions, .followers, .nudges, .shares, .challenges: .people
-        case .streak, .reminderHour, .weeklyDigest, .meals, .coachOn, .coachReads: .app
+        case .sounds, .vibration, .streak, .reminderHour, .weeklyDigest, .meals, .coachOn, .coachReads: .app
         }
     }
 
@@ -81,6 +81,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .brandedFoods, .openFoodFacts: .foodSearch
         case .weekDay, .straightToTarget, .missedDays, .foodBreak, .fasting, .weighIn: .week
         case .likes, .comments, .mentions, .followers, .nudges, .shares, .challenges: .friends
+        case .sounds, .vibration: .feedback
         case .streak, .reminderHour, .weeklyDigest, .meals: .reminders
         case .coachOn, .coachReads: .coach
         }
@@ -114,6 +115,8 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .nudges: String(localized: "Nudges")
         case .shares: String(localized: "Shares")
         case .challenges: String(localized: "Challenges")
+        case .sounds: String(localized: "Sounds")
+        case .vibration: String(localized: "Vibration")
         case .streak: String(localized: "Streak reminder")
         case .reminderHour: String(localized: "Streak reminder, at")
         case .weeklyDigest: String(localized: "Sunday's summary")
@@ -152,6 +155,8 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .nudges: String(localized: "a friend saying: time to train")
         case .shares: String(localized: "workouts friends send you")
         case .challenges: String(localized: "when you're asked into one or a group, or finish one")
+        case .sounds: String(localized: "small bells when you log or finish something")
+        case .vibration: String(localized: "every tap you feel, rest included")
         case .streak: String(localized: "only on a day this week's goal needs")
         case .reminderHour: String(localized: "the time of day it comes")
         case .weeklyDigest: String(localized: "your week, on Sunday evening")
@@ -189,6 +194,8 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .nudges: Symbol.nudge
         case .shares: Symbol.sendPlan
         case .challenges: Symbol.challenge
+        case .sounds: "music.note"
+        case .vibration: "waveform"
         case .streak: Symbol.streak
         case .reminderHour: Symbol.duration
         case .weeklyDigest: Symbol.week
@@ -197,6 +204,9 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .coachReads: Symbol.shown
         }
     }
+
+    /// Kept on this phone alone, so it can't have been changed on another one.
+    var isKeptOnPhone: Bool { page == .feedback }
 
     /// Whether Settings shows it. One that isn't shown keeps what is stored.
     var isOffered: Bool { page != .coach || CoachAccess.isReleased }
@@ -208,7 +218,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
 
 /// A page of settings that belong together.
 enum SettingPage: String, CaseIterable, Identifiable {
-    case units, rest, restEnds, nextWeight, foodSearch, week, friends, reminders, coach
+    case units, rest, restEnds, nextWeight, foodSearch, week, friends, feedback, reminders, coach
 
     var id: String { rawValue }
 
@@ -223,6 +233,7 @@ enum SettingPage: String, CaseIterable, Identifiable {
         case .foodSearch: String(localized: "Search Shows")
         case .week: String(localized: "Your Week")
         case .friends: String(localized: "From Friends")
+        case .feedback: String(localized: "Sounds and Vibration")
         case .reminders: String(localized: "Reminders")
         case .coach: String(localized: "Coach")
         }
@@ -237,6 +248,7 @@ enum SettingPage: String, CaseIterable, Identifiable {
         case .foodSearch: Symbol.search
         case .week: Symbol.week
         case .friends: Symbol.friends
+        case .feedback: "speaker.wave.2"
         case .reminders: Symbol.notifications
         case .coach: Symbol.coach
         }

@@ -13,6 +13,9 @@ final class BlockEndPresenter {
     private let interactor: BlockEndInteractor
     private let router: BlockEndRouter
     private let now: () -> Date
+    private let defaults: UserDefaults
+    /// Its plate spins the first time the end is seen.
+    private(set) var isNew = false
 
     /// The block as it was when the screen opened: once something starts, it no longer waits.
     let ended: EndedBlock?
@@ -44,10 +47,11 @@ final class BlockEndPresenter {
         var opening: String?
     }
 
-    init(interactor: BlockEndInteractor, router: BlockEndRouter, now: @escaping () -> Date = { Date() }) {
+    init(interactor: BlockEndInteractor, router: BlockEndRouter, defaults: UserDefaults = .standard, now: @escaping () -> Date = { Date() }) {
         self.interactor = interactor
         self.router = router
         self.now = now
+        self.defaults = defaults
         let ended = interactor.endedBlock
         self.ended = ended
         lifts = ended.map { Self.lifts(in: $0, sessions: interactor.workoutSessions) } ?? []
@@ -95,6 +99,10 @@ final class BlockEndPresenter {
 
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear(isPlanDone: ended?.isPlanDone ?? false))
+        guard let block = ended?.block,
+              WinsTold(defaults: defaults).isFirst("block_\(block.mesocycleId)_\(Int(block.startedAt.timeIntervalSince1970))") else { return }
+        isNew = true
+        interactor.celebrate(.rackPlate)
     }
 
     func onRoundPressed(_ number: Int) {

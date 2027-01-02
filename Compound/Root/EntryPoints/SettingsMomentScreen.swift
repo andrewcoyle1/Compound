@@ -134,6 +134,7 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
     var foodLogSettings = FoodLogSettings(authorId: "me")
     var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")
     var privateUserSettings = PrivateUserSettings()
+    private(set) var feedbackSwitches = FeedbackSwitches()
     let isAuthorised: UNAuthorizationStatus
     let log: JustNowLog
 
@@ -197,6 +198,7 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
     func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { foodLogSettings = settings }
     func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws { nutritionStrategySettings = settings }
     func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws { change(&privateUserSettings) }
+    func setFeedbackSwitches(_ switches: FeedbackSwitches) { feedbackSwitches = switches }
     func setMealReminders(isEnabled: Bool) async throws { privateUserSettings.pushMealReminders = isEnabled }
     func requestPushAuthorisation() async throws -> Bool { true }
     func coachSetIsOn(_ isOn: Bool) async throws { privateUserSettings.coachEnabled = isOn }

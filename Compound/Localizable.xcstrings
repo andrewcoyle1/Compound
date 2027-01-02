@@ -75456,6 +75456,198 @@
           }
         }
       }
+    },
+    "Sounds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos"
+          }
+        }
+      }
+    },
+    "Vibration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración"
+          }
+        }
+      }
+    },
+    "small bells when you log or finish something" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "campanitas al registrar o terminar algo"
+          }
+        }
+      }
+    },
+    "every tap you feel, rest included" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cada toque que notas, también el del descanso"
+          }
+        }
+      }
+    },
+    "Sounds and Vibration" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos y vibración"
+          }
+        }
+      }
+    },
+    "for sounds and reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para sonidos y recordatorios"
+          }
+        }
+      }
+    },
+    "for sounds, reminders and the coach" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para sonidos, recordatorios y el coach"
+          }
+        }
+      }
+    },
+    "For this phone only. Sounds mix with your music and follow the silent switch. The sound when a rest ends has its own switch, under Train." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para este teléfono. Los sonidos se mezclan con tu música y respetan el modo silencio. El sonido del fin del descanso tiene su propio interruptor, en Entrenar."
+          }
+        }
+      }
+    },
+    "bell, bells, chime, ding, jingle, sound effects, celebration, annoying, mute, quiet, loud" : {
+      "comment" : "Search words for Sounds, separated by commas.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "campana, campanas, campanita, timbre, tintineo, efectos de sonido, celebración, molesto, silenciar, silencio, alto"
+          }
+        }
+      }
+    },
+    "vibrate, haptic, haptics, buzz, buzzing, shake, tap, taps, feel" : {
+      "comment" : "Search words for Vibration, separated by commas.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibra, vibrar, háptico, zumbido, zumba, tiembla, toque, toques, sentir"
+          }
+        }
+      }
+    },
+    "Best yet, up %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu mejor marca, %@ más"
+          }
+        }
+      }
+    },
+    "Best yet, %lld more reps" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Best yet, %lld more rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Best yet, %lld more reps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu mejor marca, %lld repetición más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu mejor marca, %lld repeticiones más"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A quarter of the way" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cuarto del camino"
+          }
+        }
+      }
+    },
+    "Halfway there" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mitad de camino"
+          }
+        }
+      }
+    },
+    "Three quarters of the way" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres cuartos del camino"
+          }
+        }
+      }
+    },
+    "%@ of %@, by your trend weight." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@, según tu peso de tendencia."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

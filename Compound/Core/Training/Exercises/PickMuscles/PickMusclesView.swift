@@ -46,7 +46,7 @@ struct PickMusclesView: View {
             delegate.onSave(muscles)
             onClose()
         }
-        .sensoryFeedback(.selection, trigger: muscles)
+        .vibrates(.selection, trigger: muscles)
         .reducedMotionAnimation(.plate, value: muscles)
     }
 

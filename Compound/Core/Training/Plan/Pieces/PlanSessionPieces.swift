@@ -167,7 +167,7 @@ struct PlanStepper: View {
             @unknown default: break
             }
         }
-        .sensoryFeedback(.selection, trigger: value)
+        .vibrates(.selection, trigger: value)
     }
 
     private var typed: Binding<Double?> {

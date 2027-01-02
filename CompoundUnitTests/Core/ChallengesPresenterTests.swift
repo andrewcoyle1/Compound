@@ -81,14 +81,14 @@ struct ChallengesPresenterTests {
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
 
-    private func challenge(target: Int = 4, members: [String] = ["me", "amy", "zed", "stranger"]) -> ChallengeModel {
+    private func challenge(target: Int = 4, members: [String] = ["me", "amy", "zed", "stranger"], isOver: Bool = false) -> ChallengeModel {
         ChallengeModel(
             id: "c1",
             ownerId: "me",
             title: "Grind",
             targetSessions: target,
-            startsAt: Date().addingTimeInterval(-86_400),
-            endsAt: Date().addingTimeInterval(86_400 * 5),
+            startsAt: Date().addingTimeInterval(-86_400 * 9),
+            endsAt: Date().addingTimeInterval(86_400 * (isOver ? -2 : 5)),
             memberIds: members
         )
     }
@@ -258,6 +258,25 @@ struct ChallengesPresenterTests {
         #expect(presenter.standings.map(\.sessions) == [5, 3, 3, 0])
         #expect(presenter.standings.map(\.isComplete) == [true, false, false, false])
         #expect(presenter.standings.last?.name == "Stranger", "a member the reader does not follow is fetched")
+    }
+
+    @Test("Test The End Of A Challenge Plays Once, For Whoever Trained In It")
+    func testTheEndPlaysOnce() async {
+        let defaults = TestManagers.scratchDefaults("challenge-end")
+        func open(isOver: Bool, sessions: Int) async -> DetailInteractor {
+            let interactor = DetailInteractor()
+            interactor.progress = ["amy": 4, "me": sessions]
+            let presenter = ChallengeDetailPresenter(
+                interactor: interactor, router: DetailRouter(),
+                delegate: ChallengeDetailDelegate(challenge: challenge(isOver: isOver)), defaults: defaults
+            )
+            await presenter.loadStandings()
+            return interactor
+        }
+        #expect(await open(isOver: false, sessions: 4).celebrated.isEmpty)
+        #expect(await open(isOver: true, sessions: 0).celebrated.isEmpty)
+        #expect(await open(isOver: true, sessions: 1).celebrated == [.challengeFinished])
+        #expect(await open(isOver: true, sessions: 1).celebrated.isEmpty)
     }
 
     @Test("Test A Member Who Cannot Be Fetched Still Ranks, As Member")

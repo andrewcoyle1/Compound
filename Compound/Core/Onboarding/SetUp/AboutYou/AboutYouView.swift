@@ -219,7 +219,7 @@ struct AboutYouView: View {
     private func pick(_ title: String, _ isPicked: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(verbatim: title) }
             .buttonStyle(PickStyle(isPicked: isPicked, isOnCanvas: false))
-            .sensoryFeedback(.selection, trigger: isPicked) { _, isPicked in isPicked }
+            .vibrates(.selection, trigger: isPicked) { _, isPicked in isPicked }
     }
 
     private func units<Unit: Hashable>(

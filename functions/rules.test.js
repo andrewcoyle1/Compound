@@ -1679,6 +1679,11 @@ t("challenges: a member leaves; they cannot remove someone else; owner renames",
     await assertFails(updateDoc(doc(db(BOB), CH), { title: "Hijacked" }));
 });
 
+t("challenges: someone leaving cannot fill the list with repeats", async () => {
+    await seed(CH, challenge());
+    await assertFails(updateDoc(doc(db(BOB), CH), { member_ids: Array(51).fill(ALICE) }));
+});
+
 t("challenges/progress: members read; no client writes", async () => {
     await seed(CH, challenge());
     await seed(`${CH}/progress/${BOB}`, { sessions: 2 });

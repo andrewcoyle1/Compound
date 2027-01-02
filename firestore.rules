@@ -752,7 +752,8 @@ service cloud.firestore {
         (request.auth.uid in resource.data.member_ids
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids'])
           && request.resource.data.member_ids.toSet()
-               == resource.data.member_ids.toSet().difference([request.auth.uid].toSet()))
+               == resource.data.member_ids.toSet().difference([request.auth.uid].toSet())
+          && request.resource.data.member_ids.size() <= 50)
       );
       allow delete: if isAuthed() && resource.data.owner_id == request.auth.uid;
 

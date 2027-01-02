@@ -157,6 +157,7 @@ at large Dynamic Type sizes. The drag indicator is always visible.
 |---|---|
 | `.compact` | `[.fraction(0.35), .large]` |
 | `.half` | `[.medium, .large]` |
+| `.tall` | `[.fraction(0.7), .large]` |
 | `.full` | `[.large]` |
 
 - Present through `router.showScreen(.sheetConfig(config: .half))`.

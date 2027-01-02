@@ -21,6 +21,7 @@ protocol WorkoutTemplateDetailInteractor: GlobalInteractor, WorkoutStartInteract
     var standIns: [StandIn] { get }
     func dropStandIns(_ ids: [String])
     func setTodaysGym(_ gymId: String?)
+    func askForLighter(_ ask: LighterAsk?)
     func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel
     func getPreference(templateId: String) -> ExerciseUnitPreference
 }
@@ -31,7 +32,7 @@ extension CoreInteractor: WorkoutTemplateDetailInteractor { }
 /// `startWorkout(for:in:microcycleIndex:isDeloadCycle:)`, so none of them can skip a deload
 /// microcycle's cut or start a mesocycle's day on the wrong week's targets.
 @MainActor
-protocol WorkoutStartInteractor {
+protocol WorkoutStartInteractor: LightDayReading {
     var activeSession: WorkoutSessionModel? { get }
     /// `microcycleIndex` is 1-based; nil for a template started on its own.
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws

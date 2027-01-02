@@ -237,7 +237,7 @@ extension ExerciseModelDetailPresenter {
                     workoutTemplate: slot.dayPlan,
                     mesocycleId: run.mesocycle.id,
                     onStartWorkoutPressed: nil,
-                    isDeloadCycle: MesocycleSchedule.isDeload(cycleIndex: slot.cycleIndex + 1, of: run.mesocycle),
+                    lightDay: interactor.lightDay(for: slot.dayPlan.id, round: slot.cycleIndex + 1, of: run.mesocycle),
                     microcycleIndex: slot.cycleIndex + 1,
                     // Only the plan's own next workout starts from here; a later one is to read.
                     allowsStart: slot.id == progress.next?.id

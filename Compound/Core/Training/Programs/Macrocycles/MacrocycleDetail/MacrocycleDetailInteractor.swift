@@ -5,7 +5,7 @@
 
 /// The programs, and what the screens may do to one.
 @MainActor
-protocol ProgramInteractor: GlobalInteractor {
+protocol ProgramInteractor: GlobalInteractor, LightDayReading {
     var userId: String? { get }
     var mesocycles: [Mesocycle] { get }
     var macrocycles: [Macrocycle] { get }

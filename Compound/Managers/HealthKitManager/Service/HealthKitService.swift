@@ -66,6 +66,22 @@ struct HealthKitService: HealthService {
         await latestQuantity(.bodyMass, unit: .gramUnit(with: .kilo))
     }
 
+    func canReadSleep() -> Bool { canRequestAuthorisation() }
+
+    func readAsleep(in interval: DateInterval) async throws -> [DateInterval] {
+        // Time in bed isn't time asleep, and a phone on its own only knows the first.
+        let isAsleep = HKCategoryValueSleepAnalysis.predicateForSamples(equalTo: HKCategoryValueSleepAnalysis.allAsleepValues)
+        let isInside = HKQuery.predicateForSamples(withStart: interval.start, end: interval.end)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.categorySample(
+                type: HKCategoryType(.sleepAnalysis),
+                predicate: NSCompoundPredicate(andPredicateWithSubpredicates: [isInside, isAsleep])
+            )],
+            sortDescriptors: []
+        )
+        return try await descriptor.result(for: healthStore).map { DateInterval(start: $0.startDate, end: $0.endDate) }
+    }
+
     private func latestQuantity(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit) async -> Double? {
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: HKQuantityType(identifier))],

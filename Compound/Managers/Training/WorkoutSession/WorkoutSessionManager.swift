@@ -150,10 +150,10 @@ class WorkoutSessionManager {
         return Self.wholeOrAny(sessions.sortedByKeyPath(keyPath: \.dateCreated, ascending: false)).first
     }
 
-    /// Without the ten-minute ones, whose first sets say little about the whole workout. Where there is
-    /// nothing else, their weights are still better than a blank.
+    /// Without the ten-minute and lighter ones, whose sets and weights say little about the whole workout.
+    /// Where there is nothing else, their weights are still better than a blank.
     private static func wholeOrAny(_ sessions: [WorkoutSessionModel]) -> [WorkoutSessionModel] {
-        let whole = sessions.filter { $0.isShort != true }
+        let whole = sessions.filter(\.isWholeEffort)
         return whole.isEmpty ? sessions : whole
     }
 

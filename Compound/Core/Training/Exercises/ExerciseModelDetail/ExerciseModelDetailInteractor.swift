@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol ExerciseModelDetailInteractor: GlobalInteractor {
+protocol ExerciseModelDetailInteractor: GlobalInteractor, LightDayReading {
     var currentUser: UserModel? { get }
     var allEquipmentTypes: [AnyEquipment] { get }
     var workoutSessions: [WorkoutSessionModel] { get }

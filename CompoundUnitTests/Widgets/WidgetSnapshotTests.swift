@@ -191,12 +191,13 @@ struct WidgetSnapshotTests {
         return plan
     }
 
-    private func workout(_ plan: Mesocycle) -> WidgetSnapshot.TodaysWorkout? {
+    private func workout(_ plan: Mesocycle, lighterAsk: LighterAsk? = nil) -> WidgetSnapshot.TodaysWorkout? {
         WidgetSnapshot.make(
             userId: "user-1",
             run: MesocycleSchedule.Run(mesocycle: plan, startedAt: .distantPast),
             sessions: [],
             weeklyGoal: 3,
+            lighterAsk: lighterAsk,
             now: Self.wednesday,
             calendar: Self.calendar
         ).todaysWorkout
@@ -219,6 +220,22 @@ struct WidgetSnapshotTests {
         let built = workout(plan(sets: 4, images: ["TBarRow", "Pullup"], deload: .start))
         #expect(built?.setCount == 4)
         #expect(built?.minutes == 10)
+    }
+
+    private func ask(_ plan: Mesocycle) -> LighterAsk {
+        LighterAsk(day: Self.wednesday, mesocycleId: plan.id, round: 1, templateId: "pull")
+    }
+
+    @Test("A workout made lighter counts the sets it keeps, and starts that way")
+    func lighter() async throws {
+        let plan = plan(sets: 4, images: ["TBarRow", "Pullup"])
+        #expect(workout(plan, lighterAsk: ask(plan))?.setCount == 4)
+
+        let starter = StarterDouble(plan: plan)
+        starter.lighterAsk = ask(plan)
+        starter.sessionAfterStart = WorkoutSessionModel(authorId: "user-1", name: "Pull", dateCreated: Self.wednesday, exercises: [])
+        #expect(try await starter.startTodaysWorkout(now: Self.wednesday))
+        #expect(starter.activeSession?.isDeload == true)
     }
 
     @Test("Test A Workout Written Before The Sets Were Counted Still Decodes")
@@ -300,6 +317,8 @@ struct WidgetSnapshotTests {
         var activeMesocycleRun: MesocycleSchedule.Run?
         var workoutSessions: [WorkoutSessionModel] = []
         private(set) var started: [String] = []
+        var lighterAsk: LighterAsk?
+        var sessionAfterStart: WorkoutSessionModel?
 
         init(plan: Mesocycle) {
             activeMesocycleRun = MesocycleSchedule.Run(mesocycle: plan, startedAt: .distantPast)
@@ -307,6 +326,7 @@ struct WidgetSnapshotTests {
 
         func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {
             started.append("\(template.id) in \(mesocycleId ?? "none"), microcycle \(microcycleIndex ?? 0)")
+            activeSession = sessionAfterStart
         }
 
         func updateActiveSession(_ session: WorkoutSessionModel) throws { activeSession = session }

@@ -100,7 +100,7 @@ class WorkoutPresenter {
                     id: item.id, name: item.workoutTemplate.name,
                     day: item.isSkipped ? String(localized: "skipped") : item.id == next?.id ? String(localized: "next") : String(localized: "later"),
                     amount: nil, parts: [],
-                    usual: item.isSkipped ? nil : log.usual(of: item.workoutTemplate.id, isEasy: plan.isDeloadCycle, before: now(), measure),
+                    usual: item.isSkipped ? nil : log.usual(of: item.workoutTemplate.id, isEasy: plan.lightDay(item.workoutTemplate) != nil, before: now(), measure),
                     sessionId: nil
                 )
             }

@@ -3,7 +3,7 @@
 //  Compound
 //
 //  The wide widget's Start button: begins today's workout as Today's card does, on its own
-//  microcycle's targets and with a deload's cut.
+//  microcycle's targets and as light as the card says (`LightDay`).
 //
 
 import Foundation
@@ -40,7 +40,7 @@ extension WidgetStartInteractor {
             for: start.plan,
             in: run.mesocycle.id,
             microcycleIndex: start.cycle,
-            isDeloadCycle: start.cycle.map { MesocycleSchedule.isDeload(cycleIndex: $0, of: run.mesocycle) } ?? false
+            isDeloadCycle: lightDay(for: start.plan.id, round: start.cycle, of: run.mesocycle, now: now) != nil
         )
         if isShort { keepActiveSessionShort() }
         return true

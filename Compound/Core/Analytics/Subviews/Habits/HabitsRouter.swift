@@ -2,7 +2,8 @@ import SwiftUI
 
 @MainActor
 protocol HabitsRouter: GlobalRouter {
-    func dismissScreen()
+    /// A day, a year and the line are pages of this presenter, so its own screen stays.
+    func dismissLastScreen()
     func showLogWeightView()
     func showWorkoutsView(delegate: WorkoutsDelegate)
     func showAddMealView(delegate: AddMealDelegate)

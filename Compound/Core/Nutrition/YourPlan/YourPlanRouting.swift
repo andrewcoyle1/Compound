@@ -82,8 +82,9 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
+    /// On top, for a second page that asks with the first one's router, as the energy balance's plan page does.
     func showYourPlanView(delegate: YourPlanDelegate) {
-        router.showScreen(.push) { router in
+        router.showScreen(.push, location: .append) { router in
             builder.yourPlanView(router: router, delegate: delegate)
         }
     }

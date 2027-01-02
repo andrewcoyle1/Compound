@@ -797,8 +797,9 @@ through workload identity federation; no key is stored anywhere.
   deploy account cannot enable APIs.
 
 **Website**: the Cloud Functions job's last step publishes `hosting/` to https://dialed-c3cb5.web.app, replacing the whole
-site, as the same `github-release` account, which needs `roles/firebasehosting.admin` and `roles/run.viewer` (the
-`/s/**` rewrite to `sessionPage` may look its service up). Not yet exercised.
+site, as the same `github-release` account, with `roles/firebasehosting.admin` and `roles/run.viewer` (the
+`/s/**` rewrite to `sessionPage` may look its service up). The 1.4.0 release of 2 Jan 2027 published it with these two added;
+whether it works without the second was not tried.
 
 ## Branching
 

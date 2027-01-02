@@ -72,11 +72,12 @@ test("every callable enforces App Check and requires auth", () => {
     assert.match(src, /const CALLABLE_OPTIONS = \{[^}]*enforceAppCheck: true/);
     const callables = [...src.matchAll(/export const (\w+) = onCall\(([^,]+),\s*async \(request(?:, response)?\) => \{\s*([^\n]*)/g)];
     assert.match(src, /const STRAVA_CALLABLE_OPTIONS = \{ \.\.\.CALLABLE_OPTIONS,/);
+    assert.match(src, /const ESTIMATE_CALLABLE_OPTIONS = \{ \.\.\.CALLABLE_OPTIONS,/);
     assert.match(src, /const COACH_CALLABLE_OPTIONS = \{\s*\.\.\.CALLABLE_OPTIONS,/);
     assert.equal((src.match(/= onCall\(/g) ?? []).length, callables.length, "every onCall is in the shape this test reads");
     assert.equal(callables.length, 12, "expected twelve callables");
     for (const [, name, options, firstLine] of callables) {
-        assert.match(options.trim(), /^(STRAVA_|COACH_)?CALLABLE_OPTIONS$/, `${name} must use CALLABLE_OPTIONS`);
+        assert.match(options.trim(), /^(STRAVA_|COACH_|ESTIMATE_)?CALLABLE_OPTIONS$/, `${name} must use CALLABLE_OPTIONS`);
         assert.match(firstLine, /requireAuth\(request\)/, `${name} must call requireAuth first`);
     }
 });
@@ -970,7 +971,7 @@ test("stravaWebhook answers Strava's challenge only with the verify token, and r
 // ---------------------------------------------------------------------------
 
 import {
-    AI_BURST_LIMIT, AI_DAILY_LIMITS, AI_INPUT_LIMITS, PUBLIC_PROFILE_FIELDS, actorCorrection, aiInput, optionalAiInput, languageName, isTrustedReporter, planAiUsage,
+    AI_BURST_LIMIT, AI_DAILY_LIMITS, AI_INPUT_LIMITS, FREE_DAILY_ESTIMATES, PUBLIC_PROFILE_FIELDS, actorCorrection, aiInput, optionalAiInput, languageName, isTrustedReporter, planAiUsage,
     publicProfile, publicProfileChanged,
 } from "./lib.js";
 
@@ -1012,6 +1013,23 @@ test("planAiUsage counts each function by day and everything by minute", () => {
     const burst = { day: "2026-12-31", counts: {}, recent: Array(AI_BURST_LIMIT).fill(nowMs - 1000) };
     assert.equal(planAiUsage(burst, "foodAnalyze", nowMs).reason, "burst");
     assert.equal(planAiUsage(burst, "foodAnalyze", nowMs + 60_000).allowed, true);
+});
+
+test("a free user's meal estimates share one allowance a day, in the user's own day", () => {
+    const nowMs = Date.UTC(2026, 11, 31, 12);
+    const free = { today: "2026-12-31", subscriber: false };
+    let usage;
+    for (const name of ["foodAnalyze", "mealDescribe", "foodAnalyze"]) usage = planAiUsage(usage, name, nowMs, free).next;
+    assert.deepEqual(usage.estimates, { day: "2026-12-31", count: FREE_DAILY_ESTIMATES });
+    assert.deepEqual(planAiUsage(usage, "mealDescribe", nowMs, free), { allowed: false, reason: "free", limit: 3 });
+    assert.equal(planAiUsage(usage, "mealDescribe", nowMs, { ...free, subscriber: true }).allowed, true);
+    assert.deepEqual(planAiUsage(usage, "mealDescribe", nowMs, { ...free, today: "2027-01-01" }).next.estimates, { day: "2027-01-01", count: 1 });
+    assert.equal(planAiUsage(usage, "mealDescribe", nowMs, { ...free, today: "2026-12-30" }).reason, "free", "a day gone back to");
+    // A label isn't an estimate, and reading one forgets none.
+    assert.deepEqual(planAiUsage(usage, "nutritionLabelAnalyze", nowMs).next.estimates, usage.estimates);
+    // The ceiling holds for a subscriber too.
+    const full = { day: "2026-12-31", counts: { foodAnalyze: AI_DAILY_LIMITS.foodAnalyze }, recent: [] };
+    assert.equal(planAiUsage(full, "foodAnalyze", nowMs, { ...free, subscriber: true }).reason, "quota");
 });
 
 test("optionalAiInput may be left out, and is held to its limit when it isn't", () => {

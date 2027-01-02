@@ -21,10 +21,12 @@ import {
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
 import { analyzePhoto, describeMeal, readLabel } from "./food-ai.js";
+import { aiUsageRefusal, withMealEstimate } from "./ai-limits.js";
 
 initializeApp();
 
 const PROJECT_ID = "dialed-c3cb5";
+const DEV_PROJECT_ID = "compound-development";
 const REGION = "us-central1";
 
 // Every callable requires a valid App Check token, so only genuine app instances
@@ -53,6 +55,8 @@ const REVENUECAT_PROJECT_ID = defineString("REVENUECAT_PROJECT_ID");
 const COACH_CALLABLE_OPTIONS = {
     ...CALLABLE_OPTIONS, region: COACH_REGION, secrets: [REVENUECAT_SECRET_KEY], timeoutSeconds: 120, memory: "512MiB",
 };
+// Meal estimates ask RevenueCat whether someone who has used the free ones subscribes.
+const ESTIMATE_CALLABLE_OPTIONS = { ...CALLABLE_OPTIONS, secrets: [REVENUECAT_SECRET_KEY] };
 
 
 // ---------------------------------------------------------------------------
@@ -78,12 +82,18 @@ async function countAiCall(uid, name) {
     const ref = getFirestore().collection("ai_usage").doc(uid);
     await getFirestore().runTransaction(async (tx) => {
         const plan = planAiUsage((await tx.get(ref)).data(), name, Date.now());
-        if (!plan.allowed) {
-            throw new HttpsError("resource-exhausted", "Too many requests; try again later", { reason: plan.reason, limit: plan.limit });
-        }
+        if (!plan.allowed) throw aiUsageRefusal(plan);
         tx.set(ref, plan.next);
     });
 }
+
+// Whether the user pays for premium. Everyone does on the dev project, as dev builds are premium.
+async function isSubscriber(uid) {
+    if (process.env.GCLOUD_PROJECT === DEV_PROJECT_ID) return true;
+    return isCoachPremium(uid, { projectId: REVENUECAT_PROJECT_ID.value(), apiKey: REVENUECAT_SECRET_KEY.value() });
+}
+
+const mealEstimate = (uid, name, make) => withMealEstimate(getFirestore(), uid, name, { isSubscriber: () => isSubscriber(uid) }, make);
 
 async function findOrCreateIngredient(uid, item) {
     const db = getFirestore();
@@ -138,19 +148,19 @@ async function mealResult(uid, items, { savesFoods }) {
 // AI: Analyse food from a photo, a meal in words, and a nutrition label (food-ai.js)
 // ---------------------------------------------------------------------------
 
-export const foodAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
+export const foodAnalyze = onCall(ESTIMATE_CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const imageBase64 = aiInput(request.data, "imageBase64");
     const note = optionalAiInput(request.data, "note");
-    await countAiCall(uid, "foodAnalyze");
-    return mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64, { note, language: languageName(request.data.language) }), request.data);
+    return mealEstimate(uid, "foodAnalyze", async () =>
+        mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64, { note, language: languageName(request.data.language) }), request.data));
 });
 
-export const mealDescribe = onCall(CALLABLE_OPTIONS, async (request) => {
+export const mealDescribe = onCall(ESTIMATE_CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const description = aiInput(request.data, "description");
-    await countAiCall(uid, "mealDescribe");
-    return mealResult(uid, await describeMeal(ai, TEXT_MODEL, description, { language: languageName(request.data.language) }), request.data);
+    return mealEstimate(uid, "mealDescribe", async () =>
+        mealResult(uid, await describeMeal(ai, TEXT_MODEL, description, { language: languageName(request.data.language) }), request.data));
 });
 
 export const nutritionLabelAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
@@ -1439,8 +1449,6 @@ import {
 } from "./coach.js";
 import { coachBlocks, defineShowBlockTool, blockChunk, storedBlock, fitStoredBlocks } from "./coach-blocks.js";
 
-const DEV_PROJECT_ID = "compound-development";
-
 const coachAI = genkit({ plugins: [vertexAI({ location: COACH_MODEL_LOCATION })] });
 // A small thinking budget: choosing which tools to call and reconciling their figures is where a
 // coach goes wrong, and 1k thinking tokens buys that for about a second.
@@ -1464,10 +1472,7 @@ export const coachChat = onCall(COACH_CALLABLE_OPTIONS, async (request, response
     if (!hasCoachConsent(await source.privateSettings())) {
         throw new HttpsError("failed-precondition", "The coach needs the user's consent", { reason: "consent" });
     }
-    if (process.env.GCLOUD_PROJECT !== DEV_PROJECT_ID) {
-        const premium = await isCoachPremium(uid, { projectId: REVENUECAT_PROJECT_ID.value(), apiKey: REVENUECAT_SECRET_KEY.value() });
-        if (!premium) throw new HttpsError("permission-denied", "The coach is a premium feature", { reason: "premium" });
-    }
+    if (!await isSubscriber(uid)) throw new HttpsError("permission-denied", "The coach is a premium feature", { reason: "premium" });
 
     const env = await coachEnvironment(source);
     // A day chat (chatId YYYY-MM-DD) is made on its first message; any other id must exist, and none

@@ -58,7 +58,7 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
   const { save } = useCheckInActions();
   const { logs, latest, proposal, adherence, isPaused } = read;
   const settings = logs.strategy ?? strategy.defaults;
-  const [flow] = useState(() => checkInFlow({ ...logs, settings, expenditureKcal: latest.kcal, isPaused }, new Date()));
+  const [flow] = useState(() => checkInFlow({ ...logs, week, settings, expenditureKcal: latest.kcal, isPaused }, new Date()));
   const [index, setIndex] = useState(0);
   const [marks, setMarks] = useState(() => ({
     isPartiallyLogged: markedDays(logs.annotations, 'isPartiallyLogged'),
@@ -129,7 +129,7 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
 
   const content: Record<CheckInStep, () => ReactNode> = {
     introduction: () => (
-      <Section header={<MethodInfoHeader title={t('checkInLastSevenDays')} method="weight-trend" />}>
+      <Section header={<MethodInfoHeader title={t(flow.isLate ? 'todayLastWeek' : 'checkInLastSevenDays')} method="weight-trend" />}>
         <ListRow title={t('checkInDaysLogged')} accessory={<RowValue>{t('checkInDaysLoggedValue', { count: flow.loggedDays })}</RowValue>} />
         <ListRow title={t('checkInWeighIns')} accessory={<RowValue>{formatNumber(flow.weighIns)}</RowValue>} />
         {trend}

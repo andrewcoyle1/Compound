@@ -1,5 +1,5 @@
 /** The weekly check-in (`check_in_flow.dart`, docs/specs/weekly-check-in.md): the week under review, its steps, and what each saves. */
-import { EXPENDITURE } from '@maths';
+import { EXPENDITURE, dayOffsetInWeek } from '@maths';
 
 import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
@@ -20,6 +20,8 @@ export type DayMark = 'isPartiallyLogged' | 'isFastingDay';
 const weighInRecencyDays = 3;
 
 type FlowInput = {
+  /** The Monday of the week it is for. */
+  week: Date;
   settings: Omit<NutritionStrategySettings, 'authorId'>;
   /** The current estimate, which a fast check-in holds each day's intake against. */
   expenditureKcal: number;
@@ -29,11 +31,16 @@ type FlowInput = {
   isPaused: boolean;
 };
 
-/** Worked out once, when it opens: a step that appeared halfway through would move the finish line. */
-export function checkInFlow({ settings, expenditureKcal, meals, measurements, isPaused }: FlowInput, now: Date) {
+/**
+ * Goes over the seven days before the day it was due, however late it is opened.
+ * Worked out once, when it opens: a step that appeared halfway through would move the finish line.
+ */
+export function checkInFlow({ week, settings, expenditureKcal, meals, measurements, isPaused }: FlowInput, now: Date) {
   const today = dayKeyOf(now);
+  const due = addDays(dayKeyOf(week), dayOffsetInWeek(settings.checkInWeekday));
+  const end = due < today ? due : today;
   const days = Array.from({ length: 7 }, (_, index): CheckInDay => {
-    const dayKey = addDays(today, index - 7);
+    const dayKey = addDays(end, index - 7);
     const logged = mealsOnDay(meals, dayKey);
     return { dayKey, intakeKcal: logged.length > 0 ? totalsOf(logged).calories : undefined };
   });
@@ -59,7 +66,8 @@ export function checkInFlow({ settings, expenditureKcal, meals, measurements, is
     partialDays,
     fastingDays,
     loggedDays: logged.length,
-    weighIns: weighIns.filter(({ date }) => date >= startOfDay(days[0]!.dayKey) && date < startOfDay(today)).length,
+    weighIns: weighIns.filter(({ date }) => date >= startOfDay(days[0]!.dayKey) && date < startOfDay(end)).length,
+    isLate: due < today,
   };
 }
 

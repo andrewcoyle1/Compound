@@ -27,9 +27,10 @@ const meals = (kcal: Record<string, number>) =>
   });
 
 describe('checkInFlow', () => {
-  const settings = strategy.defaults;
+  /** Due on Saturday, which is today. */
+  const settings = { ...strategy.defaults, checkInWeekday: 7 };
   const flowOf = (fields: Partial<Parameters<typeof checkInFlow>[0]> = {}) =>
-    checkInFlow({ settings, expenditureKcal: 2600, meals: meals({ '2026-12-19': 2000, '2026-12-25': 900, '2026-12-26': 500 }), measurements: [], isPaused: false, ...fields }, now);
+    checkInFlow({ week: on(21, 0), settings, expenditureKcal: 2600, meals: meals({ '2026-12-19': 2000, '2026-12-25': 900, '2026-12-26': 500 }), measurements: [], isPaused: false, ...fields }, now);
 
   it('reviews the seven days ending yesterday', () => {
     const flow = flowOf({ measurements: [weighed(on(18)), weighed(on(19, 0)), weighed(on(25)), weighed(on(26)), weighed(on(24), { deletedAt: now }), weighed(on(24), { weightKg: undefined })] });
@@ -37,6 +38,13 @@ describe('checkInFlow', () => {
     expect(flow.loggedDays).toBe(2);
     expect(flow.weighIns).toBe(2);
     expect(flow.fastingDays).toHaveLength(5);
+  });
+
+  it('reviews the seven days before it was due when it is late, and those before today when it is early', () => {
+    const daysDue = (checkInWeekday: number) => flowOf({ settings: { ...settings, checkInWeekday } });
+    expect(daysDue(2).partialDays.map(({ dayKey }) => dayKey)).toEqual(Array.from({ length: 7 }, (_, index) => addDays('2026-12-14', index)));
+    expect(daysDue(2)).toMatchObject({ loggedDays: 1, isLate: true });
+    expect(daysDue(1)).toMatchObject({ loggedDays: 2, isLate: false });
   });
 
   it('asks only what is switched on and has something to ask', () => {

@@ -45394,6 +45394,16 @@
         }
       }
     },
+    "A max is estimated from sets of %lld reps or fewer, counting the reps you had left. At RPE 8, that's %lld reps or fewer. Longer sets still count toward your muscles." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El máximo se estima con series de %1$lld repeticiones o menos, contando las que te quedaban. Con RPE 8, son %2$lld repeticiones o menos. Las series más largas siguen contando para tus músculos."
+          }
+        }
+      }
+    },
     "A negative weight is assistance" : {
       "localizations" : {
         "es" : {
@@ -62758,6 +62768,16 @@
         }
       }
     },
+    "Sets too long for a max" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series muy largas para un máximo"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "es" : {
@@ -70453,6 +70473,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu objetivo"
+          }
+        }
+      }
+    },
+    "Your latest sets were too long for a max" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimas series fueron demasiado largas para un máximo"
           }
         }
       }

@@ -165,4 +165,13 @@ struct WeekStory: Equatable {
         shifted.firstWeekday = calendar.component(.weekday, from: today)
         return (shifted, yesterday)
     }
+
+    /// The seven days a check-in goes over: those before the day it was due, however late it is opened (owner,
+    /// 1 Jan 2027). One opened before it is due, as the coach can, goes over those before today.
+    static func checkInDays(
+        weekStart: Date, checkInWeekday: Int, today: Date, calendar: Calendar = .current
+    ) -> (calendar: Calendar, week: Date) {
+        let due = CheckInSchedule.dueDay(weekStart: weekStart, checkInWeekday: checkInWeekday, calendar: calendar)
+        return finishedDays(before: min(due, today), calendar: calendar)
+    }
 }

@@ -49,10 +49,10 @@ function streakChange(streak: ReturnType<typeof streakSettings>, current: Privat
 export const refreshedStreak = (sessions: readonly WorkoutSession[], given: Pick<Finishing, 'profile' | 'now' | 'firstWeekday' | 'privateSettings'>): Change[] =>
   streakChange(streakSettings(sessions, given), given.privateSettings, given.profile.userId);
 
-/** The rest days that follow the workout are taken for the days after it. One logged today was trained through. */
+/** The rest days that follow the workout are taken for the days after it. One logged for the day it began was trained through. */
 function restDayChanges(session: WorkoutSession, mesocycle: Mesocycle, { sessions, now, newId }: Finishing): Change[] {
   const rests = sessions.filter(({ isRestDay, deletedAt }) => isRestDay && !deletedAt);
-  const trainedThrough = rests.filter((rest) => rest.mesocycleId === mesocycle.id && isSameDay(rest.dateCreated, now)).map((rest): Change => ({ path: sessionPath(rest) }));
+  const trainedThrough = rests.filter((rest) => rest.mesocycleId === mesocycle.id && isSameDay(rest.dateCreated, session.dateCreated)).map((rest): Change => ({ path: sessionPath(rest) }));
 
   const plans = mesocycle.workoutTemplates;
   const index = plans.findIndex(({ workoutId }) => workoutId === session.workoutTemplateId);
@@ -60,7 +60,7 @@ function restDayChanges(session: WorkoutSession, mesocycle: Mesocycle, { session
   const after = plans.slice(index + 1);
   const next = after.findIndex((plan) => !isRest(plan));
   const taken = after.slice(0, next < 0 ? undefined : next).flatMap((plan, offset): Change[] => {
-    const day = startOfDay(addDays(dayKeyOf(now), offset + 1));
+    const day = startOfDay(addDays(dayKeyOf(session.dateCreated), offset + 1));
     if (rests.some((rest) => rest.workoutTemplateId === plan.workoutId && isSameDay(rest.dateCreated, day))) return [];
     return [restSession(plan, mesocycle.id, { id: newId(), uid: session.authorId, day, now })];
   });

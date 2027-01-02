@@ -16,22 +16,14 @@ struct WeeklyReviewShareCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 8) {
-                Image("AppIconInternalDefaultAsset")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 24, height: 24)
-                    .clipShape(.rect(cornerRadius: 6))
-                Text("Compound")
-                    .font(.subheadline.weight(.semibold))
-            }
+            CardWordmark(middle: .white)
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Weekly Review")
                     .font(.system(size: 34, weight: .bold))
                 Text(review.dateRangeText)
                     .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.75))
+                    .foregroundStyle(Color.onDone.opacity(0.7))
             }
             Text(review.takeaway)
                 .font(.headline)
@@ -54,23 +46,14 @@ struct WeeklyReviewShareCardView: View {
         .padding(28)
         .padding(.bottom, 72)
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
-        .background(
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.85), Color.accentColor.opacity(0.35), .black],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .background(.black)
-        )
-        .foregroundStyle(.white)
-        .environment(\.colorScheme, .dark)
+        .softOrangeCard()
     }
 
     private func stat(_ header: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(header.uppercased())
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(Color.onDone.opacity(0.7))
             Text(value)
                 .font(.system(size: 24, weight: .bold, design: .rounded))
                 .lineLimit(1)

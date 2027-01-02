@@ -40,7 +40,7 @@ struct WorkoutShareCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: isStory ? 20 : 10) {
-            appMark
+            CardWordmark(middle: .white)
             Spacer(minLength: 0)
             authorRow
             titleBlock
@@ -51,36 +51,10 @@ struct WorkoutShareCardView: View {
         // Stories lay their own reply bar over the bottom of the image.
         .padding(.bottom, isStory ? 72 : 0)
         .frame(width: format.size.width, height: format.size.height, alignment: .topLeading)
-        .background(background)
-        .foregroundStyle(.white)
-        .environment(\.colorScheme, .dark)
-        // A picture of a fixed size: on screen it reads as the one that is shared.
-        .dynamicTypeSize(.large)
+        .softOrangeCard()
     }
 
     // MARK: - Pieces
-
-    private var background: some View {
-        LinearGradient(
-            colors: [Color.accentColor.opacity(0.85), Color.accentColor.opacity(0.35), .black],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .background(.black)
-    }
-
-    private var appMark: some View {
-        HStack(spacing: 8) {
-            Image("AppIconInternalDefaultAsset")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 24, height: 24)
-                .clipShape(.rect(cornerRadius: 6))
-            Text("Compound")
-                .font(.subheadline.weight(.semibold))
-        }
-        .accessibilityElement(children: .combine)
-    }
 
     @ViewBuilder
     private var authorRow: some View {
@@ -89,7 +63,7 @@ struct WorkoutShareCardView: View {
                 avatarView
                     .frame(width: isStory ? 44 : 32, height: isStory ? 44 : 32)
                     .clipShape(.circle)
-                    .overlay(Circle().stroke(.white.opacity(0.6), lineWidth: 1.5))
+                    .overlay(Circle().stroke(.white, lineWidth: 1.5))
                 if let firstName = content.firstName {
                     Text(firstName)
                         .font(isStory ? .headline : .subheadline.weight(.semibold))
@@ -106,7 +80,7 @@ struct WorkoutShareCardView: View {
                 .scaledToFill()
         } else {
             Circle()
-                .fill(.white.opacity(0.2))
+                .fill(.white)
                 .overlay(
                     Text(content.firstName.map { String($0.prefix(1)) } ?? "")
                         .font(.headline)
@@ -123,7 +97,7 @@ struct WorkoutShareCardView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(content.dateText)
                 .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.onDone.opacity(0.7))
         }
     }
 
@@ -143,7 +117,7 @@ struct WorkoutShareCardView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(header.uppercased())
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(Color.onDone.opacity(0.7))
             Text(value)
                 .font(.system(size: isStory ? 24 : 18, weight: .bold, design: .rounded))
                 .lineLimit(1)
@@ -159,29 +133,28 @@ struct WorkoutShareCardView: View {
         if !records.isEmpty || content.streakText != nil || content.weeklyText != nil {
             FlowLayout(spacing: 6) {
                 ForEach(records, id: \.self) { line in
-                    capsule("PR: \(line)", systemImage: "trophy.fill", tint: .yellow)
+                    capsule("PR: \(line)", systemImage: "trophy.fill")
                 }
                 if let streak = content.streakText {
-                    capsule(streak, systemImage: "flame.fill", tint: .orange)
+                    capsule(streak, systemImage: "flame.fill")
                 }
                 if let weekly = content.weeklyText {
-                    capsule(weekly, systemImage: "calendar", tint: .blue)
+                    capsule(weekly, systemImage: "calendar")
                 }
             }
         }
     }
 
-    private func capsule(_ text: String, systemImage: String, tint: Color) -> some View {
+    private func capsule(_ text: String, systemImage: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: systemImage)
-                .foregroundStyle(tint)
             Text(text)
         }
         .font(.caption.weight(.semibold))
         .lineLimit(1)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(.white.opacity(0.15), in: .capsule)
+        .background(.white, in: .capsule)
     }
 }
 

@@ -147,4 +147,25 @@ struct ShareCardTests {
         #expect(cgImage.width == width)
         #expect(cgImage.height == height)
     }
+
+    /// The picture is drawn apart from the screen, where the accent once came out in the system's blue.
+    @Test("Every corner of a shared card is the same soft orange", arguments: WorkoutShareCardView.Format.allCases)
+    func testTheGroundIsSoftOrange(format: WorkoutShareCardView.Format) throws {
+        let card = content(session(sets: [set(reps: 5, weightKg: 100)]))
+        let image = try #require(ShareCardRenderer.render(card, avatar: nil, format: format)?.cgImage)
+        let first = try pixel(of: image, atX: 2, atY: 2)
+        #expect(first[0] > first[1] && first[1] > first[2])
+        #expect(try pixel(of: image, atX: image.width - 3, atY: image.height - 3) == first)
+    }
+
+    private func pixel(of image: CGImage, atX left: Int, atY top: Int) throws -> [UInt8] {
+        let corner = try #require(image.cropping(to: CGRect(x: left, y: top, width: 1, height: 1)))
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = try #require(CGContext(
+            data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(corner, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return pixel
+    }
 }

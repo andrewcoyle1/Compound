@@ -3269,6 +3269,17 @@
         }
       }
     },
+    "%lld h %@" : {
+      "comment" : "Hours and minutes slept, as in 5 h 20",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$@"
+          }
+        }
+      }
+    },
     "%lld hours" : {
       "localizations" : {
         "en" : {
@@ -7281,6 +7292,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un ajuste que no encuentro"
+          }
+        }
+      }
+    },
+    "A short night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche corta"
+          }
+        }
+      }
+    },
+    "A Short Night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche corta"
           }
         }
       }
@@ -11471,6 +11502,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "competir, competicion, ganar, notificacion, aviso"
+          }
+        }
+      }
+    },
+    "Compound can read how long you slept from Apple Health, and say so on mornings like this. It stays on this iPhone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compound puede leer en Apple Health cuánto has dormido y decírtelo en mañanas como esta. Se queda en este iPhone."
           }
         }
       }
@@ -19046,6 +19087,16 @@
         }
       }
     },
+    "Hard work may feel harder today." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy el esfuerzo puede costar más."
+          }
+        }
+      }
+    },
     "harder repeats" : {
       "localizations" : {
         "es" : {
@@ -19166,12 +19217,12 @@
         }
       }
     },
-    "health, healthkit, strava, watch, apple watch, sync, integration, steps, garmin, import, link" : {
+    "health, healthkit, strava, watch, apple watch, sync, integration, steps, sleep, night, garmin, import, link" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "salud, healthkit, strava, reloj, apple watch, sincronizar, integracion, pasos, garmin, importar, enlazar"
+            "value" : "salud, healthkit, strava, reloj, apple watch, sincronizar, integracion, pasos, sueño, dormir, noche, garmin, importar, enlazar"
           }
         }
       }
@@ -20116,6 +20167,16 @@
         }
       }
     },
+    "In studies, 6 hours or less lowered strength by about 3% on average, and endurance by about 6%. People varied a lot, so you may not notice." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los estudios, 6 horas o menos redujeron la fuerza alrededor de un 3% de media, y la resistencia alrededor de un 6%. Varió mucho de una persona a otra, así que puede que no lo notes."
+          }
+        }
+      }
+    },
     "in the last 7 days" : {
       "localizations" : {
         "es" : {
@@ -20202,6 +20263,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambió más de lo que suele desviarse una cinta. Mide de la misma forma y a la misma hora del día."
+          }
+        }
+      }
+    },
+    "It changes nothing in your workout." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada en tu entrenamiento."
           }
         }
       }
@@ -22098,6 +22169,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última medición: %@"
+          }
+        }
+      }
+    },
+    "Last night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche"
           }
         }
       }
@@ -26578,6 +26659,16 @@
         }
       }
     },
+    "Nothing shows after a normal one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de una normal no aparece nada."
+          }
+        }
+      }
+    },
     "Nothing stands out" : {
       "localizations" : {
         "es" : {
@@ -30248,6 +30339,16 @@
         }
       }
     },
+    "Read My Sleep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer mi sueño"
+          }
+        }
+      }
+    },
     "Read on this phone" : {
       "localizations" : {
         "es" : {
@@ -30374,6 +30475,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo tus entrenamientos…"
+          }
+        }
+      }
+    },
+    "Reads how long you slept. It stays on this iPhone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cuánto has dormido. Se queda en este iPhone."
           }
         }
       }
@@ -32627,6 +32738,16 @@
         }
       }
     },
+    "Short nights will show here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las noches cortas se verán aquí"
+          }
+        }
+      }
+    },
     "Short ones, and they count" : {
       "localizations" : {
         "es" : {
@@ -34407,6 +34528,16 @@
         }
       }
     },
+    "Stop Telling Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No avisarme más"
+          }
+        }
+      }
+    },
     "Stop These Days" : {
       "localizations" : {
         "es" : {
@@ -35447,6 +35578,16 @@
         }
       }
     },
+    "Tell me after a short night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme tras una noche corta"
+          }
+        }
+      }
+    },
     "ten minutes" : {
       "localizations" : {
         "es" : {
@@ -36043,6 +36184,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La media es lo que comiste en los días completos del mes. Un día cuenta cuando registraste al menos la mitad de lo que gastaste, o dijiste que fue un ayuno. Los días con menos, los días sin nada, los que marcaste como incompletos y las pausas del registro se dejan fuera, y nunca cuentan como cero. Hoy no cuenta hasta que termine."
+          }
+        }
+      }
+    },
+    "The averages hide large differences between people and between studies, so they can't say how you will do today. A watch estimates sleep from movement and heart rate, and can be well out on one night. Apple Health doesn't tell an app when reading is switched off, so no line can also mean that nothing was found." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las medias esconden grandes diferencias entre personas y entre estudios, así que no pueden decir cómo te irá hoy. Un reloj calcula el sueño a partir del movimiento y el pulso, y una noche concreta puede fallar bastante. Apple Health no avisa a una app cuando la lectura está desactivada, así que si no hay aviso también puede ser que no se haya encontrado nada."
           }
         }
       }
@@ -36963,6 +37114,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El resto de la semana se queda como está."
+          }
+        }
+      }
+    },
+    "The review counted 6 hours or less as sleep loss. Showing the line only under 6 hours and an hour below your usual, needing 14 nights of the last 28, and reading less than 2 hours as a watch that wasn't worn all night are Compound's own choices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La revisión contó 6 horas o menos como falta de sueño. Mostrar el aviso solo por debajo de 6 horas y una hora menos de lo habitual, necesitar 14 noches de las últimas 28 y leer menos de 2 horas como un reloj que no se llevó puesto toda la noche son decisiones propias de Compound."
           }
         }
       }
@@ -40363,6 +40524,16 @@
         }
       }
     },
+    "Was it a short night?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ha sido una noche corta?"
+          }
+        }
+      }
+    },
     "was not known" : {
       "localizations" : {
         "es" : {
@@ -41379,6 +41550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo se llama una unidad"
+          }
+        }
+      }
+    },
+    "What one short night does" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué hace una noche corta"
           }
         }
       }
@@ -42509,6 +42690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "con lo que hay en %@"
+          }
+        }
+      }
+    },
+    "With your yes, Compound reads from Apple Health how long you were asleep, and tells you on Today after a short night. Short means under 6 hours and at least an hour less than you usually sleep. It changes nothing in your workout. In a review of 77 studies, one night of 6 hours or less, or none, lowered performance the same or the next day: strength by about 3% on average and endurance by about 6%." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tu permiso, Compound lee en Apple Health cuánto tiempo has dormido y te lo dice en Hoy tras una noche corta. Corta significa menos de 6 horas y al menos una hora menos de lo que sueles dormir. No cambia nada en tu entrenamiento. En una revisión de 77 estudios, una noche de 6 horas o menos, o sin dormir, redujo el rendimiento ese día o al siguiente: la fuerza alrededor de un 3% de media y la resistencia alrededor de un 6%."
           }
         }
       }
@@ -43789,6 +43980,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te saltaste %lld. No pasa nada, el bloque sigue contando."
+          }
+        }
+      }
+    },
+    "You slept %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has dormido %@"
           }
         }
       }
@@ -45806,6 +46007,16 @@
       }
     },
     "Your Usual" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo habitual en ti"
+          }
+        }
+      }
+    },
+    "Your usual" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {

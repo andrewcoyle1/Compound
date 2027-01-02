@@ -20,6 +20,11 @@ struct TodaysWorkoutCardPresenterTests {
         func moveTrainingToTomorrow() async { movedToTomorrow += 1 }
         var lighterAsk: LighterAsk?
         func askForLighter(_ ask: LighterAsk?) { lighterAsk = ask }
+        var canReadSleep = false
+        var sleepAnswer: SleepAnswer?
+        func answerAboutSleep(_ answer: SleepAnswer) { sleepAnswer = answer }
+        var night: ShortNightReading?
+        func shortNight(now: Date) -> ShortNightReading? { night }
         var activeMesocycle: Mesocycle?
         var activeMesocycleRun: MesocycleSchedule.Run?
         var workoutSessions: [WorkoutSessionModel] = []
@@ -77,6 +82,11 @@ struct TodaysWorkoutCardPresenterTests {
 
     private final class Router: TodaysWorkoutCardRouter {
         func showShorterView(presenter: TodaysWorkoutCardPresenter, onPutOff: @escaping () -> Void) { shown.append("shorter") }
+        private(set) var stopTelling: (() -> Void)?
+        func showShortNightView(night: ShortNightReading, onStop: @escaping () -> Void) {
+            shown.append("shortNight")
+            stopTelling = onStop
+        }
         func dismissLastScreen() { shown.append("dismissLast") }
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
@@ -292,6 +302,48 @@ struct TodaysWorkoutCardPresenterTests {
         #expect(presenter.lightDay == nil)
         await presenter.loadTargets()
         #expect(presenter.targets == ["Squat · 100 kg × 6"])
+    }
+
+    @Test("The first lighter day asks about sleep, and only that one")
+    func sleepIsAskedOnce() {
+        let screen = makeScreen()
+        let presenter = screen.presenter
+        presenter.shorterChoice = .lighter
+
+        presenter.onShorterConfirmed { }
+        #expect(screen.interactor.sleepAnswer == nil, "There is no Apple Health to read")
+
+        screen.interactor.canReadSleep = true
+        presenter.onShorterConfirmed { }
+        guard case .asked = screen.interactor.sleepAnswer else {
+            Issue.record("It wasn't asked")
+            return
+        }
+
+        screen.interactor.sleepAnswer = .no
+        presenter.onShorterConfirmed { }
+        #expect(screen.interactor.sleepAnswer == .no)
+    }
+
+    @Test("A short night is said over a workout that waits, and changes nothing in it")
+    func shortNight() async {
+        let screen = makeScreen()
+        let presenter = screen.presenter
+        #expect(presenter.shortNight == nil)
+
+        screen.interactor.night = .mock
+        #expect(presenter.shortNight == .mock)
+        #expect(presenter.lightDay == nil)
+
+        presenter.shorterChoice = .lighter
+        presenter.onShorterConfirmed { }
+        #expect(presenter.shortNight == nil, "A workout made lighter is settled")
+
+        presenter.onDoAllOfItPressed()
+        presenter.onShortNightPressed(.mock)
+        screen.router.stopTelling?()
+        #expect(screen.router.shown.last == "shortNight")
+        #expect(screen.interactor.sleepAnswer == .no)
     }
 
     @Test("A lighter day takes its share of the usual time, and isn't part of it")

@@ -1,0 +1,1254 @@
+{
+ "minutesAsleep": [
+  {
+   "name": "nothing",
+   "input": {
+    "spans": [],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 0
+  },
+  {
+   "name": "one stretch",
+   "input": {
+    "spans": [
+     {
+      "from": 300,
+      "to": 620
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 320
+  },
+  {
+   "name": "awake in between",
+   "input": {
+    "spans": [
+     {
+      "from": 300,
+      "to": 400
+     },
+     {
+      "from": 430,
+      "to": 650
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 320
+  },
+  {
+   "name": "a phone and a watch over the same night",
+   "input": {
+    "spans": [
+     {
+      "from": 300,
+      "to": 620
+     },
+     {
+      "from": 310,
+      "to": 600
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 320
+  },
+  {
+   "name": "two that overlap",
+   "input": {
+    "spans": [
+     {
+      "from": 310,
+      "to": 620
+     },
+     {
+      "from": 300,
+      "to": 500
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 320
+  },
+  {
+   "name": "out of order",
+   "input": {
+    "spans": [
+     {
+      "from": 430,
+      "to": 650
+     },
+     {
+      "from": 300,
+      "to": 400
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 320
+  },
+  {
+   "name": "only what is inside",
+   "input": {
+    "spans": [
+     {
+      "from": -60,
+      "to": 60
+     },
+     {
+      "from": 1400,
+      "to": 1500
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 100
+  },
+  {
+   "name": "the night before",
+   "input": {
+    "spans": [
+     {
+      "from": -600,
+      "to": -100
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 0
+  },
+  {
+   "name": "an empty stretch",
+   "input": {
+    "spans": [
+     {
+      "from": 300,
+      "to": 300
+     }
+    ],
+    "from": 0,
+    "to": 1440
+   },
+   "expected": 0
+  }
+ ],
+ "shortNight": [
+  {
+   "name": "a short night",
+   "input": {
+    "lastNight": 320,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 430
+   }
+  },
+  {
+   "name": "a very short one",
+   "input": {
+    "lastNight": 245,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 430
+   }
+  },
+  {
+   "name": "close to the usual",
+   "input": {
+    "lastNight": 345,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 375
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": 375
+   }
+  },
+  {
+   "name": "exactly an hour under",
+   "input": {
+    "lastNight": 315,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 375
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 375
+   }
+  },
+  {
+   "name": "a minute less than an hour under",
+   "input": {
+    "lastNight": 316,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 375
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 375
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": 375
+   }
+  },
+  {
+   "name": "over six hours",
+   "input": {
+    "lastNight": 380,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 480
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": 480
+   }
+  },
+  {
+   "name": "exactly six hours",
+   "input": {
+    "lastNight": 360,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 480
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 480
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": 480
+   }
+  },
+  {
+   "name": "thirteen nights",
+   "input": {
+    "lastNight": 320,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": null
+   }
+  },
+  {
+   "name": "no nights",
+   "input": {
+    "lastNight": 320,
+    "past": []
+   },
+   "expected": {
+    "isShort": false,
+    "usual": null
+   }
+  },
+  {
+   "name": "no sleep found",
+   "input": {
+    "lastNight": 0,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": 430
+   }
+  },
+  {
+   "name": "a watch taken off in the night",
+   "input": {
+    "lastNight": 119,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": 430
+   }
+  },
+  {
+   "name": "two hours",
+   "input": {
+    "lastNight": 120,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 430
+   }
+  },
+  {
+   "name": "nights over four weeks ago don't count",
+   "input": {
+    "lastNight": 320,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 29,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 30,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 31,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": null
+   }
+  },
+  {
+   "name": "the night four weeks ago does",
+   "input": {
+    "lastNight": 320,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 28,
+      "minutes": 430
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 430
+   }
+  },
+  {
+   "name": "part nights aren't a usual",
+   "input": {
+    "lastNight": 320,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 60
+     }
+    ]
+   },
+   "expected": {
+    "isShort": false,
+    "usual": null
+   }
+  },
+  {
+   "name": "the middle of an even number of nights",
+   "input": {
+    "lastNight": 300,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 400
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 440
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 440
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 440
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 440
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 440
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 440
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 440
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 420
+   }
+  },
+  {
+   "name": "one long lie in doesn't move it",
+   "input": {
+    "lastNight": 320,
+    "past": [
+     {
+      "nightsBefore": 1,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 2,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 3,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 4,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 5,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 6,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 7,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 8,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 9,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 10,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 11,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 12,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 13,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 14,
+      "minutes": 430
+     },
+     {
+      "nightsBefore": 15,
+      "minutes": 700
+     }
+    ]
+   },
+   "expected": {
+    "isShort": true,
+    "usual": 430
+   }
+  }
+ ]
+}

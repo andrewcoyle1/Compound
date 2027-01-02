@@ -19,11 +19,22 @@ struct MockHealthService: HealthService {
     var heightCentimeters: Double?
     var weightKilograms: Double?
     var activities: [HealthActivity] = []
+    var asleep: [DateInterval] = []
 
     init(delay: Double = 0.0, showError: Bool = false, canRequestAuthorisation: Bool = true) {
         self.delay = delay
         self.showError = showError
         self.canRequestAuthorisationTest = canRequestAuthorisation
+    }
+
+    /// Four weeks of seven hours and ten minutes, and last night's five hours and twenty.
+    static func afterAShortNight(now: Date = Date(), calendar: Calendar = .current) -> MockHealthService {
+        var service = MockHealthService(canRequestAuthorisation: false)
+        service.asleep = (0...28).compactMap { nights in
+            guard let day = calendar.date(byAdding: .day, value: -nights, to: calendar.startOfDay(for: now)) else { return nil }
+            return DateInterval(start: day, duration: (nights == 0 ? 320 : 430) * 60)
+        }
+        return service
     }
     
     private func tryShowError() throws {
@@ -53,6 +64,11 @@ struct MockHealthService: HealthService {
     func readSex() -> Gender? { sex }
     func readLatestHeightCentimeters() async -> Double? { heightCentimeters }
     func readLatestWeightKilograms() async -> Double? { weightKilograms }
+    func canReadSleep() -> Bool { !asleep.isEmpty }
+    func readAsleep(in interval: DateInterval) async throws -> [DateInterval] {
+        try tryShowError()
+        return asleep.filter(interval.intersects)
+    }
     func readActivities() async throws -> [HealthActivity] {
         try tryShowError()
         return activities

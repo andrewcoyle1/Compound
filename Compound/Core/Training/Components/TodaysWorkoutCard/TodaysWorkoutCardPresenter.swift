@@ -208,6 +208,7 @@ class TodaysWorkoutCardPresenter {
         ))
         phoneRevision += 1
         interactor.playHaptic(option: .success)
+        offerSleepOnce()
     }
 
     /// Nothing is sent about it: a lighter day says something about how a person is.

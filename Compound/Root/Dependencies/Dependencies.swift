@@ -337,7 +337,7 @@ struct Dependencies {
             imageUploadManager = ImageUploadManager(service: MockImageUploadService())
             pushManager = PushManager(logManager: logManager)
             // The real service put the Health permission sheet over the tracker in every mock launch.
-            healthKitManager = HealthKitManager(service: MockHealthService(canRequestAuthorisation: false))
+            healthKitManager = HealthKitManager(service: MockHealthService.afterAShortNight())
             commentsManager = CommentsManager(service: MockCommentsService())
             activityNotificationManager = ActivityNotificationManager(service: MockActivityNotificationService())
             stravaManager = StravaManager(

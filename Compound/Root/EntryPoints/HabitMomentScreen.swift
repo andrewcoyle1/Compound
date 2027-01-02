@@ -21,6 +21,9 @@ enum HabitMoment: String, CaseIterable {
     case short = "STARTSCREEN_HABIT_SHORT"
     case lighter = "STARTSCREEN_HABIT_LIGHTER"
     case lighterWorkout = "STARTSCREEN_HABIT_LIGHTER_WORKOUT"
+    case shortNight = "STARTSCREEN_HABIT_SHORT_NIGHT"
+    case sleepOffer = "STARTSCREEN_HABIT_SLEEP_OFFER"
+    case sleepSheet = "STARTSCREEN_HABIT_SLEEP_SHEET"
     case bar = "STARTSCREEN_HABIT_BAR"
     case week = "STARTSCREEN_HABIT_WEEK"
     case spare = "STARTSCREEN_HABIT_SPARE"
@@ -60,7 +63,9 @@ struct HabitMomentScreen: View {
             )
             try? await interactor.setTrainingHabit(habit)
         }
-        if [.lighter, .lighterWorkout].contains(moment), let run = interactor.activeMesocycleRun,
+        if moment == .shortNight { interactor.answerAboutSleep(.yes(on: .distantPast)) }
+        if moment == .sleepOffer { interactor.answerAboutSleep(.asked(on: Date())) }
+        if [.lighter, .lighterWorkout, .sleepOffer].contains(moment), let run = interactor.activeMesocycleRun,
            let next = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).next {
             interactor.askForLighter(LighterAsk(
                 day: Date(), mesocycleId: run.mesocycle.id, round: next.cycleIndex + 1, templateId: next.dayPlan.id
@@ -81,9 +86,10 @@ struct HabitMomentScreen: View {
         case .cueWords: setUp(.cueWords)
         case .who: setUp(.who)
         case .wrongTime: setUp(.wrongTime)
-        case .today, .late, .lighter: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
+        case .today, .late, .lighter, .shortNight, .sleepOffer: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
         case .lighterWorkout: lighterWorkout
         case .shorter: HabitShorterMoment(builder: builder, router: router)
+        case .sleepSheet: ShortNightView(night: .mock, onDone: { }, onStop: { })
         case .habits: workouts
         case .tubes: tubes
         case .filled: note(.filled(run: 8, spares: 1, nextSpareAt: 12))

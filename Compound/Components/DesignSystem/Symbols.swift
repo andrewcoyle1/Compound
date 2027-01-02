@@ -164,6 +164,7 @@ enum Symbol {
     static let question = "bubble"
     /// Put away until tomorrow, or later.
     static let keep = "moon"
+    static let sleep = "moon"
     static let call = "phone"
     static let regenerate = "arrow.clockwise"
     static let helpful = "hand.thumbsup"

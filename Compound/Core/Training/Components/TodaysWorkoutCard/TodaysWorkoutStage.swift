@@ -24,6 +24,7 @@ struct TodaysWorkoutStage: View {
     let delegate: TodaysWorkoutCardDelegate
 
     @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -45,6 +46,10 @@ struct TodaysWorkoutStage: View {
         // Again whenever today's workout changes: after a finish, a skip or a new block, or made lighter.
         .task(id: presenter.targetsKey) {
             await presenter.loadTargets()
+        }
+        // A watch hands the night over some time after waking, so it is read each time the app comes back.
+        .task(id: scenePhase) {
+            if scenePhase == .active { await presenter.loadLastNight() }
         }
     }
 
@@ -68,23 +73,34 @@ struct TodaysWorkoutStage: View {
                 StageMessage(opening)
             }
         } actions: {
-            Button(presenter.isUnderWay ? "Resume Workout" : "Start Workout", systemImage: Symbol.start) {
-                presenter.onStageStartPressed()
-            }
-            .buttonStyle(.platePrimaryStage)
-            .disabled(!presenter.canStart)
-            .accessibilityIdentifier("TodaysWorkoutCard.start")
-            if presenter.canStart, !presenter.isUnderWay {
-                if presenter.lightDay == .asked {
-                    Button("Do All of It") { presenter.onDoAllOfItPressed() }
-                        .buttonStyle(.plateQuietStage)
-                        .accessibilityIdentifier("TodaysWorkoutCard.doAll")
-                } else {
-                    Button("Not Feeling It?") { presenter.onShorterPressed(onPutOff: delegate.onPutOff) }
-                        .buttonStyle(.plateQuietStage)
-                        .accessibilityHint("Lighter, ten minutes, another day, or skip it")
-                        .accessibilityIdentifier("TodaysWorkoutCard.shorter")
+            if let night = presenter.shortNight {
+                VStack(spacing: Spacing.m) {
+                    ShortNightLine(night: night) { presenter.onShortNightPressed(night) }
+                    PlateButtonPair { startButtons }
                 }
+            } else {
+                startButtons
+            }
+        }
+    }
+
+    @ViewBuilder private var startButtons: some View {
+        Button(presenter.isUnderWay ? "Resume Workout" : "Start Workout", systemImage: Symbol.start) {
+            presenter.onStageStartPressed()
+        }
+        .buttonStyle(.platePrimaryStage)
+        .disabled(!presenter.canStart)
+        .accessibilityIdentifier("TodaysWorkoutCard.start")
+        if presenter.canStart, !presenter.isUnderWay {
+            if presenter.lightDay == .asked {
+                Button("Do All of It") { presenter.onDoAllOfItPressed() }
+                    .buttonStyle(.plateQuietStage)
+                    .accessibilityIdentifier("TodaysWorkoutCard.doAll")
+            } else {
+                Button("Not Feeling It?") { presenter.onShorterPressed(onPutOff: delegate.onPutOff) }
+                    .buttonStyle(.plateQuietStage)
+                    .accessibilityHint("Lighter, ten minutes, another day, or skip it")
+                    .accessibilityIdentifier("TodaysWorkoutCard.shorter")
             }
         }
     }
@@ -112,6 +128,9 @@ struct TodaysWorkoutStage: View {
             .accessibilityHint("Opens today's workout")
         } actions: {
             VStack(spacing: Spacing.m) {
+                if let night = presenter.shortNight {
+                    ShortNightLine(night: night) { presenter.onShortNightPressed(night) }
+                }
                 if presenter.offersSmallStart {
                     HStack(spacing: Spacing.s) {
                         ChoicePlate(

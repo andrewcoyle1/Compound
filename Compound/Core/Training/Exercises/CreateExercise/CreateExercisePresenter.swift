@@ -7,21 +7,34 @@
 
 import SwiftUI
 
+/// One of the person's own exercises to change.
+struct EditExerciseDelegate {
+    let exercise: ExerciseModel
+    /// Takes the changed exercise in place of saving it, for one that isn't in their library yet.
+    var onSave: (@MainActor (ExerciseModel) -> Void)?
+}
+
 @Observable
 @MainActor
 final class CreateExercisePresenter {
     private let interactor: CreateExerciseInteractor
     private let router: CreateExerciseRouter
 
-    var draft = ExerciseDraft()
+    var draft: ExerciseDraft
+    /// Nil for a new exercise.
+    private let editing: EditExerciseDelegate?
     /// The rest of what can be said about it, which most exercises do without.
     var showsMore = false
     private(set) var isSaving = false
 
-    init(interactor: CreateExerciseInteractor, router: CreateExerciseRouter) {
+    init(interactor: CreateExerciseInteractor, router: CreateExerciseRouter, editing: EditExerciseDelegate? = nil) {
         self.interactor = interactor
         self.router = router
+        self.editing = editing
+        draft = editing.map { ExerciseDraft($0.exercise) } ?? ExerciseDraft()
     }
+
+    var isEditing: Bool { editing != nil }
 
     func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
     func onViewDisappear() { interactor.trackEvent(event: Event.onDisappear) }
@@ -113,10 +126,16 @@ final class CreateExercisePresenter {
 
     // MARK: - Making it
 
-    var canCreate: Bool { draft.missing == nil && !isSaving }
+    /// One being changed can be saved with its equipment still unsaid, as it was before.
+    var canCreate: Bool {
+        guard !isSaving else { return false }
+        guard isEditing else { return draft.missing == nil }
+        return hasUnsavedChanges && (draft.missing == nil || draft.missing == .equipment)
+    }
 
     func onCreatePressed() {
         guard canCreate else { return }
+        if let editing { return saveChanges(editing) }
         interactor.trackEvent(event: Event.createExerciseStart)
         // The user document arrives on the sync engine's own task, so this can happen.
         guard let userId = interactor.currentUser?.userId else {
@@ -139,6 +158,29 @@ final class CreateExercisePresenter {
         }
     }
 
+    private func saveChanges(_ editing: EditExerciseDelegate) {
+        let exercise = draft.applied(to: editing.exercise)
+        if let onSave = editing.onSave {
+            onSave(exercise)
+            router.dismissScreen()
+            return
+        }
+        isSaving = true
+        Task {
+            defer { isSaving = false }
+            do {
+                try await interactor.updateOwnExercises([exercise])
+                interactor.trackEvent(event: Event.editExerciseSuccess)
+                interactor.playHaptic(option: .success)
+                router.dismissScreen()
+            } catch {
+                interactor.trackEvent(event: Event.editExerciseFail(error: error))
+                interactor.playHaptic(option: .error)
+                router.showSimpleAlert(title: String(localized: "Unable to Save"), subtitle: String(localized: "Please try again."))
+            }
+        }
+    }
+
     private func fail(_ error: Error) {
         interactor.trackEvent(event: Event.createExerciseFail(error: error))
         interactor.playHaptic(option: .error)
@@ -147,12 +189,7 @@ final class CreateExercisePresenter {
 
     /// Anything typed or picked. An empty way that was added is nothing yet.
     var hasUnsavedChanges: Bool {
-        var draft = draft
-        draft.name = draft.trimmedName
-        draft.ways = draft.ways.filter { !$0.resistanceEquipment.isEmpty || !$0.supportEquipment.isEmpty }
-        var blank = ExerciseDraft()
-        blank.ways = []
-        return draft != blank
+        draft.tidied != (editing.map { ExerciseDraft($0.exercise) } ?? ExerciseDraft()).tidied
     }
 
     func onCancelPressed() {
@@ -173,6 +210,8 @@ extension CreateExercisePresenter {
         case createExerciseStart
         case createExerciseSuccess
         case createExerciseFail(error: Error)
+        case editExerciseSuccess
+        case editExerciseFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -181,17 +220,23 @@ extension CreateExercisePresenter {
             case .createExerciseStart: return "CreateExercise_Start"
             case .createExerciseSuccess: return "CreateExercise_Success"
             case .createExerciseFail: return "CreateExercise_Fail"
+            case .editExerciseSuccess: return "EditExercise_Success"
+            case .editExerciseFail: return "EditExercise_Fail"
             }
         }
 
         var parameters: [String: Any]? {
-            if case .createExerciseFail(let error) = self { return error.eventParameters }
-            return nil
+            switch self {
+            case .createExerciseFail(let error), .editExerciseFail(let error): return error.eventParameters
+            default: return nil
+            }
         }
 
         var type: LogType {
-            if case .createExerciseFail = self { return .severe }
-            return .analytic
+            switch self {
+            case .createExerciseFail, .editExerciseFail: return .severe
+            default: return .analytic
+            }
         }
     }
 }

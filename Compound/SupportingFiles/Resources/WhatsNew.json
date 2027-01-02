@@ -25,6 +25,11 @@
             "es": "Todos tus discos, tus últimas 13 semanas y una página con lo que ven tus amigos."
           },
           "picture": "symbol:dumbbell"
+        },
+        {
+          "id": "edit-own-exercises",
+          "kind": "small",
+          "title": { "en": "Edit your own exercises, and fill in their blanks", "es": "Edita tus ejercicios y completa lo que les falta" }
         }
       ]
     },

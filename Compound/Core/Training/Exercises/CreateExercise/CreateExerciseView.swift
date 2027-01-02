@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A new exercise on one page: its name, what you log, what you use and what it trains.
+/// A new exercise, or a change to one of their own, on one page: its name, what you log, what you use and what it trains.
 struct CreateExerciseView: View {
 
     @State var presenter: CreateExercisePresenter
@@ -17,7 +17,7 @@ struct CreateExerciseView: View {
     private static let across = 3
 
     var body: some View {
-        PlanPage(title: String(localized: "New Exercise"), subtitle: "") {
+        PlanPage(title: presenter.isEditing ? String(localized: "Edit Exercise") : String(localized: "New Exercise"), subtitle: "") {
             name
             howYouDoIt
             muscles
@@ -225,7 +225,7 @@ struct CreateExerciseView: View {
 
     private var foot: some View {
         FootFigure(figure: presenter.musclesText, unit: presenter.musclesUnit, detail: presenter.footText) {
-            Button("Create") { presenter.onCreatePressed() }
+            Button(presenter.isEditing ? "Save" : "Create") { presenter.onCreatePressed() }
                 .buttonStyle(.platePrimary)
                 .disabled(!presenter.canCreate)
                 .accessibilityIdentifier("CreateExercise.create")
@@ -239,6 +239,12 @@ extension CoreBuilder {
             presenter: CreateExercisePresenter(interactor: interactor, router: CoreRouter(router: router, builder: self))
         )
     }
+
+    func editExerciseView(router: AnyRouter, delegate: EditExerciseDelegate) -> some View {
+        CreateExerciseView(
+            presenter: CreateExercisePresenter(interactor: interactor, router: CoreRouter(router: router, builder: self), editing: delegate)
+        )
+    }
 }
 
 extension CoreRouter {
@@ -246,6 +252,19 @@ extension CoreRouter {
         router.showScreen(.fullScreenCover) { router in
             builder.createExerciseView(router: router)
         }
+    }
+
+    func showEditExerciseView(delegate: EditExerciseDelegate) {
+        router.showScreen(.fullScreenCover) { router in
+            builder.editExerciseView(router: router, delegate: delegate)
+        }
+    }
+}
+
+#Preview("Edit") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.editExerciseView(router: router, delegate: EditExerciseDelegate(exercise: .mock))
     }
 }
 

@@ -197,6 +197,21 @@ struct ExerciseModel: DataSyncModelProtocol, SearchListItem, Hashable, ReplacesC
                 stability: 3,
                 bodyWeightContribution: 100,
                 alternateNames: ["Press Up"]
+            ),
+            // As an import leaves one: a name, weight and reps, and nothing else.
+            ExerciseModel(
+                id: "user-exercise-cable-crossover-ladder",
+                authorId: "mock_user_123",
+                name: "Cable Crossover Ladder",
+                trackableMetrics: [.weight, .reps],
+                type: nil,
+                laterality: .bilateral,
+                muscleGroups: [:],
+                isBodyweight: false,
+                rangeOfMotion: 0,
+                stability: 0,
+                bodyWeightContribution: 0,
+                alternateNames: []
             )
         ]
     }

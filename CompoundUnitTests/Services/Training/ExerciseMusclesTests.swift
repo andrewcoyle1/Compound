@@ -30,13 +30,14 @@ struct ExerciseMusclesTests {
     func testCopies() throws {
         let mine = ProgramFixtures.exercise("Mine")
         let other = ProgramFixtures.exercise("Other")
-        let muscles: [Muscles: MuscleTargetType] = [.neck: .primary]
+        var new = mine
+        new.muscleGroups = [.neck: .primary]
         let used = template([mine, other, mine])
 
-        let changed = try #require(used.settingMuscles(muscles, ofExercise: mine.id))
-        #expect(changed.exercises.map(\.exercise.muscleGroups) == [muscles, other.muscleGroups, muscles])
+        let changed = try #require(used.updating([new]))
+        #expect(changed.exercises.map(\.exercise.muscleGroups) == [new.muscleGroups, other.muscleGroups, new.muscleGroups])
         #expect(changed.id == used.id)
-        #expect(changed.settingMuscles(muscles, ofExercise: mine.id) == nil)
-        #expect(template([other]).settingMuscles(muscles, ofExercise: mine.id) == nil)
+        #expect(changed.updating([new]) == nil)
+        #expect(template([other]).updating([new]) == nil)
     }
 }

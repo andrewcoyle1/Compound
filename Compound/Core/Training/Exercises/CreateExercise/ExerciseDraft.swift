@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// An exercise being made. It starts as most are: weight and reps.
+/// An exercise being made or changed. A new one starts as most are: weight and reps.
 struct ExerciseDraft: Equatable {
 
     /// What each set of it writes down. Anything rarer is picked under `other`.
@@ -54,6 +54,23 @@ struct ExerciseDraft: Equatable {
     var notes = ""
 
     static let otherNamesLimit = 300
+
+    init() { }
+
+    init(_ exercise: ExerciseModel) {
+        name = exercise.name
+        metrics = exercise.trackableMetrics
+        if !exercise.equipmentVariations.isEmpty { ways = exercise.equipmentVariations }
+        isBodyweight = exercise.isBodyweight
+        bodyShare = exercise.bodyWeightContribution
+        muscles = exercise.muscleGroups
+        type = exercise.type
+        laterality = exercise.laterality
+        rangeOfMotion = exercise.rangeOfMotion
+        stability = exercise.stability
+        otherNames = exercise.alternateNames.joined(separator: ", ")
+        notes = exercise.description ?? ""
+    }
 
     // MARK: - What you log
 
@@ -125,6 +142,14 @@ struct ExerciseDraft: Equatable {
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// Without what says nothing: spaces round the name, and ways with no equipment.
+    var tidied: ExerciseDraft {
+        var draft = self
+        draft.name = trimmedName
+        draft.ways = ways.filter { !$0.resistanceEquipment.isEmpty || !$0.supportEquipment.isEmpty }
+        return draft
+    }
+
     var missing: Missing? {
         if trimmedName.isEmpty { return .name }
         if metrics.isEmpty { return .metric }
@@ -155,5 +180,24 @@ struct ExerciseDraft: Equatable {
             dateCreated: now,
             dateModified: now
         )
+    }
+
+    /// The same exercise with what was changed: its id, maker, picture and dates stay.
+    func applied(to exercise: ExerciseModel) -> ExerciseModel {
+        let new = model(authorId: exercise.authorId)
+        var exercise = exercise
+        exercise.name = new.name
+        exercise.trackableMetrics = new.trackableMetrics
+        exercise.equipmentVariations = new.equipmentVariations
+        exercise.isBodyweight = new.isBodyweight
+        exercise.bodyWeightContribution = new.bodyWeightContribution
+        exercise.muscleGroups = new.muscleGroups
+        exercise.type = new.type
+        exercise.laterality = new.laterality
+        exercise.rangeOfMotion = new.rangeOfMotion
+        exercise.stability = new.stability
+        exercise.alternateNames = new.alternateNames
+        exercise.description = (new.description ?? "").isEmpty ? nil : new.description
+        return exercise
     }
 }

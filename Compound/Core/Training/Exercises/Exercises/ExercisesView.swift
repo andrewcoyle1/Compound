@@ -22,6 +22,17 @@ struct ExercisesView: View {
             if presenter.showsFilters || list.filters.isActive {
                 ExerciseFilterBar(presenter: list).padding(.horizontal, -Spacing.l)
             }
+            if presenter.gapCount > 0, !list.isSearching {
+                Button { presenter.onGapsPressed() } label: {
+                    ProgressNote(
+                        symbol: Symbol.edit,
+                        title: String(localized: "\(presenter.gapCount) exercises have blanks"),
+                        detail: String(localized: "They don’t say what they use or what they train.")
+                    )
+                }
+                .buttonStyle(.platePress)
+                .accessibilityIdentifier("ExerciseList.gaps")
+            }
             if exercises.isEmpty {
                 NoExercisesFound(
                     onClear: list.filters.isActive ? { list.onResetFiltersPressed() } : nil,

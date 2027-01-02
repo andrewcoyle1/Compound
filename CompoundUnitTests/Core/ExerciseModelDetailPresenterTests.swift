@@ -48,12 +48,12 @@ struct ExerciseModelDetailPresenterTests {
         func deleteExerciseModel(exerciseId: String) async throws { }
 
         var userExercises: [ExerciseModel] = []
-        var setMusclesError: Error?
+        var systemExercises: [ExerciseModel] = []
+        var updateError: Error?
 
-        func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws {
-            if let setMusclesError { throw setMusclesError }
-            guard let index = userExercises.firstIndex(where: { $0.id == id }) else { return }
-            userExercises[index].muscleGroups = muscles
+        func updateOwnExercises(_ exercises: [ExerciseModel]) async throws {
+            if let updateError { throw updateError }
+            userExercises = userExercises.map { old in exercises.first { $0.id == old.id } ?? old }
         }
     }
 
@@ -71,6 +71,8 @@ struct ExerciseModelDetailPresenterTests {
         func showDevSettingsView() { }
 
         private(set) var musclePicks: [PickMusclesDelegate] = []
+        private(set) var edits: [EditExerciseDelegate] = []
+        func showEditExerciseView(delegate: EditExerciseDelegate) { edits.append(delegate) }
         private(set) var alertTitles: [String] = []
         func showPickMusclesView(delegate: PickMusclesDelegate) { musclePicks.append(delegate) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
@@ -82,20 +84,43 @@ struct ExerciseModelDetailPresenterTests {
         let router = Router()
         let presenter = ExerciseModelDetailPresenter(interactor: interactor, router: router)
         let exercise = exerciseModel()
-        #expect(!presenter.canChangeMuscles(of: exercise))
+        #expect(!presenter.canEdit(exercise))
 
         interactor.userExercises = [exercise]
-        #expect(presenter.canChangeMuscles(of: exercise))
+        #expect(presenter.canEdit(exercise))
         presenter.onMusclesPressed(exercise: exercise)
         #expect(router.musclePicks.map(\.name) == ["Bench Press"])
 
         await presenter.setMuscles([.chest: .primary], of: exercise)
         #expect(presenter.current(exercise).muscleGroups == [.chest: .primary])
 
-        interactor.setMusclesError = TrainingTabTestError.failed
+        interactor.updateError = TrainingTabTestError.failed
         await presenter.setMuscles([:], of: exercise)
         #expect(presenter.current(exercise).muscleGroups == [.chest: .primary])
         #expect(router.alertTitles == [String(localized: "Unable to Save")])
+    }
+
+    @Test("Test A Blank Exercise Of Theirs Is Filled In From The Library, And Only Theirs")
+    func testFill() async throws {
+        let interactor = Interactor()
+        interactor.systemExercises = PrebuiltSeedData.exercises
+        let presenter = ExerciseModelDetailPresenter(interactor: interactor, router: Router())
+        let blank = try #require(ExerciseModel.userMocks.first { $0.name == "Cable Crossover Ladder" })
+        presenter.findFillSource(for: blank)
+        #expect(presenter.gaps(of: blank).isEmpty)
+        #expect(presenter.fillSource == nil)
+
+        interactor.userExercises = [blank]
+        presenter.findFillSource(for: blank)
+        let source = try #require(presenter.fillSource)
+        #expect(source.id == "system-cable-fly")
+
+        await presenter.fill(blank, from: source)
+        let filled = presenter.current(blank)
+        #expect(filled.name == blank.name)
+        #expect(presenter.equipment(of: filled) != nil)
+        presenter.findFillSource(for: filled)
+        #expect(presenter.fillSource == nil)
     }
 
     private struct Screen {

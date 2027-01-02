@@ -16,7 +16,8 @@ protocol ExerciseModelDetailInteractor: GlobalInteractor, LightDayReading {
     func deloadRounding(for exercise: WorkoutExerciseModel) -> (Double) -> Double
     func getPreference(templateId: String) -> ExerciseUnitPreference
     var userExercises: [ExerciseModel] { get }
-    func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws
+    var systemExercises: [ExerciseModel] { get }
+    func updateOwnExercises(_ exercises: [ExerciseModel]) async throws
     func deleteExerciseModel(exerciseId: String) async throws
 }
 

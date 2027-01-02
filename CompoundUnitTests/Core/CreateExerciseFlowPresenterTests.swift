@@ -164,6 +164,12 @@ struct CreateExercisePresenterTests {
             if let saveError { throw saveError }
             saved.append(exercise)
         }
+
+        private(set) var updated: [ExerciseModel] = []
+        func updateOwnExercises(_ exercises: [ExerciseModel]) async throws {
+            if let saveError { throw saveError }
+            updated += exercises
+        }
     }
 
     private final class Router: CreateExerciseRouter {
@@ -294,5 +300,57 @@ struct CreateExercisePresenterTests {
         screen.presenter.onCreatePressed()
         #expect(screen.interactor.saved.isEmpty)
         #expect(screen.interactor.trackedEventNames == ["CreateExercise_Start", "CreateExercise_Fail"])
+    }
+
+    // MARK: - Changing one
+
+    private func edit(_ exercise: ExerciseModel, onSave: (@MainActor (ExerciseModel) -> Void)? = nil) -> Screen {
+        let interactor = Interactor()
+        let router = Router()
+        let delegate = EditExerciseDelegate(exercise: exercise, onSave: onSave)
+        return Screen(presenter: CreateExercisePresenter(interactor: interactor, router: router, editing: delegate), interactor: interactor, router: router)
+    }
+
+    /// Opening and saving every built-in exercise's page changes nothing that it doesn't show.
+    @Test func theDraftOfAnExerciseIsTheSameExercise() {
+        for exercise in PrebuiltSeedData.exercises {
+            #expect(ExerciseDraft(exercise).applied(to: exercise) == exercise)
+        }
+    }
+
+    /// Muscles can be added to a blank one without its equipment, and its id and dates stay.
+    @Test func changingOneKeepsWhatIsNotOnThePage() async {
+        let blank = ExerciseModel.userMocks[2]
+        let screen = edit(blank)
+        #expect(!screen.presenter.canCreate)
+        #expect(!screen.presenter.hasUnsavedChanges)
+        screen.presenter.onMusclePressed(.chest)
+        #expect(screen.presenter.canCreate)
+        screen.presenter.onCreatePressed()
+        #expect(await TestManagers.eventually { screen.router.dismissals == 1 })
+        var expected = blank
+        expected.muscleGroups = [.chest: .primary]
+        #expect(screen.interactor.updated == [expected])
+        #expect(screen.interactor.saved.isEmpty)
+    }
+
+    /// One an import is making isn't in the library yet, so it goes back to the import.
+    @Test func oneNotSavedYetGoesBackToWhoeverOpenedIt() {
+        var returned: [ExerciseModel] = []
+        let screen = edit(ExerciseModel.userMocks[2]) { returned.append($0) }
+        screen.presenter.draft.name = "Crossover"
+        screen.presenter.onCreatePressed()
+        #expect(returned.map(\.name) == ["Crossover"])
+        #expect(screen.router.dismissals == 1)
+        #expect(screen.interactor.updated.isEmpty)
+    }
+
+    @Test func aFailedChangeKeepsThePage() async {
+        let screen = edit(ExerciseModel.userMocks[2])
+        screen.interactor.saveError = SaveFailure()
+        screen.presenter.onMusclePressed(.chest)
+        screen.presenter.onCreatePressed()
+        #expect(await TestManagers.eventually { screen.interactor.trackedEventNames == ["EditExercise_Fail"] })
+        #expect(screen.router.dismissals == 0)
     }
 }

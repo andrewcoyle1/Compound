@@ -20749,16 +20749,6 @@
         }
       }
     },
-    "Its muscles then show here, and its sets count for them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Así sus músculos aparecen aquí y sus series cuentan para ellos."
-          }
-        }
-      }
-    },
     "its sets, day by day" : {
       "localizations" : {
         "es" : {
@@ -75906,6 +75896,256 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ de %2$@, según tu peso de tendencia."
+          }
+        }
+      }
+    },
+    "Edit Exercise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar ejercicio"
+          }
+        }
+      }
+    },
+    "Fill In from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar con %@"
+          }
+        }
+      }
+    },
+    "Adds what is blank here. Its name and your sets stay as they are." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade lo que falta aquí. Su nombre y tus series se quedan como están."
+          }
+        }
+      }
+    },
+    "Add It Yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadirlo a mano"
+          }
+        }
+      }
+    },
+    "Its sets then count for its muscles, and your gym’s weights fit it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así sus series cuentan para sus músculos y se ajusta a los pesos de tu gimnasio."
+          }
+        }
+      }
+    },
+    "Add Its Equipment and Muscles" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade su equipo y sus músculos"
+          }
+        }
+      }
+    },
+    "Add Its Equipment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade su equipo"
+          }
+        }
+      }
+    },
+    "no equipment or muscles" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin equipo ni músculos"
+          }
+        }
+      }
+    },
+    "no equipment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin equipo"
+          }
+        }
+      }
+    },
+    "no muscles" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin músculos"
+          }
+        }
+      }
+    },
+    "They don’t say what they use or what they train." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No dicen qué usan ni qué trabajan."
+          }
+        }
+      }
+    },
+    "tap to add equipment and muscles" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toca para añadir equipo y músculos"
+          }
+        }
+      }
+    },
+    "tap to add its equipment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toca para añadir su equipo"
+          }
+        }
+      }
+    },
+    "Fill In the Blanks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa lo que falta"
+          }
+        }
+      }
+    },
+    "Nothing Left to Fill In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No queda nada por completar"
+          }
+        }
+      }
+    },
+    "All your exercises say what they use and what they train." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos tus ejercicios dicen qué usan y qué trabajan."
+          }
+        }
+      }
+    },
+    "Tap one to add it yourself. Filling in adds only what is blank, and your sets stay as they are." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca uno para añadirlo a mano. Completar solo añade lo que falta, y tus series se quedan como están."
+          }
+        }
+      }
+    },
+    "Nothing to Fill In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que completar"
+          }
+        }
+      }
+    },
+    "from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "con %@"
+          }
+        }
+      }
+    },
+    "add it yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "añádelo a mano"
+          }
+        }
+      }
+    },
+    "Fill In %lld from the Library" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar %lld con la biblioteca"
+          }
+        }
+      }
+    },
+    "%lld exercises have blanks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise has blanks"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises have blanks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A %lld ejercicio le faltan datos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A %lld ejercicios les faltan datos"
+                }
+              }
+            }
           }
         }
       }

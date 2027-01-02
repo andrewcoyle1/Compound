@@ -1259,8 +1259,40 @@ struct Dependencies {
             service: ProgressPhotoManager(syncEngine: progressPhotoSyncEngine, imageUploadManager: imageUploadManager)
         )
 
+        container.register(
+            TrainingPlanManager.self,
+            service: Self.trainingPlanManager(config: config, auth: authManager, permission: dataPermissionManager, logger: logManager)
+        )
+
         self.logManager = logManager
         self.container = container
+    }
+
+    /// The saved training plan. Nothing is kept on the phone for it while it is switched off.
+    private static func trainingPlanManager(
+        config: BuildConfiguration,
+        auth: AuthManager,
+        permission: DataPermissionManager,
+        logger: LogManager
+    ) -> TrainingPlanManager {
+        func engine<T: DataSyncModelProtocol>(_ name: String) -> CollectionSyncEngine<T> {
+            let isCached = TrainingPlanAccess.isReleased
+            if case .mock = config {
+                let remote = MockRemoteCollectionService<T>(collection: [])
+                return CollectionSyncEngine<T>(remote: remote, managerKey: name, enableLocalPersistence: isCached, logger: logger)
+            }
+            let remote = FirebaseRemoteCollectionService<T>(collectionPath: { [weak auth] in
+                guard let uid = auth?.auth?.uid else { return nil }
+                return "users/\(uid)/\(name)"
+            })
+            return CollectionSyncEngine<T>(remote: remote, managerKey: name, enableLocalPersistence: isCached, logger: logger)
+        }
+        return TrainingPlanManager(
+            planSyncEngine: engine(TrainingPlanManager.ManagerKey.plans),
+            sessionSyncEngine: engine(TrainingPlanManager.ManagerKey.sessions),
+            weekSyncEngine: engine(TrainingPlanManager.ManagerKey.weeks),
+            mayKeepData: { permission.mayKeepData }
+        )
     }
 }
 

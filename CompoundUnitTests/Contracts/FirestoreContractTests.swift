@@ -65,8 +65,7 @@ struct FirestoreContractTests {
     private static func contracts() throws -> [Contract] {
         try userAndTrainingContracts() + nutritionContracts() + bodyAndGoalContracts() + libraryContracts()
             + gymContracts() + programAndFoodContracts() + checkInContracts() + socialContracts() + coachContracts()
-            + workoutNotesContracts()
-            + friendStatusContracts() + groupContracts()
+            + workoutNotesContracts() + friendStatusContracts() + groupContracts() + trainingPlanContracts()
     }
 
     private static func userAndTrainingContracts() throws -> [Contract] {
@@ -407,7 +406,7 @@ struct FirestoreContractTests {
         return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    private static func firestoreDocument(_ directory: String, _ name: String) throws -> [String: Any] {
+    static func firestoreDocument(_ directory: String, _ name: String) throws -> [String: Any] {
         try ContractJSON.firestore(try taggedFixture(directory, name))
     }
 

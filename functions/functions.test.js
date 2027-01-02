@@ -447,6 +447,8 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "users/u/workout_sessions/own": { ended_at: new Date() },
             "users/u/recipe_templates/rec1": { name: "Oats" },
             "users/u/foods/food1": { name: "Egg" },
+            "users/u/race_plans/p1": { user_id: "u" }, "users/u/cardio_sessions/c1": { user_id: "u" },
+            "users/u/plan_weeks/p1_2027-01-04": { user_id: "u" },
             "users/f": { following_ids: ["u", "t"] },
             "users/b": { blocked_user_ids: ["u"] },
             "users/t": { following_ids: [] },
@@ -484,6 +486,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.equal(await exists("users/u"), false);
         assert.equal(await exists("users/u/workout_sessions/own"), false);
         assert.equal(await exists("users/u/recipe_templates/rec1"), false);
+        for (const path of ["race_plans/p1", "cardio_sessions/c1", "plan_weeks/p1_2027-01-04"]) {
+            assert.equal(await exists(`users/u/${path}`), false, path);
+        }
         assert.ok((await read("erasures/u")).requested_at);
         assert.deepEqual((await read("users/f")).following_ids, ["t"]);
         assert.deepEqual((await read("users/b")).blocked_user_ids, []);

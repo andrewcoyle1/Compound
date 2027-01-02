@@ -132,6 +132,34 @@ service cloud.firestore {
         allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id;
       }
 
+      // A training plan's answers, the swims, rides and runs that were done, and how each week of the plan went
+      // (docs/specs/training-plan-saved.md). Other answers are a new plan, so where a plan starts never changes.
+      match /race_plans/{plan_id} {
+        allow read: if isAuthed() && request.auth.uid == user_id;
+        allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.user_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id
+                      && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+                          'plan_id', 'user_id', 'created_at', 'from', 'generator'
+                      ]);
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id;
+      }
+
+      match /cardio_sessions/{session_id} {
+        allow read: if isAuthed() && request.auth.uid == user_id;
+        allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.user_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id
+                      && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['session_id', 'user_id', 'created_at']);
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id;
+      }
+
+      match /plan_weeks/{plan_week_id} {
+        allow read: if isAuthed() && request.auth.uid == user_id;
+        allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.user_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id
+                      && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['plan_id', 'user_id', 'monday']);
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.user_id == user_id;
+      }
+
       // Gym Profiles subcollection
       match /gym_profiles/{gym_profile_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;

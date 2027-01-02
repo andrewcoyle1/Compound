@@ -73,6 +73,7 @@ struct CoreInteractor: GlobalInteractor {
     let inviteManager: InviteManager
     // MARK: - ProgressPhotos
     let progressPhotoManager: ProgressPhotoManager
+    let trainingPlanManager: TrainingPlanManager
     /// Shared by every copy of this struct, as the managers are.
     let remembered = RememberedFigures()
 
@@ -125,8 +126,7 @@ struct CoreInteractor: GlobalInteractor {
         self.dataPermissionManager = container.resolve(DataPermissionManager.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!
 
-        self.hapticManager = container.resolve(HapticManager.self)!
-        self.soundEffectManager = container.resolve(SoundEffectManager.self)!
+        (self.hapticManager, self.soundEffectManager) = (container.resolve(HapticManager.self)!, container.resolve(SoundEffectManager.self)!)
         // MARK: - Sharing
         self.shareManager = container.resolve(ShareManager.self)!
         // MARK: - Challenges
@@ -137,6 +137,7 @@ struct CoreInteractor: GlobalInteractor {
         self.inviteManager = container.resolve(InviteManager.self)!
         // MARK: - ProgressPhotos
         self.progressPhotoManager = container.resolve(ProgressPhotoManager.self)!
+        self.trainingPlanManager = container.resolve(TrainingPlanManager.self)!
     }
 
     // MARK: Shared
@@ -176,6 +177,7 @@ struct CoreInteractor: GlobalInteractor {
         async let mealLogSignIn: () = mealLogManager.signIn(userId: user.uid, importSince: user.creationDate)
         async let bodyMeasurementsSignIn: () = bodyMeasurementsManager.signIn(userId: user.uid)
         async let goalSignIn: () = goalManager.signIn(userId: user.uid, goalId: signedInUser?.submittedCurrentGoalId)
+        async let trainingPlanSignIn: () = trainingPlanManager.signIn()
 
         try await workoutSettingsSignIn
         try await foodLogSettingsSignIn
@@ -198,6 +200,7 @@ struct CoreInteractor: GlobalInteractor {
         await foodsSignIn
         await mealLogSignIn
         await bodyMeasurementsSignIn
+        await trainingPlanSignIn
 
         // Seed system content after all sync engines have started listening,
         // so local persistence is loaded and allExercises is populated before

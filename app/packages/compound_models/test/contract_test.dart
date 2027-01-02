@@ -263,7 +263,15 @@ final _models =
     };
 
 /// Only the SwiftUI app reads and writes these; this app is deprecated.
-const _swiftOnly = {'workout_notes', 'friend_status', 'group', 'group_week'};
+const _swiftOnly = {
+  'cardio_session',
+  'friend_status',
+  'group',
+  'group_week',
+  'plan_week',
+  'training_plan',
+  'workout_notes',
+};
 
 /// Notifications this app leaves out, as it does any type it doesn't know.
 const _swiftOnlyActivity = ['challenge_invited', 'group_invited'];

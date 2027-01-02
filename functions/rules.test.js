@@ -1112,6 +1112,7 @@ for (const [sub, key] of [
     ["body_measurements", "author_id"], ["steps", "author_id"], ["goals", "user_id"],
     ["gym_profiles", "author_id"], ["training_programs", "author_id"], ["workout_templates", "author_id"],
     ["mesocycles", "author_id"], ["macrocycles", "author_id"], ["training_plans", "author_id"],
+    ["race_plans", "user_id"], ["cardio_sessions", "user_id"], ["plan_weeks", "user_id"],
     ["nutrition_day_annotations", "author_id"], ["logging_break", "author_id"],
     ["check_in_record", "author_id"], ["recipe_templates", "author_id"], ["foods", "author_id"],
 ]) {
@@ -1146,6 +1147,32 @@ t("users/goals: target, rate and objective can be edited; the start cannot", asy
     await assertFails(updateDoc(goal, { created_at: new Date() }));
     await assertFails(updateDoc(goal, { goal_id: "other" }));
 });
+
+// A training plan: its thresholds and how it ended change, and where it starts never does.
+for (const [sub, model, frozen, change] of [
+    ["race_plans", "training_plan", { plan_id: "x", user_id: BOB, created_at: new Date(), from: "2027-02-01", generator: 2 },
+        { status: "abandoned", thresholds: { ftp_w: 215.5 }, reason: deleteField() }],
+    ["cardio_sessions", "cardio_session", { session_id: "x", user_id: BOB, created_at: new Date() }, { effort: 7, plan_id: deleteField() }],
+    ["plan_weeks", "plan_week", { plan_id: "x", user_id: BOB, monday: "2027-02-01" }, { sore: deleteField(), illness: deleteField() }],
+]) {
+    t(`users/${sub}: its owner saves, changes and deletes the whole model; its frozen fields stay; nobody else gets in`, async () => {
+        const data = contractFixture(model);
+        const path = `users/${data.user_id}/${sub}/d`;
+        const own = doc(db(data.user_id), path);
+        await assertSucceeds(setDoc(own, data));
+        await assertSucceeds(getDoc(own));
+        const whole = { ...data, ...change };
+        await assertSucceeds(setDoc(own, whole, { mergeFields: Object.keys(whole) }));
+        for (const [field, value] of Object.entries(frozen)) await assertFails(updateDoc(own, { [field]: value }), field);
+        for (const other of [doc(db(BOB), path), doc(db(null), path)]) {
+            await assertFails(getDoc(other));
+            await assertFails(updateDoc(other, { extra: 1 }));
+            await assertFails(deleteDoc(other));
+            await assertFails(setDoc(other, data));
+        }
+        await assertSucceeds(deleteDoc(own));
+    });
+}
 
 // The iOS app's save for a `ReplacesClearedFields` model: every declared field as a merge field,
 // a cleared one as deleteField(). The goal's frozen fields are written unchanged, so make no diff.

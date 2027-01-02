@@ -67,6 +67,8 @@ class WorkoutTrackerPresenter {
         didSet { saveScreenState() }
     }
     var workoutNotes = ""
+    /// The tip over "Friends See It" has its place.
+    var showsPrivateTip = false
     var currentExerciseIndex = 0
     /// Each exercise's bodyweight contribution by template id, read from the library on first use.
     @ObservationIgnored var bodyweightPercents: [String: Int] = [:]

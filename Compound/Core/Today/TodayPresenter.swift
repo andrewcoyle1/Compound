@@ -44,6 +44,8 @@ class TodayPresenter {
     /// What was just said about a short day, shown with its Undo until the screen goes.
     var shortDayDone: ShortDayDone?
     var isAnsweringShortDay = false
+    /// The meal that the widget tip is about, and how often they have had it.
+    var homeScreenLogTip: (mealId: String, times: Int)?
     /// Apple Health's sheet is up.
     var isAskingForSleep = false
     /// The logger comes up once the sheet over Today has gone.

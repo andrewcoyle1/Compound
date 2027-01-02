@@ -117,6 +117,18 @@ extension WorkoutTrackerPresenter {
     func onWhoSeesItPressed() {
         workoutSession.isKeptPrivate = isKeptPrivate ? nil : true
         interactor.playHaptic(option: .selection)
+        interactor.retireTip(.privateWorkout)
+    }
+
+    /// Asks the server who follows them, so only once the rest of the rule is met.
+    func updatePrivateTip() async {
+        var isDue = interactor.forcedTip == .privateWorkout
+        if !isDue, canKeepPrivate, !isKeptPrivate, interactor.mayOfferTips(now: Date()),
+           TipRules.isPrivateWorkoutDue(hasFollower: true, sessions: interactor.workoutSessions) {
+            isDue = await interactor.hasFollower()
+        }
+        interactor.setTip(.privateWorkout, isDue: isDue)
+        showsPrivateTip = isDue
     }
 
     // MARK: - Finishing

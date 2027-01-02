@@ -1,0 +1,35 @@
+name: What's New
+
+# Every pull request that changes the app says what changed in it, in WhatsNew.json, or says in its description why
+# there is nothing to tell. The release's own check is in ci.yml, in a job that main requires.
+on:
+  pull_request:
+    branches-ignore: [main]
+    # "edited", because the description counts.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: whats-new-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notes:
+    name: What's New line
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Test the check
+        run: node --test scripts/check-whats-new.test.mjs
+      - name: Check for a line about this change
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-whats-new.mjs change "$BASE"

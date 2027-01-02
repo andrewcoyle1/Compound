@@ -13,6 +13,8 @@
 // reason; these two rules are scoped here on the same grounds.
 // swiftlint:disable type_body_length file_length
 
+import Foundation
+
 @MainActor
 struct Dependencies {
     let container: DependencyContainer
@@ -1177,6 +1179,8 @@ struct Dependencies {
         #endif
         container.register(AppState.self, service: appState)
         container.register(DataPermissionManager.self, service: dataPermissionManager)
+        let whatsNewDefaults: UserDefaults? = if case .mock = config { nil } else { .standard }
+        container.register(WhatsNewManager.self, service: .live(defaults: whatsNewDefaults))
         container.register(PremiumEntitlementResolution.self, service: premiumEntitlementResolution)
         container.register(ImageUploadManager.self, service: imageUploadManager)
         container.register(HapticManager.self, service: hapticManager)

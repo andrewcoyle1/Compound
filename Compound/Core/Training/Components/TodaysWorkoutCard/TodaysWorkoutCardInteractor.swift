@@ -6,7 +6,8 @@
 //
 
 @MainActor
-protocol TodaysWorkoutCardInteractor: GlobalInteractor, WorkoutStartInteractor, TrainingHabitReading, SleepReading {
+protocol TodaysWorkoutCardInteractor: GlobalInteractor, WorkoutStartInteractor, TrainingHabitReading, SleepReading,
+    WhatsNewReading, TipOffering {
     func moveTrainingToTomorrow() async
     func askForLighter(_ ask: LighterAsk?)
     var activeMesocycle: Mesocycle? { get }

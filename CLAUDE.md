@@ -108,6 +108,10 @@ screen, manager, component, model and test, and for renaming a screen. In short:
 - **Tests** are new in Swift Testing. Every screen and component has previews on mock data.
 - **Don't restructure** old code while catching up on features. A small new screen can skip a layer that adds
   nothing.
+- **What's New:** every pull request that changes the app adds its line, in English and Spanish, to
+  `Compound/SupportingFiles/Resources/WhatsNew.json` (owner, 2 Jan 2027). Write what people can do now, not what the code does. When
+  nobody could notice, write `What's New: none, <why>` in the description. [whats-new.md](docs/specs/swiftui/whats-new.md) has the fields
+  and how to start a new version. CI checks it.
 - **Maths:** `maths/` is the reference, and a change to a calculation starts there. Swift keeps its own copy, which
   must agree with `contracts/fixtures/`, which the `*ParityTests` suites check. Never re-record a fixture
   (`RECORD_PARITY`) to make Swift pass.
@@ -251,6 +255,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `LiveActivityManager` | Dynamic Island / Lock Screen workout tracking |
 | `StravaManager` | Strava, with the tokens on the server (see Backend). Each finished workout is queued and uploaded with its sets (JSON strength format, so Strava draws its muscle map) and a set summary in its description; the queue is kept per account and sent at sign-in and after each finish, like a sync engine's pending writes, and past workouts can be queued from Integrations. The activity id is stamped on the session as `strava_activity_id`. It only posts: connecting asks for `activity:write` alone and nothing is read from Strava. Built-in exercises map to Strava types in `StravaExerciseType`; add a line there for each new one |
 | `DataPermissionManager` | The yes to keeping health data, and the statistics switch (see Onboarding Flow) |
+| `WhatsNewManager` / `AppTips` | What changed since somebody last updated: a banner on Today, its sheet, and every version in Settings. Three TipKit tips, which nothing tracks. Spec: `docs/specs/swiftui/whats-new.md` |
 | `PurchaseManager` *(package)* | RevenueCat in dev and prod, each with its own SDK key; StoreKit config files for local testing |
 | `LogManager` *(package)* | Multi-service analytics (Console, Firebase, Mixpanel, Crashlytics) |
 | `ABTestManager` | A/B tests via Firebase Remote Config (prod) or local (dev) |
@@ -687,6 +692,10 @@ These workflows run on pull requests, and none takes a Mac unless a label asks (
   from the official 0.59.1 image pinned by digest. The label `on-a-mac` also builds and tests on GitHub's Mac, for
   when the mini can't, and archives the app as the release does, unsigned; it is the same label `mobile.yml` uses. Neither is a required check.
 
+- **`.github/workflows/whats-new.yml`** runs on a PR into anything but `main`: one that changes the app needs its line in
+  `WhatsNew.json`. It is not a required check. `ci.yml` checks a PR into `main` for a higher version with its notes, in `Cloud Functions unit tests`,
+  which is required.
+
 `mobile.yml` is described under [React Native app](#react-native-app-mobile).
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
@@ -739,6 +748,7 @@ The export is not internal-only, so a release build can go to external testers a
   GitHub cancels a job that waits 15 minutes for a Mac: re-run it, which asks for approval again.
 - **The version** is `MARKETING_VERSION`, in the app's and the extension's settings alike. TestFlight offers a build as
   an update only when it is above the last: React Native shipped 1.2.0, so SwiftUI starts at 1.3.0.
+  Each release needs a higher one with its notes in `WhatsNew.json`, or `"changes": []`. CI refuses a PR into `main` without.
 - To try the release's build without its secrets: `scripts/swift-made-up-release-config.sh` (with
   `GITHUB_ACTIONS=true`, and never in a checkout that holds real keys), then
   `scripts/swift-archive.sh archive --unsigned`. The label `on-a-mac` does both on the release's own Mac image.

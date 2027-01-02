@@ -75,6 +75,7 @@ struct SettingsPresenterTests {
         func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate) { shown.append("customiseAnalytics") }
         func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { shown.append("foodLogSettings") }
         func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) { shown.append("expenditureSettings") }
+        func showWhatsNewVersionsView() { shown.append("whatsNew") }
         func showTrainingOnlyView() { shown.append("trainingOnly") }
         func showUnsentWorkView(delegate: UnsentWorkDelegate) { shown.append("unsent \(delegate.work.workouts.count)") }
         func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }

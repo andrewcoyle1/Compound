@@ -35,6 +35,9 @@ struct MealStage: View {
     }
 
     let content: Content
+    /// How often they have had it, when that is worth a tip about the widget.
+    var timesForTip: Int?
+    var onHowToAddPressed: () -> Void = { }
     let onSeeMealPressed: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -66,9 +69,20 @@ struct MealStage: View {
                 }
             }
         } actions: {
-            Button("See the Meal", action: onSeeMealPressed)
-                .buttonStyle(.plateQuietWide)
+            if let timesForTip {
+                VStack(spacing: Spacing.m) {
+                    TipPlate(tip: HomeScreenLogTip(times: timesForTip), pointsAt: .middle) { onHowToAddPressed() }
+                    seeTheMeal
+                }
+            } else {
+                seeTheMeal
+            }
         }
+    }
+
+    private var seeTheMeal: some View {
+        Button("See the Meal", action: onSeeMealPressed)
+            .buttonStyle(.plateQuietWide)
     }
 
     private var isDish: Bool { content.picture.drawing != nil }

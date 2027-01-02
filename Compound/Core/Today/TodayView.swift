@@ -211,6 +211,11 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         if presenter.showsStarter, !presenter.starter.done.contains(.strava) {
             stravaPlate.settles(2)
         }
+        if let news = presenter.whatsNews {
+            WhatsNewPlate(summary: news.summary) { presenter.onWhatsNewPressed(news) } onClose: { presenter.onWhatsNewClosed() }
+                .onAppear { presenter.onWhatsNewShown() }
+                .settles(2)
+        }
         if let comeback = presenter.comeback {
             ComebackPlate(comeback: comeback, bestStreak: presenter.bestStreak).settles(3)
         } else if !presenter.isNew {

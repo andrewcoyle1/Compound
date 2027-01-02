@@ -127,6 +127,9 @@ enum Symbol {
 
     // App and profile
     static let settings = "gearshape"
+    static let whatsNew = "gift"
+    /// The Home Screen widget.
+    static let widget = "square.grid.2x2"
     static let notifications = "bell"
     static let profile = "person.crop.circle"
     static let friends = "person.2"

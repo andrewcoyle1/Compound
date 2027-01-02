@@ -108,11 +108,11 @@ extension FirestoreContractTests {
             }
         }
         let activityTypes: [ActivityNotificationModel.ActivityType] = [
-            .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete
+            .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete, .challengeAdded
         ]
         for type in activityTypes {
             switch type {
-            case .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete: break
+            case .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete, .challengeAdded: break
             }
         }
         let contentTypes: [ReportContentType] = [.comment, .session, .user]

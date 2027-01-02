@@ -58,6 +58,14 @@ final class SettingsDocument<T: DataSyncModelProtocol> {
         lastSaved = edited
     }
 
+    /// Adds or removes one entry of a list that no model holds, because every device changes its own.
+    func change(list field: String, _ change: FirestoreFieldWrite.ListChange) async throws {
+        let list: [String] = if case .adding(let entry) = change { [entry] } else { [] }
+        try await FirestoreFieldWrite.$listChanges.withValue([field: change]) {
+            try await syncEngine.updateDocument(data: [field: list])
+        }
+    }
+
     private static func changedFields(from old: T, to new: T) throws -> Set<String> {
         let old = try stored(old)
         let new = try stored(new)

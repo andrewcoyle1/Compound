@@ -126,8 +126,7 @@ struct SettingValues {
     private func alertValue(_ key: SettingKey) -> SettingValue {
         switch key {
         case .streak: .flag(alerts.isStreakReminderEnabled)
-        case .weeklyDigest: .flag(alerts.socialPushWeeklyDigest ?? true)
-        case .daysAway: .flag(alerts.isComeBackRemindersEnabled)
+        case .weeklyDigest: .flag(alerts.isWeeklyDigestEnabled)
         case .meals: .flag(alerts.isMealRemindersEnabled)
         case .coachOn: .flag(alerts.coachEnabled ?? true)
         case .coachReads: .flag(alerts.coachConsent ?? false)
@@ -155,7 +154,6 @@ struct SettingValues {
         switch key {
         case .streak: alerts.socialPushStreakReminder = isOn
         case .weeklyDigest: alerts.socialPushWeeklyDigest = isOn
-        case .daysAway: alerts.pushComeBackReminders = isOn
         case .meals: alerts.pushMealReminders = isOn
         case .coachOn: alerts.coachEnabled = isOn
         case .coachReads: alerts.coachConsent = isOn

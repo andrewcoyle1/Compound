@@ -63,6 +63,10 @@ struct Constants {
     /// `DeepLink(pushUserInfo:)` reads it back. See `DeepLink.post()`.
     static let openWorkoutSession = Notification.Name("Compound.OpenWorkoutSession")
 
+    /// Posted after a push tap about a person, something shared or a challenge has selected Social, asking it
+    /// to open that. `userInfo` has the push's own keys. See `DeepLink.post()`.
+    static let openFriendsItem = Notification.Name("Compound.OpenFriendsItem")
+
     /// Posted after a follow-request push tap has selected the Dashboard, asking it to open the
     /// notifications screen. See `DeepLink.post()`.
     static let openNotifications = Notification.Name("Compound.OpenNotifications")

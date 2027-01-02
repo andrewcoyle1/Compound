@@ -53,6 +53,12 @@ abstract final class PrivateUserSettingsKeys {
   /// `last_trained_at`.
   static const lastTrainedAt = 'last_trained_at';
 
+  /// `week_spares`.
+  static const weekSpares = 'week_spares';
+
+  /// `workout_started_at`.
+  static const workoutStartedAt = 'workout_started_at';
+
   /// `social_push_challenges`.
   static const socialPushChallenges = 'social_push_challenges';
 
@@ -110,6 +116,8 @@ abstract final class PrivateUserSettingsKeys {
     weekGoal,
     weekEndsAt,
     lastTrainedAt,
+    weekSpares,
+    workoutStartedAt,
     socialPushChallenges,
     pushComeBackReminders,
     pushMealReminders,
@@ -180,6 +188,12 @@ class const PrivateUserSettings({
   /// When the user last trained.
   final DateTime? lastTrainedAt,
 
+  /// Spare weeks held, which the SwiftUI app counts.
+  final int? weekSpares,
+
+  /// When the workout under way in the SwiftUI app began.
+  final DateTime? workoutStartedAt,
+
   /// Push for challenges.
   final bool? socialPushChallenges,
 
@@ -248,6 +262,9 @@ class const PrivateUserSettings({
     weekGoal: data[PrivateUserSettingsKeys.weekGoal] as int?,
     weekEndsAt: data[PrivateUserSettingsKeys.weekEndsAt] as DateTime?,
     lastTrainedAt: data[PrivateUserSettingsKeys.lastTrainedAt] as DateTime?,
+    weekSpares: data[PrivateUserSettingsKeys.weekSpares] as int?,
+    workoutStartedAt:
+        data[PrivateUserSettingsKeys.workoutStartedAt] as DateTime?,
     socialPushChallenges:
         data[PrivateUserSettingsKeys.socialPushChallenges] as bool?,
     pushComeBackReminders:
@@ -294,6 +311,8 @@ class const PrivateUserSettings({
     PrivateUserSettingsKeys.weekGoal: ?weekGoal,
     PrivateUserSettingsKeys.weekEndsAt: ?weekEndsAt,
     PrivateUserSettingsKeys.lastTrainedAt: ?lastTrainedAt,
+    PrivateUserSettingsKeys.weekSpares: ?weekSpares,
+    PrivateUserSettingsKeys.workoutStartedAt: ?workoutStartedAt,
     PrivateUserSettingsKeys.socialPushChallenges: ?socialPushChallenges,
     PrivateUserSettingsKeys.pushComeBackReminders: ?pushComeBackReminders,
     PrivateUserSettingsKeys.pushMealReminders: ?pushMealReminders,

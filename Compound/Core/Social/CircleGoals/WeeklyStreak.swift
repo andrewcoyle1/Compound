@@ -149,6 +149,7 @@ extension PrivateUserSettings {
         copy.weekGoal = streak.goal
         copy.weekEndsAt = streak.weekEndsAt
         copy.lastTrainedAt = streak.lastTrainedAt
+        copy.weekSpares = streak.spares
         return copy
     }
 }

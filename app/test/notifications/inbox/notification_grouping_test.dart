@@ -236,6 +236,21 @@ void main() {
         ),
         'You finished October 20',
       );
+      expect(
+        title(item('x', type: ActivityType.challengeAdded, actor: 'Maya')),
+        'Maya added you to a challenge',
+      );
+      expect(
+        title(
+          item(
+            'x',
+            type: ActivityType.challengeAdded,
+            actor: 'Maya',
+            text: 'October 20',
+          ),
+        ),
+        'Maya added you to "October 20"',
+      );
     });
   });
 }

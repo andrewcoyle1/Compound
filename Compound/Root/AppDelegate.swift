@@ -145,7 +145,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     private func setNotificationDelegates() {
         UNUserNotificationCenter.current().delegate = self
-        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories)
+        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories.union(PushCategory.categories))
         #if !MOCK
         // Only need to set Firebase Messaging if Firebase is configured
         Messaging.messaging().delegate = self

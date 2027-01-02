@@ -29,8 +29,8 @@ extension CoreInteractor {
     func setTrainingOnly(_ isOn: Bool) async {
         guard let userId else { return }
         TrainingOnly(userId: userId).isOn = isOn
-        if isOn { await pushManager.setReminders([], replacing: [LocalReminder.habitDayId]) }
-        try? await scheduleMealReminderNotifications()
+        if isOn { await cancelFoodReminder() }
+        await refreshMealReminders()
         await refreshWeighInReminder()
     }
 

@@ -245,6 +245,8 @@ struct UserManagerTests {
         // The scheduled pushes read the user's clock from here.
         #expect(recording.privateRemote.saves.last?.timezone == TimeZone.current.identifier)
         #expect(recording.remote.updates.last?[UserModel.CodingKeys.fcmToken.rawValue] as? String == "abc-123")
+        // Every device's own, so that the last to sign in isn't the only one to hear.
+        #expect(recording.privateRemote.lastStrings(for: UserManager.deviceTokensField) == ["abc-123"])
     }
 
     // MARK: - Follow requests

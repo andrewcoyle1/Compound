@@ -71,7 +71,6 @@ extension SettingKey {
         case .streak: String(localized: "remind, reminder, nag, notification, alert, week in a row, evening, texting, bothering", comment: "Search words for Streak reminder, separated by commas.")
         case .reminderHour: String(localized: "time, hour, late, early, evening, morning, notification", comment: "Search words for Streak reminder at, separated by commas.")
         case .weeklyDigest: String(localized: "summary, weekly, report, digest, recap, notification, alert", comment: "Search words for Sunday's summary, separated by commas.")
-        case .daysAway: String(localized: "come back, miss you, nag, guilt, away, holiday, notification, alert, bothering", comment: "Search words for After a few days away, separated by commas.")
         case .meals: String(localized: "breakfast, lunch, dinner, eat, forget, remind, reminder, notification, alert", comment: "Search words for Meal reminders, separated by commas.")
         case .coachReads: String(localized: "ai, privacy, data, permission, consent, allow, access, spying", comment: "Search words for The coach can read your logs, separated by commas.")
         default: String(localized: "ai, robot, chat, assistant, bot, sparkles, hide, remove", comment: "Search words for The coach, separated by commas.")

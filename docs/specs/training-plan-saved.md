@@ -4,7 +4,7 @@ The owner read this design on 1 Jan 2027 and said "This all looks good", which a
 [Decisions for the owner](#decisions-for-the-owner). The generator it builds on is in `training-plan.md`.
 
 **Built so far:** prompt 1 (`planCheck`, `PLAN_GENERATOR` and the fixture) and prompt 2 (the three collections, their rules and
-`TrainingPlanManager`, switched off). Where the build had to settle something this
+`TrainingPlanManager`, switched off), and prompt 3 (the Swift copy, held to the fixture by `PlanParityTests`). Where the build had to settle something this
 design left open, `training-plan.md`, "When the plan is written again", is the rule.
 
 ## Summary

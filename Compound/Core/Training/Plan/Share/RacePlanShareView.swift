@@ -18,8 +18,8 @@ struct RacePlanShareView: View {
                         RacePlanShareCardPage(content: content, card: card).tag(card)
                     }
                 }
-                .tabViewStyle(.page(indexDisplayMode: content.cards.count > 1 ? .always : .never))
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .overlay(alignment: .bottom) { CardDots(cards: content.cards, card: $presenter.card) }
                 .sensoryFeedback(.selection, trigger: presenter.card)
             } else {
                 StageMessage(String(localized: "This week isn’t in your plan any more."))
@@ -42,6 +42,43 @@ struct RacePlanShareView: View {
             }
         }
         .onAppear { presenter.onViewAppear() }
+    }
+}
+
+/// The system's page dots, in colors that show on a light screen, where the page style's own are white on pale gray.
+private struct CardDots: UIViewRepresentable {
+    let cards: [RacePlanShareCard]
+    @Binding var card: RacePlanShareCard
+
+    func makeUIView(context: Context) -> UIPageControl {
+        let control = UIPageControl()
+        control.hidesForSinglePage = true
+        control.currentPageIndicatorTintColor = .tintColor
+        control.pageIndicatorTintColor = .systemGray2
+        control.addTarget(context.coordinator, action: #selector(Coordinator.onChange), for: .valueChanged)
+        return control
+    }
+
+    func updateUIView(_ control: UIPageControl, context: Context) {
+        context.coordinator.dots = self
+        control.numberOfPages = cards.count
+        control.currentPage = cards.firstIndex(of: card) ?? 0
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPageControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var dots: CardDots
+
+        init(_ dots: CardDots) { self.dots = dots }
+
+        @objc func onChange(_ control: UIPageControl) {
+            guard dots.cards.indices.contains(control.currentPage) else { return }
+            withAnimation { dots.card = dots.cards[control.currentPage] }
+        }
     }
 }
 

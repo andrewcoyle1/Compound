@@ -34,6 +34,16 @@ enum RacePlanMoment: String, CaseIterable {
     case shareBar = "STARTSCREEN_RACEPLAN_SHARE_BAR"
     case shareRoad = "STARTSCREEN_RACEPLAN_SHARE_ROAD"
     case shareSports = "STARTSCREEN_RACEPLAN_SHARE_SPORTS"
+
+    /// The card that the share screen opens on.
+    var shareCard: RacePlanShareCard? {
+        switch self {
+        case .shareBar: .bar
+        case .shareRoad: .road
+        case .shareSports: .sports
+        default: nil
+        }
+    }
 }
 
 struct RacePlanMomentScreen: View {
@@ -70,12 +80,16 @@ struct RacePlanMomentScreen: View {
         case .today, .todayDone:
             today(builder, TodayPresenter(interactor: interactor, router: core, now: now))
         case .shareBar, .shareRoad, .shareSports:
-            if let week = RacePlanSample.lastWeek(in: interactor) {
-                let card: RacePlanShareCard = moment == .shareBar ? .bar : moment == .shareRoad ? .road : .sports
-                RacePlanShareView(presenter: RacePlanSharePresenter(interactor: interactor, router: core, weekId: week.id, card: card))
-            }
+            share(interactor, core)
         case .training:
             builder.trainingView(delegate: TrainingDelegate(), router: router)
+        }
+    }
+
+    @ViewBuilder
+    private func share(_ interactor: CoreInteractor, _ core: CoreRouter) -> some View {
+        if let week = RacePlanSample.lastWeek(in: interactor), let card = moment.shareCard {
+            RacePlanShareView(presenter: RacePlanSharePresenter(interactor: interactor, router: core, weekId: week.id, card: card))
         }
     }
 
@@ -165,8 +179,8 @@ private enum RacePlanSample {
     }
 
     /// Last week's lifts, which the program logs and the plan doesn't.
-    private static func lift(in interactor: CoreInteractor, of plan: RacePlan) async {
-        guard let week = lastWeek(in: interactor) else { return }
+    private static func lift(for moment: RacePlanMoment, in interactor: CoreInteractor, of plan: RacePlan) async {
+        guard moment.shareCard != nil, let week = lastWeek(in: interactor) else { return }
         for planned in week.week.sessions where planned.kind == .lift {
             guard let start = Date(dayKey: planned.day)?.addingTimeInterval(18 * 3600) else { continue }
             try? await interactor.saveWorkoutSession(WorkoutSessionModel(
@@ -210,7 +224,7 @@ private enum RacePlanSample {
         await together(done) { try? await interactor.saveCardioSession($0) }
         // The screens read them once, as they open, and they come back a moment after they are saved.
         for _ in 0..<50 where interactor.cardioSessions.count < done.count { try? await Task.sleep(for: .milliseconds(100)) }
-        if [.shareBar, .shareRoad, .shareSports].contains(moment) { await lift(in: interactor, of: plan) }
+        await lift(for: moment, in: interactor, of: plan)
         if moment == .eased, let week = week(in: interactor) {
             try? await interactor.changePlanWeek(week) { $0.sore = [PlanSoreSpot(area: .known(.calf), pain: 4, isWorse: false)] }
         }

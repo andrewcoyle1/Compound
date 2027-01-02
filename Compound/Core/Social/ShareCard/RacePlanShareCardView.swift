@@ -10,7 +10,7 @@ import SwiftUI
 
 struct RacePlanShareCardView: View {
 
-    static let size = CGSize(width: 360, height: 450)
+    nonisolated static let size = CGSize(width: 360, height: 450)
 
     let content: RacePlanShareContent
     let card: RacePlanShareCard
@@ -162,7 +162,7 @@ private struct LoadedBarCard: View {
             }
             .padding(.horizontal, CardMetrics.margin)
             .padding(.top, CardMetrics.foot)
-            Color.accentColor
+            Color.cardAccent
                 .frame(width: RacePlanShareCardView.size.width, height: 8)
                 .position(x: RacePlanShareCardView.size.width / 2, y: LoadedBarLayout.middle)
             ForEach(Array(layout.plates.enumerated()), id: \.offset) { _, plate in BarPlate(plate: plate) }
@@ -201,11 +201,11 @@ private struct BarPlate: View {
     var body: some View {
         let frame = plate.frame
         RoundedRectangle(cornerRadius: min(9, frame.height / 2, frame.width / 2), style: .continuous)
-            .fill(isLift ? Color.onAccent : .accentColor)
+            .fill(isLift ? Color.onAccent : .cardAccent)
             .overlay {
                 Image(systemName: plate.session.sport?.symbol ?? Symbol.equipment)
                     .font(.card(min(17, frame.width * 0.56)))
-                    .foregroundStyle(isLift ? Color.accentColor : .onAccent)
+                    .foregroundStyle(isLift ? Color.cardAccent : .onAccent)
             }
             .frame(width: frame.width, height: frame.height)
             .position(x: frame.midX, y: frame.midY)
@@ -320,7 +320,7 @@ private struct RoadToRaceCard: View {
     }
 
     private func color(at index: Int) -> Color {
-        if index == content.number - 1 { return .accentColor }
+        if index == content.number - 1 { return .cardAccent }
         return index < content.number && content.road[index] > 0 ? .doneMark : .cardGray(colorScheme)
     }
 }
@@ -332,14 +332,14 @@ private struct RaceFlag: Shape {
     func path(in rect: CGRect) -> Path {
         let top = RoadLayout.flagTop
         let flag = RoadLayout.flagSize
-        var path = Path(roundedRect: CGRect(x: pole.x - 1.5, y: top, width: 3, height: max(pole.y - top, flag.height)), cornerRadius: 1.5)
+        let staff = Path(roundedRect: CGRect(x: pole.x - 1.5, y: top, width: 3, height: max(pole.y - top, flag.height)), cornerRadius: 1.5)
         var cloth = Path()
         cloth.move(to: CGPoint(x: pole.x, y: top))
         cloth.addLine(to: CGPoint(x: pole.x + (fliesLeft ? -flag.width : flag.width), y: top + flag.height / 2))
         cloth.addLine(to: CGPoint(x: pole.x, y: top + flag.height))
         cloth.closeSubpath()
-        path.addPath(cloth)
-        return path
+        // Joined, because where two shapes of one path overlap they can cancel out.
+        return staff.union(cloth)
     }
 }
 
@@ -405,7 +405,7 @@ private struct SportBandsCard: View {
         switch sport {
         case .swim: .cardGray(colorScheme)
         case .ride: .doneMark
-        case .run: .accentColor
+        case .run: .cardAccent
         }
     }
 
@@ -431,6 +431,8 @@ private struct CardGround: View {
 }
 
 private extension Color {
+    /// The app's accent, by its asset's name: `ImageRenderer` draws `Color.accentColor` in the system's blue.
+    static let cardAccent = Color("AccentColor")
     /// Solid, because a fill you can see through changes with what is under it.
     static func cardGray(_ colorScheme: ColorScheme) -> Color {
         Color(uiColor: colorScheme == .dark ? .systemGray3 : .systemGray4)

@@ -184,12 +184,13 @@ extension RacePlanShareContent {
     static var mock: Self { mock(.weeks(15, .half)) }
 
     static func mock(_ countdown: Countdown, number: Int = 12, count: Int = 27, sessions: [Session]? = nil) -> Self {
-        let week: [(String, PlanSport?, Int)] = [
-            ("2027-03-22", nil, 50), ("2027-03-23", .swim, 60), ("2027-03-24", .ride, 60), ("2027-03-25", nil, 50),
-            ("2027-03-25", .swim, 60), ("2027-03-26", .run, 30), ("2027-03-27", .ride, 160), ("2027-03-27", .run, 20),
-            ("2027-03-28", .run, 95)
+        let sessions = sessions ?? [
+            Session(day: "2027-03-22", sport: nil, minutes: 50), Session(day: "2027-03-23", sport: .swim, minutes: 60),
+            Session(day: "2027-03-24", sport: .ride, minutes: 60), Session(day: "2027-03-25", sport: nil, minutes: 50),
+            Session(day: "2027-03-25", sport: .swim, minutes: 60), Session(day: "2027-03-26", sport: .run, minutes: 30),
+            Session(day: "2027-03-27", sport: .ride, minutes: 160), Session(day: "2027-03-27", sport: .run, minutes: 20),
+            Session(day: "2027-03-28", sport: .run, minutes: 95)
         ]
-        let sessions = sessions ?? week.map { Session(day: $0, sport: $1, minutes: $2) }
         let this = sessions.reduce(0) { $0 + ($1.sport == nil ? 0 : $1.minutes) }
         let road = (1...count).map { week in
             if week == number { return this }

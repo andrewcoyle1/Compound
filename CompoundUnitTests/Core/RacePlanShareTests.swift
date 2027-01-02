@@ -129,6 +129,20 @@ struct RacePlanShareTests {
         #expect(image.cgImage?.height == 1350)
     }
 
+    @Test("A picture has the app's accent, not the system's blue", arguments: [(ColorScheme.light, UInt8(0)), (.dark, 255)])
+    func accent(colorScheme: ColorScheme, expected: UInt8) throws {
+        // The run's band, which is the accent, fills the bottom of this card.
+        let image = try #require(RacePlanShareCardView.render(.mock, as: .sports, in: colorScheme)?.cgImage)
+        let corner = try #require(image.cropping(to: CGRect(x: 5, y: image.height - 5, width: 1, height: 1)))
+        var pixel = [UInt8](repeating: 128, count: 4)
+        let context = try #require(CGContext(
+            data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(corner, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        #expect(pixel.prefix(3).allSatisfy { $0 == expected })
+    }
+
     @Test("Share hands over the card on screen")
     func sharing() {
         interactor.train(1, in: RacePlanSpyInteractor.monday...RacePlanSpyInteractor.monday)

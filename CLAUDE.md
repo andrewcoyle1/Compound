@@ -795,6 +795,10 @@ through workload identity federation; no key is stored anywhere.
 - The Cloud Billing API is enabled on the project because firebase-tools checks billing and the
   deploy account cannot enable APIs.
 
+**Website**: the Cloud Functions job's last step publishes `hosting/` to https://dialed-c3cb5.web.app, replacing the whole
+site, as the same `github-release` account, which needs `roles/firebasehosting.admin` and `roles/run.viewer` (the
+`/s/**` rewrite to `sessionPage` may look its service up). Not yet exercised.
+
 ## Branching
 
 Two long-lived branches, `main` and `development`.

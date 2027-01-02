@@ -1,7 +1,7 @@
 name: Release
 
 # A push to main is a merged release PR from development. This deploys Cloud Functions to the prod
-# Firebase project and uploads the SwiftUI app to TestFlight as the App Store app.
+# Firebase project, uploads the SwiftUI app to TestFlight as the App Store app, and publishes the website in hosting/.
 #
 # CI is not run again here. The "Protect main" ruleset admits only a PR whose CI checks passed on
 # a branch up to date with main, so the merge commit is the code those checks tested.
@@ -164,3 +164,11 @@ jobs:
       - name: Deploy the Storage rules
         working-directory: .
         run: npx --yes firebase-tools@15.17.0 deploy --only storage --project dialed-c3cb5 --non-interactive
+
+      # Replaces the whole site with hosting/. Last, because /s/** is answered by the sessionPage function. Like the
+      # step above, a failure stops the TestFlight upload. A job of its own would not help: GitHub approves by
+      # environment, so it would be approved or rejected together with that upload. github-release needs the
+      # roles Firebase Hosting Admin and Cloud Run Viewer.
+      - name: Publish the website
+        working-directory: .
+        run: npx --yes firebase-tools@15.17.0 deploy --only hosting --project dialed-c3cb5 --non-interactive

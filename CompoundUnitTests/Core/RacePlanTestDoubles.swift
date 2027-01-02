@@ -23,6 +23,7 @@ final class RacePlanSpyInteractor: SpyGlobalInteractor, RacePlanWeekInteractor {
     var racePlan: RacePlan? { record.flatMap { RacePlan($0) } }
     var cardioSessions: [CardioSession] = []
     var planWeeks: [PlanWeekRecord] = []
+    var workoutSessions: [WorkoutSessionModel] = []
     var activities: [HealthActivity] = []
     /// Every save fails while it is set.
     var failure: Failure?
@@ -105,5 +106,8 @@ final class RacePlanSpyRouter: SpyScreenRouter, RacePlanRouter {
     func showRacePlanMoveView(delegate: RacePlanSessionDelegate) { record("move"); delegates.append(delegate) }
     func showRacePlanTestView(delegate: RacePlanSessionDelegate) { record("test"); delegates.append(delegate) }
     func showRacePlanHealthView(weekId: String) { record("health") }
+    func showRacePlanShareView(weekId: String) { record("share \(weekId)") }
+    private(set) var sharedItems: [Any] = []
+    func showShareSheet(items: [Any]) { sharedItems += items }
     func showRacePlanProposalView() { record("proposal") }
 }

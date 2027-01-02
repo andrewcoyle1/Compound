@@ -6,7 +6,7 @@
 import SwiftUI
 
 @MainActor
-protocol RacePlanWeekInteractor: RacePlanInteractor {
+protocol RacePlanWeekInteractor: RacePlanShareInteractor {
     func canRequestHealthDataAuthorisation() -> Bool
     func readHealthActivities() async throws -> [HealthActivity]
 }
@@ -74,6 +74,11 @@ final class RacePlanWeekPresenter {
         for index in rows.indices.dropFirst() { rows[index].showsDay = rows[index].day != rows[index - 1].day }
         return rows
     }
+
+    /// Only a week with something done in it makes a card.
+    var canShare: Bool { interactor.shareContent(ofWeek: weekId).map { !$0.sessions.isEmpty } ?? false }
+
+    func onSharePressed() { router.showRacePlanShareView(weekId: weekId) }
 
     func onViewAppear() async {
         interactor.trackScreenEvent(event: AnyLoggableEvent(eventName: "RacePlanWeekView_Appear"))

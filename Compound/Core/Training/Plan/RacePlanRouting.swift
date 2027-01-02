@@ -19,9 +19,10 @@ protocol RacePlanEntryRouter: GlobalRouter {
 }
 
 @MainActor
-protocol RacePlanRouter: RacePlanEntryRouter {
+protocol RacePlanRouter: RacePlanEntryRouter, ShareSheetRouter {
     func showRacePlanTestView(delegate: RacePlanSessionDelegate)
     func showRacePlanHealthView(weekId: String)
+    func showRacePlanShareView(weekId: String)
 }
 
 /// One planned session: its week, and its place among that week's sessions.
@@ -77,6 +78,10 @@ extension CoreRouter: RacePlanRouter {
         router.showScreen(.sheet) { router in builder.racePlanHealthView(router: router, weekId: weekId) }
     }
 
+    func showRacePlanShareView(weekId: String) {
+        router.showScreen(.sheetConfig(config: .full)) { router in builder.racePlanShareView(router: router, weekId: weekId) }
+    }
+
     func showRacePlanProposalView() {
         router.showScreen(.sheetConfig(config: .full)) { router in builder.racePlanProposalView(router: router) }
     }
@@ -118,6 +123,10 @@ extension CoreBuilder {
 
     func racePlanHealthView(router: AnyRouter, weekId: String) -> some View {
         RacePlanHealthView(presenter: RacePlanHealthPresenter(interactor: interactor, router: racePlanRouter(router), weekId: weekId))
+    }
+
+    func racePlanShareView(router: AnyRouter, weekId: String) -> some View {
+        RacePlanShareView(presenter: RacePlanSharePresenter(interactor: interactor, router: racePlanRouter(router), weekId: weekId))
     }
 
     func racePlanProposalView(router: AnyRouter) -> some View {

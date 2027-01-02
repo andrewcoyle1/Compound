@@ -27,6 +27,13 @@ struct RacePlanWeekView: View {
                 StageMessage(String(localized: "This week isn’t in your plan any more."))
             }
         }
+        .toolbar {
+            if presenter.canShare {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Share", systemImage: Symbol.share) { presenter.onSharePressed() }
+                }
+            }
+        }
         .task { await presenter.onViewAppear() }
     }
 

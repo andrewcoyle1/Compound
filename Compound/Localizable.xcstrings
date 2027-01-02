@@ -26828,6 +26828,46 @@
         }
       }
     },
+    "of %lld weeks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld semanas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "of %lld weigh-ins" : {
       "localizations" : {
         "en" : {
@@ -29934,6 +29974,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "a punto para la carrera"
+          }
+        }
+      }
+    },
+    "Race week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana de carrera"
           }
         }
       }
@@ -44495,6 +44545,16 @@
         }
       }
     },
+    "Your hours by sport" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus horas por deporte"
+          }
+        }
+      }
+    },
     "Your hours grow fast" : {
       "localizations" : {
         "es" : {
@@ -45245,6 +45305,16 @@
         }
       }
     },
+    "Your sessions on a bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus sesiones en una barra"
+          }
+        }
+      }
+    },
     "Your sets and records stay as they are." : {
       "localizations" : {
         "es" : {
@@ -45751,6 +45821,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus semanas"
+          }
+        }
+      }
+    },
+    "Your weeks so far" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus semanas hasta ahora"
           }
         }
       }
@@ -66335,7 +66415,6 @@
       }
     },
     "session" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -66366,7 +66445,6 @@
       }
     },
     "sessions" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -66833,6 +66911,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartir entrenamiento con amigos"
+          }
+        }
+      }
+    },
+    "Share Your Week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte tu semana"
           }
         }
       }

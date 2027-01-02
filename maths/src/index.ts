@@ -22,6 +22,7 @@ export * from './setKinds.ts';
 export * from './targetProposal.ts';
 export * from './training.ts';
 export * from './shortFoodDay.ts';
+export * from './shortNight.ts';
 export * from './planHealth.ts';
 export * from './planProgress.ts';
 export * from './planWorkout.ts';

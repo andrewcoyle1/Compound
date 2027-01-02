@@ -18,6 +18,10 @@ class HealthKitManager {
     private let service: HealthService
     let healthStore: HKHealthStore
     var isAuthorized: Bool
+    /// Last night, if it was short. In memory only.
+    private(set) var shortNight: ShortNightReading?
+    /// Goes up with each answer about reading sleep, which is kept where Observation can't see it.
+    private(set) var sleepAnswers = 0
     
     init(service: HealthService = HealthKitService()) {
         self.service = service
@@ -67,6 +71,18 @@ class HealthKitManager {
     func readLatestWeightKilograms() async -> Double? {
         guard await requestIfPossible(.weight) else { return nil }
         return await service.readLatestWeightKilograms()
+    }
+
+    // MARK: - Sleep
+
+    func canReadSleep() -> Bool { service.canReadSleep() }
+
+    func onSleepAnswered() { sleepAnswers += 1 }
+
+    /// A failed read says nothing, as a night that wasn't recorded does.
+    func readLastNight(now: Date) async {
+        let asleep = try? await service.readAsleep(in: ShortNightReading.window(now: now))
+        shortNight = asleep.flatMap { ShortNightReading.make(asleep: $0, now: now) }
     }
 
     // MARK: - Runs and rides

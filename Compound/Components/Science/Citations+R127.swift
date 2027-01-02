@@ -2,7 +2,7 @@
 //  Citations+R127.swift
 //  Compound
 //
-//  The third part of the catalogue in `Citations.swift` (R127 on): the training plan. Split only to keep
+//  The third part of the catalogue in `Citations.swift` (R127 on): the training plan, and sleep. Split only to keep
 //  each file under SwiftLint's length limit.
 //
 
@@ -141,5 +141,12 @@ extension Citation {
         reportNumber: 145,
         reference: "Buist I, Bredeweg SW, van Mechelen W, Lemmink KAPM, Pepping GJ, Diercks RL (2008). No effect of a graded training program on the number of running-related injuries in novice runners: a randomized controlled trial. Am J Sports Med 36(1):33–39.",
         doi: "10.1177/0363546507307505"
+    )
+
+    /// R146
+    static let craven2022 = Citation(
+        reportNumber: 146,
+        reference: "Craven J, McCartney D, Desbrow B, Sabapathy S, Bellinger P, Roberts L, Irwin C (2022). Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 52(11):2669–2690.",
+        doi: "10.1007/s40279-022-01706-y"
     )
 }

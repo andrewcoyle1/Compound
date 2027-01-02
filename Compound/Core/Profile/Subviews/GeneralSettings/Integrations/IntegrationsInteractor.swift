@@ -1,7 +1,7 @@
 import SwiftUI
 
 @MainActor
-protocol IntegrationsInteractor: GlobalInteractor {
+protocol IntegrationsInteractor: GlobalInteractor, SleepReading {
     var stravaAthlete: StravaAthlete? { get }
     var stravaPendingUploadCount: Int { get }
     var stravaBackfillCount: Int { get }

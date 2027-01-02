@@ -31,11 +31,13 @@ enum HealthDataScope: CaseIterable, Sendable {
     case sex
     case height
     case weight
+    /// Today's line after a short night: reads how long somebody slept.
+    case sleep
 
     var typesToShare: Set<HKSampleType> {
         switch self {
         case .workouts: [HKObjectType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate)]
-        case .runs, .steps, .nutrition: []
+        case .runs, .steps, .nutrition, .sleep: []
         case .bodyMeasurements: [HKQuantityType(.bodyMass)]
         case .dateOfBirth, .sex, .height, .weight: []
         }
@@ -55,6 +57,7 @@ enum HealthDataScope: CaseIterable, Sendable {
         case .sex: [HKCharacteristicType(.biologicalSex)]
         case .height: [HKQuantityType(.height)]
         case .weight: [HKQuantityType(.bodyMass)]
+        case .sleep: [HKCategoryType(.sleepAnalysis)]
         }
     }
 }
@@ -71,6 +74,10 @@ protocol HealthService {
     func readSex() -> Gender?
     func readLatestHeightCentimeters() async -> Double?
     func readLatestWeightKilograms() async -> Double?
+    /// Whether there is an Apple Health to ask. It doesn't say whether reading sleep is allowed: nothing does.
+    func canReadSleep() -> Bool
+    /// The stretches asleep in `interval`, from every source. Empty when there are none, or read access is off.
+    func readAsleep(in interval: DateInterval) async throws -> [DateInterval]
     /// Every run, ride and lift that something other than this app saved. Empty when read access is off.
     func readActivities() async throws -> [HealthActivity]
     /// Fires when they may have changed. Ends when cancelled.

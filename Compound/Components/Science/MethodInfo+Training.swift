@@ -12,7 +12,7 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allTraining: [MethodInfo] {
-        [estimatedOneRepMax, smartProgression, mesocycleDeload, lighterDay, warmupSets, restIntervals, tonnage, workoutLength]
+        [estimatedOneRepMax, smartProgression, mesocycleDeload, lighterDay, shortNight, warmupSets, restIntervals, tonnage, workoutLength]
     }
 
     static let estimatedOneRepMax = MethodInfo(
@@ -84,6 +84,20 @@ extension MethodInfo {
         limitations: "The sources describe easier weeks that were planned ahead, not one day picked on the spot, and no trial has tested that. Many lighter days in a row are simply less training.",
         ownChoices: "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices.",
         citations: [.rogerson2024, .bell2022]
+    )
+
+    static let shortNight = MethodInfo(
+        id: "training.shortNight",
+        title: "A Short Night",
+        summary: "With your yes, Compound reads from Apple Health how long you were asleep, and tells you on Today after a short night. Short means under 6 hours and at least an hour less than you usually sleep. It changes nothing in your workout. In a review of 77 studies, one night of 6 hours or less, or none, lowered performance the same or the next day: strength by about 3% on average and endurance by about 6%.",
+        formula: """
+        asleep = minutes asleep from 6 pm to 6 pm, each counted once
+        usual = median of the 28 nights before, with at least 14
+        short = asleep < 6 h and usual − asleep ≥ 1 h
+        """,
+        limitations: "The averages hide large differences between people and between studies, so they can't say how you will do today. A watch estimates sleep from movement and heart rate, and can be well out on one night. Apple Health doesn't tell an app when reading is switched off, so no line can also mean that nothing was found.",
+        ownChoices: "The review counted 6 hours or less as sleep loss. Showing the line only under 6 hours and an hour below your usual, needing 14 nights of the last 28, and reading less than 2 hours as a watch that wasn't worn all night are Compound's own choices.",
+        citations: [.craven2022]
     )
 
     static let warmupSets = MethodInfo(

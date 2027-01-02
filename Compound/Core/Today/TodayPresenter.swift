@@ -44,6 +44,8 @@ class TodayPresenter {
     /// What was just said about a short day, shown with its Undo until the screen goes.
     var shortDayDone: ShortDayDone?
     var isAnsweringShortDay = false
+    /// Apple Health's sheet is up.
+    var isAskingForSleep = false
     /// The logger comes up once the sheet over Today has gone.
     @ObservationIgnored var shortDayOpensLog = false
 

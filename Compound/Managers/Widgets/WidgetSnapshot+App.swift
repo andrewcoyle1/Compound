@@ -21,13 +21,17 @@ extension WidgetSnapshot {
         sessions: [WorkoutSessionModel],
         weeklyGoal: Int,
         breaks: [TrainingBreak] = [],
+        lighterAsk: LighterAsk? = nil,
         figure: BodyFigure = .man,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> WidgetSnapshot {
         func workout(on date: Date) -> TodaysWorkout? {
-            MesocycleSchedule.todayItem(run: run, sessions: sessions, now: date, calendar: calendar).map {
-                TodaysWorkout(item: $0, mesocycle: run?.mesocycle, sessions: sessions, figure: figure)
+            MesocycleSchedule.todayItem(run: run, sessions: sessions, now: date, calendar: calendar).map { item in
+                let light = LightDay(
+                    templateId: item.dayPlan.id, round: item.cycleIndex, mesocycle: run?.mesocycle, ask: lighterAsk, now: date, calendar: calendar
+                )
+                return TodaysWorkout(item: item, isLight: light != nil, sessions: sessions, figure: figure)
             }
         }
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
@@ -45,22 +49,18 @@ extension WidgetSnapshot {
 
 extension WidgetSnapshot.TodaysWorkout {
 
-    /// The sets are this microcycle's own, cut as a deload cuts them, so the count is the one the
+    /// The sets are this microcycle's own, cut on a light day, so the count is the one the
     /// tracker opens with.
     @MainActor
-    init(item: MicrocycleWorkoutTemplateModelItem, mesocycle: Mesocycle?, sessions: [WorkoutSessionModel], figure: BodyFigure = .man) {
+    init(item: MicrocycleWorkoutTemplateModelItem, isLight: Bool, sessions: [WorkoutSessionModel], figure: BodyFigure = .man) {
         let exercises = item.dayPlan.exercises
-        let isDeload = item.cycleIndex.flatMap { cycle in
-            mesocycle.map { MesocycleSchedule.isDeload(cycleIndex: cycle, of: $0) }
-        } ?? false
         let sets = exercises.reduce(0) { total, exercise in
             let planned = max(exercise.setTargets(forMicrocycle: item.cycleIndex).count, 1)
-            return total + (isDeload ? MesocycleDeload.setCount(from: planned) : planned)
+            return total + (isLight ? MesocycleDeload.setCount(from: planned) : planned)
         }
-        // A deload is shorter than the workouts before it, so its time comes from its sets.
-        let seconds = isDeload
-            ? Double(sets) * TodaysWorkoutCardPresenter.minutesPerWorkingSet * 60
-            : TodaysWorkoutCardPresenter.estimatedDuration(of: item.dayPlan, history: sessions)
+        let seconds = TodaysWorkoutCardPresenter.estimatedDuration(
+            of: item.dayPlan, round: item.cycleIndex, isLight: isLight, history: sessions
+        )
         self.init(
             name: item.dayPlan.name,
             exerciseCount: exercises.count,
@@ -94,6 +94,7 @@ func refreshWidgetSnapshot(
         sessions: sessions,
         weeklyGoal: weeklyGoal ?? CircleWeek.goal(for: user),
         breaks: users.privateSettings.trainingBreaks ?? [],
+        lighterAsk: macrocycles?.lighterAsk,
         figure: BodyFigure(user.submittedGender)
     ))
 }

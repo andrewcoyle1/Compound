@@ -146,9 +146,13 @@ extension CoreInteractor: TrainingHabitReading {
     func nextPlannedWorkout(with finished: WorkoutSessionModel? = nil) -> (name: String, minutes: Int)? {
         let sessions = ownWorkouts(with: finished)
         guard let run = activeMesocycleRun,
-              let plan = MesocycleSchedule.progress(of: run, sessions: workoutSessions.filter { $0.id != finished?.id } + [finished].compactMap { $0 }).next?.dayPlan
+              let slot = MesocycleSchedule.progress(of: run, sessions: workoutSessions.filter { $0.id != finished?.id } + [finished].compactMap { $0 }).next
         else { return nil }
-        return (plan.name, TodaysWorkoutCardPresenter.aboutMinutes(TodaysWorkoutCardPresenter.estimatedDuration(of: plan, history: sessions)))
+        let round = slot.cycleIndex + 1
+        let seconds = TodaysWorkoutCardPresenter.estimatedDuration(
+            of: slot.dayPlan, round: round, isLight: lightDay(for: slot.dayPlan.id, round: round, of: run.mesocycle) != nil, history: sessions
+        )
+        return (slot.dayPlan.name, TodaysWorkoutCardPresenter.aboutMinutes(seconds))
     }
 
     // MARK: - Reminders

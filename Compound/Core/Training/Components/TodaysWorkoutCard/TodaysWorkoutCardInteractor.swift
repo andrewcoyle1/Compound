@@ -8,6 +8,7 @@
 @MainActor
 protocol TodaysWorkoutCardInteractor: GlobalInteractor, WorkoutStartInteractor, TrainingHabitReading {
     func moveTrainingToTomorrow() async
+    func askForLighter(_ ask: LighterAsk?)
     var activeMesocycle: Mesocycle? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
     var workoutSessions: [WorkoutSessionModel] { get }

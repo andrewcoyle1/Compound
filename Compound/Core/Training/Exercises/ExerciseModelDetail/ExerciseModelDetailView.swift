@@ -217,7 +217,7 @@ struct ExerciseModelDetailView: View {
                 figure: figure,
                 detail: next.change.map { String(localized: "to aim for next, \($0)") } ?? String(localized: "to aim for next"),
                 standsAlone: true,
-                method: workout.isDeloadCycle ? .mesocycleDeload : .smartProgression
+                method: workout.lightDay?.method ?? .smartProgression
             ) {
                 Button("See Workout") { presenter.onNextWorkoutPressed() }
                     .buttonStyle(.plateQuiet)

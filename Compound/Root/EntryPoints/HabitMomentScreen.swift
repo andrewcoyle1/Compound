@@ -19,6 +19,8 @@ enum HabitMoment: String, CaseIterable {
     case late = "STARTSCREEN_HABIT_LATE"
     case shorter = "STARTSCREEN_HABIT_SHORTER"
     case short = "STARTSCREEN_HABIT_SHORT"
+    case lighter = "STARTSCREEN_HABIT_LIGHTER"
+    case lighterWorkout = "STARTSCREEN_HABIT_LIGHTER_WORKOUT"
     case bar = "STARTSCREEN_HABIT_BAR"
     case week = "STARTSCREEN_HABIT_WEEK"
     case spare = "STARTSCREEN_HABIT_SPARE"
@@ -58,6 +60,14 @@ struct HabitMomentScreen: View {
             )
             try? await interactor.setTrainingHabit(habit)
         }
+        if [.lighter, .lighterWorkout].contains(moment), let run = interactor.activeMesocycleRun,
+           let next = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).next {
+            interactor.askForLighter(LighterAsk(
+                day: Date(), mesocycleId: run.mesocycle.id, round: next.cycleIndex + 1, templateId: next.dayPlan.id
+            ))
+        } else {
+            interactor.askForLighter(nil)
+        }
         if moment == .late || moment == .wrongTime {
             interactor.reminderStore?.trainingMemory = .init(changedOn: Date().addingTimeInterval(-3 * 86_400))
         }
@@ -71,7 +81,8 @@ struct HabitMomentScreen: View {
         case .cueWords: setUp(.cueWords)
         case .who: setUp(.who)
         case .wrongTime: setUp(.wrongTime)
-        case .today, .late: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
+        case .today, .late, .lighter: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
+        case .lighterWorkout: lighterWorkout
         case .shorter: HabitShorterMoment(builder: builder, router: router)
         case .habits: workouts
         case .tubes: tubes
@@ -83,6 +94,14 @@ struct HabitMomentScreen: View {
 
     private func setUp(_ page: HabitSetUpPage) -> some View {
         builder.habitSetUpView(router: router, delegate: HabitSetUpDelegate(page: page))
+    }
+
+    @ViewBuilder private var lighterWorkout: some View {
+        let interactor = builder.interactor
+        let delegate = WorkoutTemplateDetailDelegate(
+            nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, ask: interactor.lighterAsk
+        ) { }
+        if let delegate { builder.workoutTemplateDetailView(router: router, delegate: delegate) }
     }
 
     private func note(_ ending: WeekNote.Ending) -> some View {

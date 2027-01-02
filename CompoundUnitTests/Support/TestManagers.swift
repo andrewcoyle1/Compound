@@ -307,10 +307,11 @@ enum TestManagers {
     }
 
     /// A macrocycle manager already listening, so `macrocycles` holds `macrocycles`.
-    static func signedInMacrocycleManager(macrocycles: [Macrocycle] = []) async -> MacrocycleManager {
+    static func signedInMacrocycleManager(macrocycles: [Macrocycle] = [], userDefaults: UserDefaults = .standard) async -> MacrocycleManager {
         let manager = MacrocycleManager(
             macrocycleSyncEngine: collectionEngine(macrocycles, key: "training-plans"),
-            logManager: LogManager(services: [])
+            logManager: LogManager(services: []),
+            userDefaults: userDefaults
         )
         await manager.signIn()
         await eventually { manager.macrocycles.count == macrocycles.count }

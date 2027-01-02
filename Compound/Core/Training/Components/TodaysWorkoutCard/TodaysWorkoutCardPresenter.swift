@@ -19,20 +19,23 @@ class TodaysWorkoutCardPresenter {
     /// The first exercise and its first working set, once it is known what it opens at.
     private(set) var opening: (exercise: String, detail: String)?
 
-    /// How many sets today's workout has, and how many a small start keeps. Nil until it is known.
+    /// How many sets today's workout has, and how many a small start or a lighter day keeps. Nil until it is known.
     private(set) var setCounts: SetCounts?
+    /// A lighter day takes weight off. False for a workout with none to take off.
+    private(set) var lighterTakesWeightOff = false
     /// After a gap, whether to do only ten minutes of it.
     var startsSmall = true
     /// What to do on a day there isn't time for all of it (`ShorterView`).
     var shorterChoice = ShorterChoice.tenMinutes
-    /// Moving a workout is kept on the phone, where Observation can't see it.
-    private var movedRevision = 0
+    /// Moving a workout and making it lighter are kept on the phone, where Observation may not see them.
+    private var phoneRevision = 0
 
-    enum ShorterChoice: Hashable { case tenMinutes, tomorrow, skip }
+    enum ShorterChoice: Hashable { case lighter, tenMinutes, tomorrow, skip }
 
     struct SetCounts: Equatable {
         let all: Int
         let small: Int
+        let light: Int
     }
 
     init(interactor: TodaysWorkoutCardInteractor, router: TodaysWorkoutCardRouter) {
@@ -52,7 +55,7 @@ class TodaysWorkoutCardPresenter {
                         self?.router.showWorkoutTrackerView()
                     }
                 },
-                isDeloadCycle: isTodayDeload,
+                lightDay: lightDay,
                 microcycleIndex: planRests ? nextSlot.map { $0.cycleIndex + 1 } : todaysScheduledItem?.cycleIndex
             )
         )
@@ -73,7 +76,7 @@ class TodaysWorkoutCardPresenter {
         guard let slot = startableSlot else { return }
         interactor.trackEvent(event: Event.startPressed)
         let mesocycleId = interactor.activeMesocycle?.id
-        let isDeload = isTodayDeload
+        let isDeload = lightDay != nil
         let microcycle = slot.cycleIndex + 1
         if interactor.activeSession != nil {
             router.showActiveWorkoutAlert(
@@ -121,12 +124,13 @@ class TodaysWorkoutCardPresenter {
         }
     }
 
-    /// Whether today's workout falls in the mesocycle's deload microcycle.
-    var isTodayDeload: Bool {
-        guard let slot = startableSlot, let run = interactor.activeMesocycleRun else { return false }
-        return MesocycleSchedule.isDeload(cycleIndex: slot.cycleIndex + 1, of: run.mesocycle)
+    /// Why today's workout is lighter than planned. Nil when it isn't.
+    var lightDay: LightDay? {
+        _ = phoneRevision
+        guard let slot = startableSlot, let run = interactor.activeMesocycleRun else { return nil }
+        return interactor.lightDay(for: slot.dayPlan.id, round: slot.cycleIndex + 1, of: run.mesocycle)
     }
-    
+
     var todaysWorkoutTemplate: WorkoutTemplateModel? {
         planRests && !isTodayRestDay ? nextSlot?.dayPlan : todaysScheduledItem?.dayPlan
     }
@@ -144,7 +148,7 @@ class TodaysWorkoutCardPresenter {
 
     /// What the days they picked wait on. Nil with none picked, and on a break.
     var agenda: TrainingHabitAgenda? {
-        _ = movedRevision
+        _ = phoneRevision
         return interactor.trainingAgenda(now: Date())
     }
 
@@ -159,9 +163,15 @@ class TodaysWorkoutCardPresenter {
 
     // MARK: - Not all of it today
 
-    /// Ten minutes where that is any shorter, tomorrow, and skipping where there is something to skip.
+    /// A lighter one where it isn't light already, ten minutes where that is any shorter, tomorrow, and skipping
+    /// where there is something to skip.
     var shorterChoices: [ShorterChoice] {
-        (offersSmallStart ? [.tenMinutes] : []) + [.tomorrow] + (canSkip ? [.skip] : [])
+        (offersLighter ? [.lighter] : []) + (offersSmallStart ? [.tenMinutes] : []) + [.tomorrow] + (canSkip ? [.skip] : [])
+    }
+
+    var offersLighter: Bool {
+        guard lightDay == nil, let counts = setCounts else { return false }
+        return counts.light < counts.all || lighterTakesWeightOff
     }
 
     /// The workout after this one.
@@ -181,6 +191,7 @@ class TodaysWorkoutCardPresenter {
         interactor.trackEvent(event: Event.shorterChosen(shorterChoice))
         router.dismissLastScreen()
         switch shorterChoice {
+        case .lighter: makeLighter()
         case .tenMinutes: onStartPressed(isSmall: true)
         case .tomorrow: onPutOffPressed(onPutOff)
         case .skip:
@@ -189,11 +200,28 @@ class TodaysWorkoutCardPresenter {
         }
     }
 
+    /// Only for today and only this workout. It waits to be started like any other.
+    private func makeLighter() {
+        guard let slot = startableSlot, let run = interactor.activeMesocycleRun else { return }
+        interactor.askForLighter(LighterAsk(
+            day: Date(), mesocycleId: run.mesocycle.id, round: slot.cycleIndex + 1, templateId: slot.dayPlan.id
+        ))
+        phoneRevision += 1
+        interactor.playHaptic(option: .success)
+    }
+
+    /// Nothing is sent about it: a lighter day says something about how a person is.
+    func onDoAllOfItPressed() {
+        interactor.askForLighter(nil)
+        phoneRevision += 1
+        interactor.playHaptic(option: .success)
+    }
+
     /// Tomorrow instead. The plan waits by itself; the days they picked have to be told.
     func onPutOffPressed(_ onPutOff: @escaping () -> Void) {
         Task {
             await interactor.moveTrainingToTomorrow()
-            movedRevision += 1
+            phoneRevision += 1
             onPutOff()
         }
     }
@@ -245,13 +273,17 @@ class TodaysWorkoutCardPresenter {
                 in: interactor.activeMesocycle?.id,
                 microcycleIndex: slot.cycleIndex + 1
             )
-            if isTodayDeload { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            let lightDay = lightDay
+            if lightDay == .easyRound { session.applyDeload { interactor.deloadRounding(for: $0) } }
             var small = session
             small.keepShortSets()
-            setCounts = SetCounts(
-                all: session.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount },
-                small: small.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount }
-            )
+            var lighter = session
+            if lightDay != .easyRound { lighter.applyDeload { interactor.deloadRounding(for: $0) } }
+            setCounts = SetCounts(all: Self.workingSets(session), small: Self.workingSets(small), light: Self.workingSets(lighter))
+            lighterTakesWeightOff = zip(session.exercises, lighter.exercises).contains {
+                $0.workingSets.first?.weightKg != $1.workingSets.first?.weightKg
+            }
+            if lightDay == .asked { session = lighter }
             let details = session.exercises.prefix(4).map { exercise -> (exercise: String, detail: String?) in
                 var unit = interactor.getPreference(templateId: exercise.templateId)
                 // The unit the session will enter it in: the equipment's, unless the user chose.
@@ -271,6 +303,10 @@ class TodaysWorkoutCardPresenter {
             setCounts = nil
             interactor.trackEvent(event: Event.loadTargetsFail(error: error))
         }
+    }
+
+    private static func workingSets(_ session: WorkoutSessionModel) -> Int {
+        session.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount }
     }
 
     /// One set's target in the exercise's own units, or nil when the prefill left it empty.
@@ -314,7 +350,7 @@ class TodaysWorkoutCardPresenter {
     /// working sets at `minutesPerWorkingSet` each.
     static func estimatedDuration(of template: WorkoutTemplateModel, history: [WorkoutSessionModel]) -> TimeInterval {
         let durations = history
-            .filter { $0.workoutTemplateId == template.id && $0.deletedAt == nil && !$0.isRestDay && $0.isShort != true }
+            .filter { $0.workoutTemplateId == template.id && $0.deletedAt == nil && !$0.isRestDay && $0.isWholeEffort }
             .sorted { $0.dateCreated > $1.dateCreated }
             .prefix(5)
             .compactMap(\.activeDuration)
@@ -325,10 +361,22 @@ class TodaysWorkoutCardPresenter {
         return Double(sets) * minutesPerWorkingSet * 60
     }
 
+    /// On a light day, the share of that time its sets are of the whole workout's. `round` is from 1.
+    static func estimatedDuration(
+        of template: WorkoutTemplateModel, round: Int?, isLight: Bool, history: [WorkoutSessionModel]
+    ) -> TimeInterval {
+        let whole = template.trained(inRound: round, isEasy: false)
+        let seconds = estimatedDuration(of: whole, history: history)
+        guard isLight, whole.plannedSets > 0 else { return seconds }
+        return seconds * Double(whole.trained(inRound: nil, isEasy: true).plannedSets) / Double(whole.plannedSets)
+    }
+
     /// "~55 min", to the nearest five minutes.
     var estimatedDurationText: String? {
-        guard let template = todaysOpenSlot?.dayPlan else { return nil }
-        let seconds = Self.estimatedDuration(of: template, history: interactor.workoutSessions)
+        guard let slot = todaysOpenSlot else { return nil }
+        let seconds = Self.estimatedDuration(
+            of: slot.dayPlan, round: slot.cycleIndex + 1, isLight: lightDay != nil, history: interactor.workoutSessions
+        )
         return seconds > 0 ? Self.aboutText(seconds) : nil
     }
 

@@ -31,6 +31,9 @@ struct TodaysWorkoutStage: View {
                 doneStage(session)
             } else if presenter.isTodayRestDay {
                 restStage
+            } else if presenter.lightDay == .asked {
+                // Settled already, so nothing is asked again.
+                startStage
             } else if let onNotToday = delegate.onNotToday, presenter.canStart, !presenter.isUnderWay {
                 lateStage(.comeback, onNotToday: onNotToday)
             } else if presenter.agenda?.isLate == true, presenter.canStart, !presenter.isUnderWay {
@@ -39,8 +42,8 @@ struct TodaysWorkoutStage: View {
                 startStage
             }
         }
-        // Again whenever today's workout changes: after a finish, a skip or a new block.
-        .task(id: presenter.todaysWorkoutTemplate?.id) {
+        // Again whenever today's workout changes: after a finish, a skip or a new block, or made lighter.
+        .task(id: presenter.targetsKey) {
             await presenter.loadTargets()
         }
     }
@@ -53,7 +56,7 @@ struct TodaysWorkoutStage: View {
                 presenter.onTodaysWorkoutPressed()
             } label: {
                 StageTitle(
-                    title: presenter.todaysWorkoutTemplate?.name ?? "",
+                    title: presenter.stageTitle,
                     lines: presenter.stageLines,
                     imageName: presenter.stagePicture.imageName,
                     focus: presenter.stagePicture.focus
@@ -72,10 +75,16 @@ struct TodaysWorkoutStage: View {
             .disabled(!presenter.canStart)
             .accessibilityIdentifier("TodaysWorkoutCard.start")
             if presenter.canStart, !presenter.isUnderWay {
-                Button("Shorter") { presenter.onShorterPressed(onPutOff: delegate.onPutOff) }
-                    .buttonStyle(.plateQuietStage)
-                    .accessibilityHint("Ten minutes, another day, or skip it")
-                    .accessibilityIdentifier("TodaysWorkoutCard.shorter")
+                if presenter.lightDay == .asked {
+                    Button("Do All of It") { presenter.onDoAllOfItPressed() }
+                        .buttonStyle(.plateQuietStage)
+                        .accessibilityIdentifier("TodaysWorkoutCard.doAll")
+                } else {
+                    Button("Not Feeling It?") { presenter.onShorterPressed(onPutOff: delegate.onPutOff) }
+                        .buttonStyle(.plateQuietStage)
+                        .accessibilityHint("Lighter, ten minutes, another day, or skip it")
+                        .accessibilityIdentifier("TodaysWorkoutCard.shorter")
+                }
             }
         }
     }

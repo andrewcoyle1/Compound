@@ -12,6 +12,11 @@ Approved by the owner as drawn, 1 Jan 2027. Training only: calories and weight a
 - **Ten minutes** is the warm-ups and first working set of the first four exercises (`keepShortSets`), stored as
   `is_short`. It counts as one workout. Progression, usual times and usual sets leave it out. "Short" is what was
   picked, never what the clock said.
+- **Lighter** is an easy round's cut for one workout on one day: half the working sets, 90% of the weight, warm-ups
+  kept. "Not Feeling It?" on Today offers it first. It doesn't start the workout, and "Do All of It" undoes it. The
+  workout is stored as `is_deload`, so it counts toward the week and progression reads past it. Why it is light is kept
+  on the phone and never sent. `LightDay` is the one answer to whether a workout is light, for Today, every Start
+  button, the widgets and the reminders. A new reason is a case there.
 - **Spare weeks:** one for every fourth met week in a row, two at most. A week that was started and came up short uses
   one once it is over. An empty week uses none. They are worked out from the workouts and never stored.
 - **Reminders** are local, one a day at most, and stop after three with no workout. After two missed days Today asks
@@ -29,7 +34,8 @@ Approved by the owner as drawn, 1 Jan 2027. Training only: calories and weight a
 | Picking days, the moment and who | `Core/Training/TrainingHabit/SetUp/` |
 | After a workout: bar, week, spare, milestone | `Core/Training/TrainingHabit/AfterWorkout/` |
 | A short week, told once in the next | `Core/Training/TrainingHabit/WeekNote/` |
-| Ten minutes, tomorrow or skip | `Core/Training/TrainingHabit/Shorter/` |
+| Lighter, and why a workout is | `Managers/Training/Progression/LightDay.swift` |
+| Lighter, ten minutes, tomorrow or skip | `Core/Training/TrainingHabit/Shorter/` |
 | The week as plates on a bar | `Components/DesignSystem/Plates/WeekPlateBar.swift` |
 | Screens for screenshots | `STARTSCREEN_HABIT_*` in `Root/EntryPoints/HabitMomentScreen.swift` |
 
@@ -41,5 +47,5 @@ because saves merge. What was moved, offered or told stays on the phone (`Remind
 
 ## Why
 
-The sources, and what is Compound's own choice, are in the method notes `habits.trainingHabit`, `habits.shortWorkout`
+The sources, and what is Compound's own choice, are in the method notes `habits.trainingHabit`, `habits.shortWorkout`, `training.lighterDay`
 and `habits.weeklyGoal`, and under *Weekly streak* in `docs/research/algorithms-evidence.md`.

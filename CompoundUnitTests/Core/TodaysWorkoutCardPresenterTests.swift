@@ -18,6 +18,8 @@ struct TodaysWorkoutCardPresenterTests {
         func trainingAgenda(now: Date) -> TrainingHabitAgenda? { agenda }
         private(set) var movedToTomorrow = 0
         func moveTrainingToTomorrow() async { movedToTomorrow += 1 }
+        var lighterAsk: LighterAsk?
+        func askForLighter(_ ask: LighterAsk?) { lighterAsk = ask }
         var activeMesocycle: Mesocycle?
         var activeMesocycleRun: MesocycleSchedule.Run?
         var workoutSessions: [WorkoutSessionModel] = []
@@ -145,7 +147,7 @@ struct TodaysWorkoutCardPresenterTests {
         }
         #expect(!screen.presenter.offersSmallStart)
         await screen.presenter.loadTargets()
-        #expect(screen.presenter.setCounts == TodaysWorkoutCardPresenter.SetCounts(all: 6, small: 2))
+        #expect(screen.presenter.setCounts == TodaysWorkoutCardPresenter.SetCounts(all: 6, small: 2, light: 4))
         #expect(screen.presenter.offersSmallStart)
         #expect(screen.presenter.smallStartText == "2 sets, ~5 min")
 
@@ -244,13 +246,64 @@ struct TodaysWorkoutCardPresenterTests {
         var putOff = 0
         screen.presenter.onShorterPressed { putOff += 1 }
         #expect(screen.router.shown == ["shorter"])
-        #expect(screen.presenter.shorterChoice == .tomorrow)
+        // Its weight can still come down.
+        #expect(screen.presenter.shorterChoice == .lighter)
+        screen.presenter.shorterChoice = .tomorrow
 
         screen.presenter.onShorterConfirmed { putOff += 1 }
 
         #expect(await TestManagers.eventually { putOff == 1 })
         #expect(screen.interactor.movedToTomorrow == 1)
         #expect(screen.interactor.startedTemplateIds.isEmpty)
+    }
+
+    @Test("Make it lighter cuts today's workout once, and can be undone")
+    func lighter() async throws {
+        let screen = makeScreen()
+        let (presenter, interactor) = (screen.presenter, screen.interactor)
+        interactor.plannedExercises = [WorkoutExerciseModel(
+            id: "e1", authorId: "author-1", templateId: "ex", name: "Squat", trackingMode: .weightReps, index: 1,
+            sets: (1...5).map {
+                WorkoutSetModel(id: "s\($0)", authorId: "author-1", index: $0, reps: 6, weightKg: 100, isWarmup: $0 == 1, dateCreated: Date())
+            }
+        )]
+        await presenter.loadTargets()
+        #expect(presenter.shorterChoices == [.lighter, .tenMinutes, .tomorrow, .skip])
+
+        presenter.onShorterPressed { }
+        presenter.onShorterConfirmed { }
+
+        // It waits to be started.
+        #expect(interactor.startedTemplateIds.isEmpty)
+        #expect(presenter.lightDay == .asked)
+        await presenter.loadTargets()
+        #expect(presenter.targets == ["Squat · 90 kg × 6"])
+        #expect(presenter.setCounts?.light == 2)
+        #expect(!presenter.shorterChoices.contains(.lighter))
+
+        presenter.onStartPressed()
+        #expect(await TestManagers.eventually { screen.router.shown.last == "tracker" })
+        let session = try #require(interactor.activeSession)
+        #expect(session.isDeload == true)
+        #expect(session.exercises[0].workingSets.map(\.weightKg) == [90, 90])
+        #expect(session.exercises[0].sets.count == 3)
+
+        presenter.onDoAllOfItPressed()
+        #expect(presenter.lightDay == nil)
+        await presenter.loadTargets()
+        #expect(presenter.targets == ["Squat · 100 kg × 6"])
+    }
+
+    @Test("A lighter day takes its share of the usual time, and isn't part of it")
+    func lighterTime() {
+        var template = day
+        template.exercises[0].setTargets = (1...4).map { SetTarget(setNumber: $0, setType: .standard) }
+        var light = finished("push", minutes: 20, daysAgo: 1)
+        light.isDeload = true
+        let history = [light, finished("push", minutes: 60, daysAgo: 2)]
+        #expect(TodaysWorkoutCardPresenter.estimatedDuration(of: template, round: 1, isLight: false, history: history) == 3_600)
+        #expect(TodaysWorkoutCardPresenter.estimatedDuration(of: template, round: 1, isLight: true, history: history) == 1_800)
+        #expect(TodaysWorkoutCardPresenter.estimatedDuration(of: template, round: 1, isLight: true, history: []) == 2 * 2.5 * 60)
     }
 
     @Test("Test Start Opens The Tracker Without The Preview")
@@ -270,7 +323,10 @@ struct TodaysWorkoutCardPresenterTests {
     @Test("Test Start In A Deload Microcycle Cuts The Weights")
     func testStartInADeloadMicrocycleCutsTheWeights() async {
         let screen = makeScreen(deload: .start)
-        #expect(screen.presenter.isTodayDeload)
+        #expect(screen.presenter.lightDay == .easyRound)
+        // It is light already.
+        await screen.presenter.loadTargets()
+        #expect(!screen.presenter.shorterChoices.contains(.lighter))
 
         screen.presenter.onStartPressed()
 

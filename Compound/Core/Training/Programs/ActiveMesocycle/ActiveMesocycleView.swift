@@ -109,8 +109,8 @@ struct ActiveMesocycleFoot: View {
                 figure: presenter.footFigure(of: item),
                 detail: presenter.footDetail(of: item),
                 standsAlone: true,
-                // In an easy round, what it cuts and why.
-                method: presenter.isDeloadCycle && !item.isCompleted ? .mesocycleDeload : nil
+                // In an easy round or on a lighter day, what it cuts and why.
+                method: item.isCompleted ? nil : presenter.lightDay(item.workoutTemplate)?.method
             ) {
                 Button("Start Empty Workout", systemImage: Symbol.quickStart, action: onStartEmptyWorkout)
                     .buttonStyle(.plateRound)

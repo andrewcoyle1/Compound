@@ -87,7 +87,12 @@ extension ActiveMesocyclePresenter {
 
     /// The workout as its round trains it: that round's sets, cut in an easy round.
     func planned(_ item: MicrocycleItem) -> WorkoutTemplateModel {
-        item.workoutTemplate.trained(inRound: displayedCycleIndex + 1, isEasy: isDeloadCycle)
+        item.workoutTemplate.trained(inRound: displayedCycleIndex + 1, isEasy: lightDay(item.workoutTemplate) != nil)
+    }
+
+    /// The round on screen is easy, or this workout was made lighter for today.
+    func lightDay(_ template: WorkoutTemplateModel) -> LightDay? {
+        interactor.lightDay(for: template.id, round: displayedCycleIndex + 1, of: interactor.activeMesocycleRun?.mesocycle) ?? (isDeloadCycle ? .easyRound : nil)
     }
 
     /// "Next up, then a rest day"
@@ -127,8 +132,9 @@ extension ActiveMesocyclePresenter {
         if let session = session(of: item) {
             return String(localized: "\(max(1, Int(((session.activeDuration ?? 0) / 60).rounded()))) min")
         }
-        let template = planned(item)
-        let usual = TodaysWorkoutCardPresenter.estimatedDuration(of: template, history: isDeloadCycle ? [] : workoutSessions)
+        let usual = TodaysWorkoutCardPresenter.estimatedDuration(
+            of: item.workoutTemplate, round: displayedCycleIndex + 1, isLight: lightDay(item.workoutTemplate) != nil, history: workoutSessions
+        )
         return TodaysWorkoutCardPresenter.aboutText(usual)
     }
 
@@ -186,7 +192,7 @@ extension ActiveMesocyclePresenter {
                 for: item.workoutTemplate,
                 in: item.mesocycleId,
                 microcycleIndex: (item.slot?.cycleIndex ?? displayedCycleIndex) + 1,
-                isDeloadCycle: isDeloadCycle
+                isDeloadCycle: lightDay(item.workoutTemplate) != nil
             )
             interactor.trackEvent(event: Event.startWorkoutSuccess)
             router.showWorkoutTrackerView()

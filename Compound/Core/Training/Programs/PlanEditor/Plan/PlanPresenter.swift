@@ -188,7 +188,9 @@ final class PlanPresenter {
     }
 
     private func showNextWorkout() {
-        let delegate = WorkoutTemplateDetailDelegate(nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions) { [weak self] in
+        let delegate = WorkoutTemplateDetailDelegate(
+            nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, ask: interactor.lighterAsk
+        ) { [weak self] in
             Task { @MainActor in self?.router.showWorkoutTrackerView() }
         }
         guard let delegate else { return }

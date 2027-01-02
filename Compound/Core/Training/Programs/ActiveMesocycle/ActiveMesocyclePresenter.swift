@@ -182,7 +182,7 @@ class ActiveMesocyclePresenter {
                 workoutTemplate: item.workoutTemplate,
                 mesocycleId: item.mesocycleId,
                 onStartWorkoutPressed: nil,
-                isDeloadCycle: isDeloadCycle,
+                lightDay: lightDay(item.workoutTemplate),
                 microcycleIndex: displayedCycleIndex + 1,
                 periodisationPhase: periodisationPhase,
                 allowsStart: false
@@ -291,7 +291,7 @@ class ActiveMesocyclePresenter {
                         self?.router.showWorkoutTrackerView()
                     }
                 },
-                isDeloadCycle: isDeloadCycle,
+                lightDay: lightDay(template),
                 microcycleIndex: displayedCycleIndex + 1,
                 periodisationPhase: periodisationPhase
             )

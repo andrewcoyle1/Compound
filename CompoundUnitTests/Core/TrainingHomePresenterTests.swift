@@ -430,6 +430,8 @@ struct TrainingTemplateDetailPresenterTests {
         private(set) var gymOfTheDay: String?
         func trainingGym(for template: WorkoutTemplateModel) -> GymProfileModel? { gymProfiles.first { $0.id == gymOfTheDay } }
         func setTodaysGym(_ gymId: String?) { gymOfTheDay = gymId }
+        private(set) var lighterAsks: [LighterAsk?] = []
+        func askForLighter(_ ask: LighterAsk?) { lighterAsks.append(ask) }
         var standIns: [StandIn] = []
         func dropStandIns(_ ids: [String]) { standIns.removeAll { ids.contains($0.id) } }
         func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel { template }

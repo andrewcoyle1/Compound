@@ -670,6 +670,16 @@
         }
       }
     },
+    "%@ instead of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en vez de %2$lld"
+          }
+        }
+      }
+    },
     "%@ is done" : {
       "localizations" : {
         "es" : {
@@ -976,6 +986,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ menos de lo habitual"
+          }
+        }
+      }
+    },
+    "%@ less weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ menos de peso"
           }
         }
       }
@@ -1815,6 +1835,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, en 100 ml"
+          }
+        }
+      }
+    },
+    "%@, lighter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, más ligero"
           }
         }
       }
@@ -6641,6 +6671,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un día de pesas más temprano en la semana deja las piernas más frescas."
+          }
+        }
+      }
+    },
+    "A Lighter Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más ligero"
+          }
+        }
+      }
+    },
+    "A lighter day fills it like any other." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más ligero la llena como cualquier otro."
           }
         }
       }
@@ -12272,6 +12322,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacer %@ otra vez"
+          }
+        }
+      }
+    },
+    "Do All of It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo todo"
           }
         }
       }
@@ -18896,6 +18956,16 @@
         }
       }
     },
+    "Half the sets and 10% less weight. Warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mitad de las series y un 10% menos de peso. Los calentamientos se quedan."
+          }
+        }
+      }
+    },
     "half the sets in round %lld" : {
       "localizations" : {
         "es" : {
@@ -19536,12 +19606,12 @@
         }
       }
     },
-    "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes." : {
+    "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. Ten-minute workouts, easy rounds and lighter days are left out, and a lighter one is given its share of that time by its sets. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La duración de un entrenamiento es la del medio de sus últimas cinco veces, de principio a fin y sin el tiempo en pausa. Uno que aún no has hecho cuenta dos minutos y medio por cada serie efectiva, descanso incluido. Cuando cambias sus series, el tiempo se mueve esos mismos dos minutos y medio por serie. Cuando cambias sus descansos, se mueve lo que cambien los descansos, y dos series hechas como superserie ahorran un minuto y medio. Se muestra redondeado a cinco minutos."
+            "value" : "La duración de un entrenamiento es la del medio de sus últimas cinco veces, de principio a fin y sin el tiempo en pausa. Los entrenamientos de diez minutos, las rondas fáciles y los días más ligeros no cuentan, y a uno más ligero le toca su parte de ese tiempo según sus series. Uno que aún no has hecho cuenta dos minutos y medio por cada serie efectiva, descanso incluido. Cuando cambias sus series, el tiempo se mueve esos mismos dos minutos y medio por serie. Cuando cambias sus descansos, se mueve lo que cambien los descansos, y dos series hechas como superserie ahorran un minuto y medio. Se muestra redondeado a cinco minutos."
           }
         }
       }
@@ -22602,12 +22672,42 @@
         }
       }
     },
+    "Lighter or ten minutes still makes it a day you trained." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más ligero o con diez minutos sigue siendo un día en que entrenaste."
+          }
+        }
+      }
+    },
+    "Lighter still makes it a day you trained." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más ligero sigue siendo un día en que entrenaste."
+          }
+        }
+      }
+    },
     "lighter, %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "más ligera, %@"
+          }
+        }
+      }
+    },
+    "Lighter, ten minutes, another day, or skip it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más ligero, diez minutos, otro día o saltarlo"
           }
         }
       }
@@ -23584,6 +23684,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacerla suave"
+          }
+        }
+      }
+    },
+    "Make it lighter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo más ligero"
+          }
+        }
+      }
+    },
+    "Make It Lighter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo más ligero"
           }
         }
       }
@@ -24778,6 +24898,16 @@
         }
       }
     },
+    "Next %@: %@ at %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo %1$@: %2$@ a %3$@"
+          }
+        }
+      }
+    },
     "Next exercise" : {
       "localizations" : {
         "es" : {
@@ -25834,6 +25964,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poco tiempo"
+          }
+        }
+      }
+    },
+    "Not Feeling It?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sin ganas?"
           }
         }
       }
@@ -32507,16 +32647,6 @@
         }
       }
     },
-    "Shorter" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más corto"
-          }
-        }
-      }
-    },
     "Shorter and easy this week. Then your plan goes on." : {
       "localizations" : {
         "es" : {
@@ -35367,16 +35497,6 @@
         }
       }
     },
-    "Ten minutes, another day, or skip it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diez minutos, otro día o saltarlo"
-          }
-        }
-      }
-    },
     "Terms and privacy" : {
       "localizations" : {
         "es" : {
@@ -37067,6 +37187,16 @@
         }
       }
     },
+    "The sources describe easier weeks that were planned ahead, not one day picked on the spot, and no trial has tested that. Many lighter days in a row are simply less training." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fuentes describen semanas más fáciles planificadas de antemano, no un solo día elegido sobre la marcha, y ningún ensayo lo ha probado. Muchos días ligeros seguidos son, sin más, menos entrenamiento."
+          }
+        }
+      }
+    },
     "The space closes when you leave this screen." : {
       "localizations" : {
         "es" : {
@@ -38497,6 +38627,16 @@
         }
       }
     },
+    "Today never lowers a weight or counts as a miss." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy nunca baja un peso ni cuenta como una falta."
+          }
+        }
+      }
+    },
     "Today stays at %@." : {
       "localizations" : {
         "es" : {
@@ -39823,6 +39963,16 @@
         }
       }
     },
+    "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el recorte de la semana más fácil en un solo día, la mitad de las series, el 90% del peso y contarlo como un entrenamiento completo para tu semana son decisiones propias de Compound."
+          }
+        }
+      }
+    },
     "Usual" : {
       "localizations" : {
         "es" : {
@@ -40159,6 +40309,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "antes %lld"
+          }
+        }
+      }
+    },
+    "was %lld at %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antes %1$lld a %2$@"
           }
         }
       }
@@ -41763,6 +41923,16 @@
         }
       }
     },
+    "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando eliges Hacerlo más ligero, el entrenamiento de ese día conserva más o menos la mitad de sus series efectivas (la mitad, redondeada hacia arriba: 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado hacia abajo según tu equipo. Las repeticiones y los calentamientos se quedan. Cuenta como un entrenamiento para tu semana. Nunca baja tus próximos pesos ni se usa para tu tiempo habitual, así que la próxima vez toca el entrenamiento completo. Quienes levantan pesas y sus entrenadores recortan las series y el esfuerzo del mismo modo cuando planifican una semana más fácil."
+          }
+        }
+      }
+    },
     "When you say something hurts, you are ill or you had days off, this week gets easier. It never gets harder, and missed sessions are never made up. Pain of 0 to 2 changes nothing. Pain of 3 to 5 that is not getting worse makes hard sessions easy and the long one shorter. Pain of 6 or more, or pain that is getting worse, stops the sports that load that place. Pain of 3 or more in a shin or foot stops running at once, because a few of these are a bone injury and the app cannot tell which. A head cold leaves easy sessions of 40 minutes at most. With a fever, a chest or stomach illness, or aches, there is no training." : {
       "localizations" : {
         "es" : {
@@ -41889,6 +42059,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "donde lo dejaste"
+          }
+        }
+      }
+    },
+    "Where you left it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde lo dejaste."
           }
         }
       }
@@ -44801,6 +44981,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu media del mes"
+          }
+        }
+      }
+    },
+    "Your next %@ is the full one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próximo %@ es el completo"
           }
         }
       }

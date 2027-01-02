@@ -16,6 +16,8 @@ enum TrackerMoment: String, CaseIterable {
     case adjusting = "STARTSCREEN_TRACKER_ADJUSTING"
     case nextExercise = "STARTSCREEN_TRACKER_NEXT_EXERCISE"
     case warmup = "STARTSCREEN_TRACKER_WARMUP"
+    case warmupLogged = "STARTSCREEN_TRACKER_WARMUP_LOGGED"
+    case nextOpen = "STARTSCREEN_TRACKER_NEXT_OPEN"
     case drop = "STARTSCREEN_TRACKER_DROP"
     case levels = "STARTSCREEN_TRACKER_LEVELS"
     case superset = "STARTSCREEN_TRACKER_SUPERSET"
@@ -88,6 +90,12 @@ struct TrackerMomentScreen: View {
             WorkoutSetModel(id: "s3", authorId: authorId, index: 4, reps: 8, weightKg: 62.5, isWarmup: false, dateCreated: now)
         ]
         switch moment {
+        case .warmupLogged:
+            session.exercises[0].sets[1].completedAt = nil
+            session.exercises[0].sets.insert(
+                WorkoutSetModel(id: "w2", authorId: authorId, index: 2, reps: 5, weightKg: 50, isWarmup: true, dateCreated: now), at: 1
+            )
+            session.exercises[0].sets[0].completedAt = nil
         case .superset where session.exercises.count > 1:
             for index in 0..<2 { session.exercises[index].supersetGroupId = "tracker-moment" }
             session.exercises[1].sets.removeAll { $0.isWarmup }
@@ -144,6 +152,8 @@ struct TrackerMomentScreen: View {
         case .adjusting:
             logNext(in: tracker)
             tracker.onNextSetPressed()
+        case .warmupLogged: logNext(in: tracker)
+        case .nextOpen: tracker.tiles.first { $0.id == "s2" }.map(tracker.onTilePressed)
         case .nextExercise:
             logNext(in: tracker)
             logNext(in: tracker)

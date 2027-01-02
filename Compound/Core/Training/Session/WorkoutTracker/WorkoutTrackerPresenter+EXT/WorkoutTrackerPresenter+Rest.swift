@@ -54,6 +54,15 @@ extension WorkoutTrackerPresenter {
         interactor.trackEvent(event: Event.restExtended(seconds: -Self.restAdjustmentSeconds))
     }
 
+    /// Takes up a rest that a set logged by mistake cut short.
+    func resumeRest(until end: Date) {
+        let remaining = Int(end.timeIntervalSinceNow.rounded(.up))
+        guard interactor.workoutSettings.useRestTimers, remaining > 0 else { return }
+        #if !targetEnvironment(macCatalyst)
+        interactor.startRest(durationSeconds: remaining, session: workoutSession, currentExerciseIndex: currentExerciseIndex)
+        #endif
+    }
+
     func onSkipRestPressed() {
         interactor.trackEvent(event: Event.restSkipped)
         cancelRestTimer()

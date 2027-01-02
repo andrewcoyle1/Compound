@@ -3,7 +3,7 @@
 //  Compound
 //
 //  Every set of the exercise, across the top. Orange is done, black is now, and a tap opens one to change
-//  it. More than five scroll.
+//  it. Holding one offers to delete it, or to say it wasn't done. More than five scroll.
 //
 
 import SwiftUI
@@ -13,6 +13,8 @@ struct SetStrip: View {
     /// A set just deleted, which a tap puts back.
     let removedName: String?
     let onTile: (SetTile) -> Void
+    let onNotDone: (SetTile) -> Void
+    let onDelete: (SetTile) -> Void
     let onPutBack: () -> Void
     let onAdd: () -> Void
 
@@ -54,10 +56,11 @@ struct SetStrip: View {
             ForEach(tiles) { tile in
                 Button { onTile(tile) } label: { face(of: tile) }
                     .buttonStyle(.platePress)
+                    .contextMenu { menu(for: tile) }
                     .pops(when: tile.state == .done)
                     .padding(.leading, tile.joinsPrevious ? -Spacing.xs : 0)
                     .accessibilityLabel(Text(verbatim: tile.spoken))
-                    .accessibilityHint(tile.state == .now ? Text(verbatim: "") : Text("Opens it to change"))
+                    .accessibilityHint(Text("Opens it to change"))
                     .accessibilityAddTraits(tile.state == .now ? .isSelected : [])
                     .id(tile.id)
             }
@@ -99,6 +102,14 @@ struct SetStrip: View {
         }
     }
 
+    @ViewBuilder
+    private func menu(for tile: SetTile) -> some View {
+        if tile.isLogged {
+            Button("Not Done Yet", systemImage: Symbol.undo) { onNotDone(tile) }
+        }
+        Button("Delete This Set", systemImage: Symbol.delete, role: .destructive) { onDelete(tile) }
+    }
+
     private func face(of tile: SetTile) -> some View {
         let shape = UnevenRoundedRectangle(cornerRadii: corners(of: tile), style: .continuous)
         return VStack(spacing: 0) {
@@ -117,6 +128,7 @@ struct SetStrip: View {
         .foregroundStyle(ink(of: tile))
         .background(fill(of: tile), in: shape)
         .contentShape(shape)
+        .contentShape(.contextMenuPreview, shape)
     }
 
     private func corners(of tile: SetTile) -> RectangleCornerRadii {
@@ -153,7 +165,7 @@ struct SetStrip: View {
             SetTile(id: "2", exerciseId: "e", label: "2", figure: "10", detail: "60 kg", state: .now, isWarmup: false, joinsPrevious: false, spoken: ""),
             SetTile(id: "3", exerciseId: "e", label: "3", figure: "10", detail: "60 kg", state: .upcoming, isWarmup: false, joinsPrevious: false, spoken: "")
         ],
-        removedName: nil, onTile: { _ in }, onPutBack: { }, onAdd: { }
+        removedName: nil, onTile: { _ in }, onNotDone: { _ in }, onDelete: { _ in }, onPutBack: { }, onAdd: { }
     )
     .padding()
     .background(Color.canvas)

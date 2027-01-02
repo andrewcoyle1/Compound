@@ -12,6 +12,7 @@ protocol CreateExerciseInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     var allEquipmentTypes: [AnyEquipment] { get }
     func saveExerciseModel(exercise: ExerciseModel, image: PlatformImage?) async throws
+    func updateOwnExercises(_ exercises: [ExerciseModel]) async throws
 }
 
 extension CoreInteractor: CreateExerciseInteractor { }

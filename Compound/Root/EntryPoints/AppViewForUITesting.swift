@@ -260,6 +260,13 @@ extension AppViewForUITesting {
             ("STARTSCREEN_EXERCISE_DETAIL", {
                 builder.exerciseModelDetailView(router: $0, delegate: ExerciseModelDetailDelegate(exerciseModel: .mock)).any()
             }),
+            ("STARTSCREEN_EXERCISE_BLANK", {
+                builder.exerciseModelDetailView(router: $0, delegate: ExerciseModelDetailDelegate(exerciseModel: ExerciseModel.userMocks[2])).any()
+            }),
+            ("STARTSCREEN_EXERCISE_GAPS", { builder.exerciseGapsView(router: $0).any() }),
+            ("STARTSCREEN_EXERCISE_EDIT", {
+                builder.editExerciseView(router: $0, delegate: EditExerciseDelegate(exercise: ExerciseModel.userMocks[2])).any()
+            }),
             ("STARTSCREEN_EXERCISES", { builder.exercisesView(router: $0).any() }),
             ("STARTSCREEN_WORKOUT_HISTORY", { builder.workoutHistoryView(router: $0).any() }),
             ("STARTSCREEN_SESSION_DETAIL", {

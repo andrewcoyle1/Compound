@@ -27,6 +27,11 @@
           "picture": "symbol:dumbbell"
         },
         {
+          "id": "edit-own-exercises",
+          "kind": "small",
+          "title": { "en": "Edit your own exercises, and fill in their blanks", "es": "Edita tus ejercicios y completa lo que les falta" }
+        },
+        {
           "id": "delete-next-set",
           "kind": "small",
           "title": { "en": "Delete any set, the next one too: tap or hold its tile", "es": "Elimina cualquier serie, también la próxima: toca o mantén" }

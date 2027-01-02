@@ -156,7 +156,7 @@ struct ImportProgramView: View {
             Spacer(minLength: Spacing.s)
             if isMapped {
                 Label(presenter.status(of: name), systemImage: Symbol.selected).plateFont(.plateTitle)
-                if let note = presenter.musclesNote(of: name) {
+                if let note = presenter.detailsNote(of: name) {
                     Text(verbatim: note).plateFont(.note).foregroundStyle(surface.softInk).lineLimit(2)
                 }
             } else {

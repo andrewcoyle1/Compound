@@ -27,16 +27,7 @@ struct ExerciseModelDetailView: View {
                 focus: MuscleFocus(exercise),
                 isMoving: true
             )
-            if exercise.muscleGroups.isEmpty, presenter.canChangeMuscles(of: exercise) {
-                Button { presenter.onMusclesPressed(exercise: exercise) } label: {
-                    ProgressNote(
-                        symbol: Symbol.add,
-                        title: String(localized: "Say What It Trains"),
-                        detail: String(localized: "Its muscles then show here, and its sets count for them.")
-                    )
-                }
-                .buttonStyle(.platePress)
-            }
+            if !presenter.gaps(of: exercise).isEmpty { blanks }
             if presenter.stats.isEmpty {
                 notDoneYet
             } else {
@@ -49,8 +40,38 @@ struct ExerciseModelDetailView: View {
         .toolbar { toolbarContent }
         .footCard(foldsBesideTab: true) { foot }
         .task { await presenter.onNextTask(exercise: exercise) }
+        .task(id: exercise) { presenter.findFillSource(for: exercise) }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
+    }
+
+    /// What it doesn't say yet, from the library where the name fits, else by hand.
+    @ViewBuilder
+    private var blanks: some View {
+        if let source = presenter.fillSource {
+            Button {
+                Task { await presenter.fill(exercise, from: source) }
+            } label: {
+                ProgressNote(
+                    symbol: Symbol.library,
+                    title: String(localized: "Fill In from \(source.name)"),
+                    detail: String(localized: "Adds what is blank here. Its name and your sets stay as they are.")
+                )
+            }
+            .buttonStyle(.platePress)
+            .accessibilityIdentifier("ExerciseDetail.fill")
+            Button("Add It Yourself", systemImage: Symbol.edit) { presenter.onEditPressed(exercise: exercise) }
+                .buttonStyle(PlateCanvasStyle())
+        } else {
+            Button { presenter.onEditPressed(exercise: exercise) } label: {
+                ProgressNote(
+                    symbol: Symbol.add,
+                    title: presenter.gaps(of: exercise).title,
+                    detail: String(localized: "Its sets then count for its muscles, and your gym’s weights fit it.")
+                )
+            }
+            .buttonStyle(.platePress)
+        }
     }
 
     private var notDoneYet: some View {
@@ -185,8 +206,13 @@ struct ExerciseModelDetailView: View {
             if exercise.bodyWeightContribution > 0 {
                 line(String(localized: "Of your body weight"), Format.percent(Double(exercise.bodyWeightContribution) / 100))
             }
-            line(String(localized: "Range of motion"), String(localized: "\(exercise.rangeOfMotion) of 5"))
-            line(String(localized: "Stability"), String(localized: "\(exercise.stability) of 5"))
+            // Nothing is rated 0: that is one nobody has rated.
+            if exercise.rangeOfMotion > 0 {
+                line(String(localized: "Range of motion"), String(localized: "\(exercise.rangeOfMotion) of 5"))
+            }
+            if exercise.stability > 0 {
+                line(String(localized: "Stability"), String(localized: "\(exercise.stability) of 5"))
+            }
             if !exercise.alternateNames.isEmpty {
                 line(String(localized: "Also called"), exercise.alternateNames.formatted(.list(type: .or)))
             }
@@ -237,8 +263,9 @@ struct ExerciseModelDetailView: View {
         if presenter.canDelete(exercise: delegate.exerciseModel) {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    if presenter.canChangeMuscles(of: exercise) {
-                        Button("Change Muscles", systemImage: Symbol.edit) { presenter.onMusclesPressed(exercise: exercise) }
+                    if presenter.canEdit(exercise) {
+                        Button("Edit Exercise", systemImage: Symbol.edit) { presenter.onEditPressed(exercise: exercise) }
+                        Button("Change Muscles", systemImage: Symbol.muscleGroup) { presenter.onMusclesPressed(exercise: exercise) }
                     }
                     Button(role: .destructive) {
                         presenter.showDeleteConfirmation(exercise: delegate.exerciseModel)

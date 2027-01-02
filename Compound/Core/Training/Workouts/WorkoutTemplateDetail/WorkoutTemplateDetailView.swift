@@ -101,7 +101,9 @@ struct WorkoutTemplateDetailView: View {
             symbol: Symbol.lighter,
             title: delegate.lightDay == .plan
                 ? String(localized: "Your training plan has a light lift today") : String(localized: "Your next \(name) is the full one"),
-            detail: String(localized: "Today never lowers a weight or counts as a miss."), method: .lighterDay
+            detail: delegate.lightDay == .plan
+                ? String(localized: "It doesn't lower your next weights.") : String(localized: "Today never lowers a weight or counts as a miss."),
+            method: .lighterDay
         )
         Button("Do All of It") { presenter.onDoAllOfItPressed(delegate: delegate) }
             .buttonStyle(.plateQuietWide)

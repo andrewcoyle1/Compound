@@ -313,16 +313,18 @@ class WorkoutTemplateDetailPresenter {
         let sets: Int
         let weight: String?
 
-        /// "was 4 at 100 kg"
-        var text: String {
-            weight.map { String(localized: "was \(sets) at \($0)") } ?? String(localized: "was \(sets)")
+        /// "was 4 at 100 kg", or "was 100 kg" where the sets stayed. Nil with nothing to say.
+        func text(now kept: Int) -> String? {
+            guard kept != sets else { return weight.map { String(localized: "was \($0)") } }
+            return weight.map { String(localized: "was \(sets) at \($0)") } ?? String(localized: "was \(sets)")
         }
     }
 
     /// "2 sets, was 4 at 100 kg" on a lighter day. "3 sets, 1 rep up", or the reps to aim for the first time.
     func detail(of exercise: WorkoutTemplateExercise, at place: Int) -> String {
         if wholeSets.indices.contains(place) {
-            return "\(Format.sets(Double(exercise.setTargets.count))), \(wholeSets[place].text)"
+            let kept = exercise.setTargets.count
+            return [Format.sets(Double(kept)), wholeSets[place].text(now: kept)].compactMap { $0 }.joined(separator: ", ")
         }
         guard let change = target(at: place)?.change else {
             return WorkoutTemplateExercise.targetSummary(exercise.setTargets, separator: ", ")

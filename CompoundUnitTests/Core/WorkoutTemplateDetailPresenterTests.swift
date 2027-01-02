@@ -251,6 +251,15 @@ struct WorkoutTemplateDetailPresenterTests {
         #expect(text([(20, 8)], rounding: onlyOne) == nil)
     }
 
+    @Test("An exercise on a lighter day says what it was, and no set count that stayed")
+    func wholeSets() {
+        let whole = WorkoutTemplateDetailPresenter.WholeSets(sets: 4, weight: "100 kg")
+        #expect(whole.text(now: 2) == "was 4 at 100 kg")
+        #expect(whole.text(now: 4) == "was 100 kg")
+        #expect(WorkoutTemplateDetailPresenter.WholeSets(sets: 4, weight: nil).text(now: 2) == "was 4")
+        #expect(WorkoutTemplateDetailPresenter.WholeSets(sets: 1, weight: nil).text(now: 1) == nil)
+    }
+
     @Test("Test The Plan's Lines Say What Is Set And Nothing Else")
     func testThePlansLinesSayWhatIsSetAndNothingElse() {
         let (presenter, _) = makePresenter()

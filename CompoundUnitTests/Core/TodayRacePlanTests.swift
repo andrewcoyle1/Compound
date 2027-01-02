@@ -92,7 +92,7 @@ struct TodayRacePlanTests {
 
         plan.planWeeks = []
         let day = try #require(plan.racePlan?.weeks.lazy.flatMap(\.week.sessions).first { $0.kind == .lift && $0.effort == .light }?.day)
-        #expect(try today(on: day).liftNote?.detail == "Your legs have other work this week.")
+        #expect(try today(on: day).liftNote?.detail == "Your plan eases off this week.")
     }
 
     @Test("A session left out is not asked for")

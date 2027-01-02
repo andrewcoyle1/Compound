@@ -20347,6 +20347,16 @@
         }
       }
     },
+    "It doesn't lower your next weights." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No baja tus próximos pesos."
+          }
+        }
+      }
+    },
     "It fills 1 of your %lld, like any other" : {
       "localizations" : {
         "es" : {
@@ -45086,16 +45096,6 @@
         }
       }
     },
-    "Your legs have other work this week." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus piernas tienen otro trabajo esta semana."
-          }
-        }
-      }
-    },
     "Your lifting is close to your long run" : {
       "localizations" : {
         "es" : {
@@ -45392,6 +45392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu plan puede esperar lo que haga falta."
+          }
+        }
+      }
+    },
+    "Your plan eases off this week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan afloja esta semana."
           }
         }
       }

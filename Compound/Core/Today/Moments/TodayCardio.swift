@@ -82,7 +82,7 @@ struct TodayRacePlan: Equatable {
             liftNote = Note(
                 title: String(localized: "A light lift in your plan today"),
                 detail: isPlannedLight
-                    ? String(localized: "Your legs have other work this week.") : String(localized: "Because of how you are this week."),
+                    ? String(localized: "Your plan eases off this week.") : String(localized: "Because of how you are this week."),
                 isLight: true
             )
         } else if lift == nil, tomorrow?.matches.planned.contains(where: { $0.session.day == next && $0.session.kind == .lift }) == true {

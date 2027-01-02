@@ -29,6 +29,8 @@ struct ProgressRow: Identifiable, Equatable {
         case same
         /// This many more readings before there is a change, or nil where the days before were too few.
         case none(more: Int?)
+        /// A lift whose sets are too long to estimate a one-rep max from.
+        case lacksMax
     }
 
     let subject: Subject
@@ -36,8 +38,8 @@ struct ProgressRow: Identifiable, Equatable {
     /// Nil for a habit, which counts times or days a week.
     let unit: ProgressUnit?
     var points: [TrendPoint]
-    /// Where it stands now, or its mean.
-    let figure: Double
+    /// Where it stands now, or its mean. Nil for a lift that never had a set short enough for one.
+    let figure: Double?
     let change: Change
     /// What the change is ranked by.
     let size: Double
@@ -52,7 +54,7 @@ struct ProgressRow: Identifiable, Equatable {
     static func size(_ change: Change, from start: Double) -> Double {
         switch change {
         case .real(let amount), .plain(let amount): return start > 0 ? abs(amount) / start : 1
-        case .level, .same, .none: return 0
+        case .level, .same, .none, .lacksMax: return 0
         }
     }
 
@@ -60,7 +62,7 @@ struct ProgressRow: Identifiable, Equatable {
         switch change {
         case .real, .plain: return 0
         case .level, .same: return 1
-        case .none: return 2
+        case .none, .lacksMax: return 2
         }
     }
 
@@ -75,16 +77,16 @@ struct ProgressRow: Identifiable, Equatable {
 
     /// Nil with nothing ever logged.
     init?(_ series: ProgressSeries, figures: ProgressFigures, isOnTab: Bool) {
-        guard let figure = series.figure else { return nil }
+        guard series.figure != nil || series.latest != nil else { return nil }
         subject = .metric(series.metric)
         name = series.name
         unit = series.unit
         points = series.points
-        self.figure = figure
+        figure = series.figure
         self.isOnTab = isOnTab
-        if series.points.isEmpty { lastLogged = series.latest }
+        if series.points.isEmpty, !series.lacksMax { lastLogged = series.latest }
         switch series.verdict {
-        case .needs(let count): change = .none(more: count)
+        case .needs(let count): change = series.lacksMax ? .lacksMax : .none(more: count)
         case .level: change = .level
         case .moved: change = series.change.map(Change.real) ?? .none(more: nil)
         case .unjudged:
@@ -217,7 +219,10 @@ struct ProgressLibrary {
 
     /// Whether any figure has a change to show, or has one and it came to nothing.
     var hasChanges: Bool {
-        sections.contains { $0.rows.contains { if case .none = $0.change { return false } else { return true } } }
+        sections.contains { $0.rows.contains { switch $0.change {
+            case .none, .lacksMax: return false
+            default: return true
+            } } }
     }
 
     func section(_ group: Group) -> Section { sections.first { $0.group == group } ?? Section(group: group) }

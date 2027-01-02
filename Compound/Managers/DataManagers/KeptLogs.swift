@@ -38,9 +38,13 @@ final class KeptLogs {
 
     // MARK: - Making them
 
+    /// - Parameter isKept: False for something switched off, which this phone then keeps no copy of.
     func collection<T: DataSyncModelProtocol>(
-        of _: T.Type, remote: any SwiftfulDataManagers.RemoteCollectionService<T>, managerKey: String, logger: LogManager
+        of _: T.Type, remote: any SwiftfulDataManagers.RemoteCollectionService<T>, managerKey: String, isKept: Bool = true, logger: LogManager
     ) -> CollectionSyncEngine<T> {
+        guard isKept else {
+            return CollectionSyncEngine<T>(remote: remote, managerKey: managerKey, enableLocalPersistence: false, logger: logger)
+        }
         let engine = CollectionSyncEngine<T>(remote: remote, managerKey: managerKey, loadsOnInit: false, logger: logger)
         logs.append(engine)
         return engine

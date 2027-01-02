@@ -55,6 +55,15 @@ enum Symbol {
     static let library = "books.vertical"
     static let template = "rectangle.stack"
     static let cardio = "figure.run"
+    static let swim = "figure.pool.swim"
+    static let ride = "figure.outdoor.cycle"
+    /// A training plan for a race, and the race in it.
+    static let racePlan = "point.topleft.down.to.point.bottomright.curvepath"
+    static let race = "flag.2.crossed"
+    /// The biggest week of a plan.
+    static let peak = "mountain.2"
+    /// Something a physiotherapist or a doctor should look at.
+    static let getChecked = "stethoscope"
     static let muscleGroup = "figure.arms.open"
     static let note = "note.text"
     static let addNote = "note.text.badge.plus"
@@ -126,6 +135,10 @@ enum Symbol {
     static let reply = "arrowshape.turn.up.left"
     static let sendUp = "arrow.up"
     static let nudge = "hand.wave"
+    /// On a break, and back from it.
+    static let away = "moon"
+    static let backFromBreak = "sun.max"
+    static let quiet = "bell.slash"
     static let comment = "bubble"
     static let copy = "square.on.square"
     static let locked = "lock"
@@ -135,6 +148,8 @@ enum Symbol {
     static let sendPlan = "paperplane"
     static let inviteCode = "ticket"
     static let challenge = "flag.checkered"
+    /// Somebody asked who hasn't answered.
+    static let waiting = "hourglass"
     static let roadmap = "map"
     static let knowledgeBase = "lightbulb"
     static let tutorials = "graduationcap"
@@ -209,6 +224,7 @@ enum Symbol {
     /// Mini-sets, with a few breaths between.
     static let miniSets = "repeat"
     static let back = "chevron.left"
+    static let forward = "chevron.right"
     /// A figure put out of sight, and back in it.
     static let hidden = "eye.slash"
     static let shown = "eye"

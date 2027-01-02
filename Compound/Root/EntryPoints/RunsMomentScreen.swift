@@ -81,6 +81,7 @@ private final class RunsSample: PastRunsInteractor {
             Self.activity(.run, minutesAgo: 60, minutes: 33, meters: 6_200, climbed: 45, beats: 151, source: "Watch"),
             Self.activity(.run, minutesAgo: 59, minutes: 33, meters: 6_180, source: "Strava"),
             Self.activity(.ride, minutesAgo: 240, minutes: 62, meters: 32_400, climbed: 310, beats: 134, source: "Watch"),
+            Self.activity(.swim, minutesAgo: 330, minutes: 41, meters: 1_850, source: "Watch"),
             Self.activity(.lift, minutesAgo: 420, minutes: 51, beats: 112, source: "Watch"),
             Self.activity(.run, minutesAgo: 600, minutes: 26, meters: 4_800, climbed: 20, beats: 142, source: "Watch")
         ]

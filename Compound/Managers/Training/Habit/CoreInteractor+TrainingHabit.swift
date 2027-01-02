@@ -59,9 +59,6 @@ extension CoreInteractor: TrainingHabitReading {
 
     var trainingHabit: TrainingHabit? { privateUserSettings.trainingHabit }
 
-    /// Their reminders take the place of the older ones, so that one comes in a day at most.
-    var hasTrainingReminders: Bool { trainingHabit?.reminds == true }
-
     private func ownWorkouts(with finished: WorkoutSessionModel? = nil) -> [WorkoutSessionModel] {
         let others = workoutSessions.filter { $0.authorId == userId && $0.isFinishedWorkout && $0.id != finished?.id }
         return others + [finished].compactMap { $0 }
@@ -69,18 +66,21 @@ extension CoreInteractor: TrainingHabitReading {
 
     /// Asked on one of these, a day off needs no reason.
     private func isOnBreak(now: Date) -> Bool {
-        openLoggingBreak != nil || planBreakUntil.map { $0 > now } == true
+        remindersQuietUntil.map { $0 > now } == true || privateUserSettings.breakUntil(now: now) != nil
     }
 
     func trainingAgenda(now: Date) -> TrainingHabitAgenda? { trainingAgenda(now: now, with: nil) }
 
     private func trainingAgenda(now: Date, with finished: WorkoutSessionModel?) -> TrainingHabitAgenda? {
         guard let trainingHabit, !isOnBreak(now: now) else { return nil }
+        var memory = reminderStore?.trainingMemory ?? TrainingHabitAgenda.Memory()
+        // Nothing from before the day back was missed.
+        if let back = privateUserSettings.lastBreakEnd(by: now), back > memory.changedOn ?? .distantPast { memory.changedOn = back }
         return TrainingHabitAgenda(
             habit: trainingHabit,
             goal: currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
             workouts: ownWorkouts(with: finished).map(\.dateCreated),
-            memory: reminderStore?.trainingMemory ?? TrainingHabitAgenda.Memory(),
+            memory: memory,
             now: now
         )
     }
@@ -153,14 +153,38 @@ extension CoreInteractor: TrainingHabitReading {
 
     // MARK: - Reminders
 
+    /// A workout began: what asks for one today goes, on this phone and, by the time it began, on the server.
+    func noteWorkoutStarted() {
+        removeDeliveredNotifications(ids: LocalReminder.trainingIds)
+        Task {
+            try? await updatePrivateUserSettings { $0.workoutStartedAt = Date() }
+            await refreshTrainingReminders()
+        }
+    }
+
+    /// It was thrown away, so today may still be waiting for one.
+    func noteWorkoutDiscarded() {
+        Task {
+            guard activeSession == nil else { return }
+            if privateUserSettings.workoutStartedAt != nil {
+                try? await updatePrivateUserSettings { $0.workoutStartedAt = nil }
+            }
+            await refreshTrainingReminders()
+        }
+    }
+
     /// After a workout, a change to the days, or a new day. `finished` may not be saved yet.
     func refreshTrainingReminders(with finished: WorkoutSessionModel? = nil) async {
         let now = Date()
         var reminders: [LocalReminder] = []
-        if let agenda = trainingAgenda(now: now, with: finished), !agenda.reminders.isEmpty {
+        // On a break, those from the day back on.
+        if let agenda = trainingAgenda(now: breakUntil ?? now, with: finished), !agenda.reminders.isEmpty {
             let next = nextPlannedWorkout(with: finished)
             let filled = finished == nil ? WeekNote(streak: weeklyStreak, now: now)?.filledRun : nil
-            reminders = zip(LocalReminder.trainingIds, agenda.reminders).map { id, reminder in
+            // Never in the middle of one.
+            let isTraining = finished == nil && activeSession != nil
+            let due = agenda.reminders.filter { !isTraining || !Calendar.current.isDate($0.date, inSameDayAs: now) }
+            reminders = zip(LocalReminder.trainingIds, due).map { id, reminder in
                 let words = TrainingReminderWords(reminder.reason, habit: agenda.habit, next: next, filledRun: filled)
                 return LocalReminder(
                     id: id, title: words.title, body: words.body, date: reminder.date, tab: .today,

@@ -12,6 +12,9 @@
 //  doing C before B leaves B next. Only sessions finished after the block started count, so a new
 //  or repeated block starts empty whatever the calendar week or earlier history says.
 //
+//  A workout counts for the day it began, so one that ends after midnight is still that evening's and
+//  the new day's workout waits for nobody.
+//
 //  Rest days never hold the queue up. One is done once a rest-day session for it has arrived,
 //  either pre-logged by finishing the workout before it or ticked by the user, and skipped once a
 //  workout after it is done without it: the user trained through it.
@@ -44,6 +47,8 @@ enum MesocycleSchedule {
         let position: Int
         let dayPlan: WorkoutTemplateModel
         var state: SlotState
+        /// When what filled it began, which is the day it counts for.
+        fileprivate(set) var beganAt: Date?
 
         var id: String { "\(cycleIndex)-\(position)-\(dayPlan.id)" }
         var isRest: Bool { dayPlan.exercises.isEmpty }
@@ -126,6 +131,7 @@ enum MesocycleSchedule {
         for (session, endedAt) in counted(sessions, in: run) {
             guard let (cycle, position) = firstOpenSlot(for: session, in: cycles) else { continue }
             cycles[cycle][position].state = .done(sessionId: session.id, completedAt: endedAt)
+            cycles[cycle][position].beganAt = session.dateCreated
         }
         passOverAddedDays(&cycles)
         fillRestDays(&cycles, run: run, sessions: sessions, now: now)
@@ -168,10 +174,11 @@ enum MesocycleSchedule {
         for rest in rests {
             let fits = { (slot: Slot) in slot.isRest && slot.state == .open && slot.dayPlan.id == rest.workoutTemplateId }
             let anchor = slots.indices
-                .filter { !slots[$0].isRest && slots[$0].completedAt.map { $0 < rest.dateCreated } == true }
-                .max { (slots[$0].completedAt ?? .distantPast) < (slots[$1].completedAt ?? .distantPast) }
+                .filter { !slots[$0].isRest && slots[$0].beganAt.map { $0 < rest.dateCreated } == true }
+                .max { (slots[$0].beganAt ?? .distantPast) < (slots[$1].beganAt ?? .distantPast) }
             guard let index = slots.indices[(anchor.map { $0 + 1 } ?? 0)...].first(where: { fits(slots[$0]) }) else { continue }
             slots[index].state = .done(sessionId: rest.id, completedAt: rest.dateCreated)
+            slots[index].beganAt = rest.dateCreated
         }
 
         var workoutDoneLater = false
@@ -188,8 +195,8 @@ enum MesocycleSchedule {
         cycles = stride(from: 0, to: slots.count, by: width).map { Array(slots[$0..<$0 + width]) }
     }
 
-    /// Today's entry for the Today card, widget and App Intents: the workout finished today if
-    /// there is one, a rest day the mesocycle pre-completed for today, or else the next workout.
+    /// Today's entry for the Today card, widget and App Intents: the workout begun today and
+    /// finished, if there is one, a rest day the mesocycle pre-completed for today, or else the next workout.
     /// Nil when there is no mesocycle or the block is finished.
     static func todayItem(
         run: Run?,
@@ -203,7 +210,8 @@ enum MesocycleSchedule {
 
         let doneToday = progress.cycles.joined()
             .compactMap { slot -> (Slot, Date)? in
-                guard case .done(_, let completedAt) = slot.state, calendar.isDate(completedAt, inSameDayAs: today) else { return nil }
+                guard case .done(_, let completedAt) = slot.state, let beganAt = slot.beganAt,
+                      calendar.isDate(beganAt, inSameDayAs: today) else { return nil }
                 return (slot, completedAt)
             }
             // A workout over a rest day ticked the same day: the card shows what was trained.

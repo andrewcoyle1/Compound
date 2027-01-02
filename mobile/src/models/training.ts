@@ -146,6 +146,7 @@ export const workoutSession = model({
   gymProfileId: optional(string),
   isDeload: optional(boolean),
   isShort: optional(boolean),
+  isKeptPrivate: optional(boolean),
   hidden: optional(boolean),
 });
 

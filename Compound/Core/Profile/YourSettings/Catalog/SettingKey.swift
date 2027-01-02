@@ -57,7 +57,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
     case rest, restSound, restTap, lockScreen, screenOn, goesUpFirst, changeAsIGo, setStartsWith
     case brandedFoods, openFoodFacts, weekDay, straightToTarget, missedDays, foodBreak, fasting, weighIn
     case likes, comments, mentions, followers, nudges, shares, challenges
-    case streak, reminderHour, weeklyDigest, daysAway, meals, coachOn, coachReads
+    case streak, reminderHour, weeklyDigest, meals, coachOn, coachReads
 
     var id: String { rawValue }
 
@@ -67,7 +67,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .rest, .restSound, .restTap, .lockScreen, .screenOn, .goesUpFirst, .changeAsIGo, .setStartsWith: .train
         case .brandedFoods, .openFoodFacts, .weekDay, .straightToTarget, .missedDays, .foodBreak, .fasting, .weighIn: .eat
         case .likes, .comments, .mentions, .followers, .nudges, .shares, .challenges: .people
-        case .streak, .reminderHour, .weeklyDigest, .daysAway, .meals, .coachOn, .coachReads: .app
+        case .streak, .reminderHour, .weeklyDigest, .meals, .coachOn, .coachReads: .app
         }
     }
 
@@ -81,7 +81,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .brandedFoods, .openFoodFacts: .foodSearch
         case .weekDay, .straightToTarget, .missedDays, .foodBreak, .fasting, .weighIn: .week
         case .likes, .comments, .mentions, .followers, .nudges, .shares, .challenges: .friends
-        case .streak, .reminderHour, .weeklyDigest, .daysAway, .meals: .reminders
+        case .streak, .reminderHour, .weeklyDigest, .meals: .reminders
         case .coachOn, .coachReads: .coach
         }
     }
@@ -117,7 +117,6 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .streak: String(localized: "Streak reminder")
         case .reminderHour: String(localized: "Streak reminder, at")
         case .weeklyDigest: String(localized: "Sunday's summary")
-        case .daysAway: String(localized: "After a few days away")
         case .meals: String(localized: "Meal reminders")
         case .coachOn: String(localized: "The coach")
         case .coachReads: String(localized: "The coach can read your logs")
@@ -152,11 +151,10 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .followers: String(localized: "and people asking to follow")
         case .nudges: String(localized: "a friend saying: time to train")
         case .shares: String(localized: "workouts friends send you")
-        case .challenges: String(localized: "when one is finished")
+        case .challenges: String(localized: "when you're asked into one or a group, or finish one")
         case .streak: String(localized: "only on a day this week's goal needs")
         case .reminderHour: String(localized: "the time of day it comes")
         case .weeklyDigest: String(localized: "your week, on Sunday evening")
-        case .daysAway: String(localized: "after 1, 3 and 5 days")
         case .meals: String(localized: "at breakfast, lunch and dinner")
         case .coachOn: String(localized: "off means it isn't offered anywhere")
         case .coachReads: String(localized: "only when you ask it something")
@@ -194,7 +192,6 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .streak: Symbol.streak
         case .reminderHour: Symbol.duration
         case .weeklyDigest: Symbol.week
-        case .daysAway: Symbol.history
         case .meals: Symbol.meal
         case .coachOn: Symbol.coach
         case .coachReads: Symbol.shown

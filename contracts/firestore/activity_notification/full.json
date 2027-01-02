@@ -7,6 +7,7 @@
   "date_created": {
     "$timestamp": "2026-10-14T10:00:00.250Z"
   },
+  "group_id": "group_contract_full",
   "is_read": false,
   "is_reply": true,
   "session_author_id": "user_contract_friend",

@@ -63,6 +63,9 @@ abstract final class WorkoutSessionModelKeys {
   /// `is_short`.
   static const isShort = 'is_short';
 
+  /// `is_kept_private`.
+  static const isKeptPrivate = 'is_kept_private';
+
   /// `hidden`: set only by report moderation.
   static const hidden = 'hidden';
 
@@ -87,6 +90,7 @@ abstract final class WorkoutSessionModelKeys {
     gymProfileId,
     isDeload,
     isShort,
+    isKeptPrivate,
     hidden,
   ];
 }
@@ -151,6 +155,9 @@ class const WorkoutSessionModel({
   /// Whether it was the ten-minute version of its workout.
   final bool? isShort,
 
+  /// Whether its author keeps it to themselves.
+  final bool? isKeptPrivate,
+
   /// Set by report moderation; the feed then shows it only to its author.
   final bool? hidden,
 }) {
@@ -194,6 +201,7 @@ class const WorkoutSessionModel({
     gymProfileId: data[WorkoutSessionModelKeys.gymProfileId] as String?,
     isDeload: data[WorkoutSessionModelKeys.isDeload] as bool?,
     isShort: data[WorkoutSessionModelKeys.isShort] as bool?,
+    isKeptPrivate: data[WorkoutSessionModelKeys.isKeptPrivate] as bool?,
     hidden: data[WorkoutSessionModelKeys.hidden] as bool?,
   );
 
@@ -220,6 +228,7 @@ class const WorkoutSessionModel({
     WorkoutSessionModelKeys.gymProfileId: ?gymProfileId,
     WorkoutSessionModelKeys.isDeload: ?isDeload,
     WorkoutSessionModelKeys.isShort: ?isShort,
+    WorkoutSessionModelKeys.isKeptPrivate: ?isKeptPrivate,
     WorkoutSessionModelKeys.hidden: ?hidden,
   };
 }

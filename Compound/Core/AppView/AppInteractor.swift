@@ -21,6 +21,7 @@ protocol AppInteractor: GlobalInteractor {
     func saveUserFCMToken(token: String) async throws
     func applyLocalReminderSettings() async
     func syncAllRemoteDataIfLoggedIn() async
+    func hears(_ userId: String) -> Bool
     func refreshWidgetSnapshot(weeklyGoal: Int?)
 }
 

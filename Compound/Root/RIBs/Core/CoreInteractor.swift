@@ -68,14 +68,17 @@ struct CoreInteractor: GlobalInteractor {
     let shareManager: ShareManager
     // MARK: - Challenges
     let challengeManager: ChallengeManager
+    let friendStatusManager: FriendStatusManager
+    let groupManager: GroupManager
     // MARK: - Invites
     let inviteManager: InviteManager
     // MARK: - ProgressPhotos
     let progressPhotoManager: ProgressPhotoManager
+    let trainingPlanManager: TrainingPlanManager
     /// Shared by every copy of this struct, as the managers are.
     let remembered = RememberedFigures()
 
-    // One line for each manager there is.
+    // One line for each manager, as in `Dependencies.init`.
     // swiftlint:disable:next function_body_length
     init(container: DependencyContainer) {
         // Safe: Dependencies registers every one of these for every BuildConfiguration.
@@ -125,16 +128,18 @@ struct CoreInteractor: GlobalInteractor {
         self.dataPermissionManager = container.resolve(DataPermissionManager.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!
 
-        self.hapticManager = container.resolve(HapticManager.self)!
-        self.soundEffectManager = container.resolve(SoundEffectManager.self)!
+        (self.hapticManager, self.soundEffectManager) = (container.resolve(HapticManager.self)!, container.resolve(SoundEffectManager.self)!)
         // MARK: - Sharing
         self.shareManager = container.resolve(ShareManager.self)!
         // MARK: - Challenges
         self.challengeManager = container.resolve(ChallengeManager.self)!
+        self.friendStatusManager = container.resolve(FriendStatusManager.self)!
+        self.groupManager = container.resolve(GroupManager.self)!
         // MARK: - Invites
         self.inviteManager = container.resolve(InviteManager.self)!
         // MARK: - ProgressPhotos
         self.progressPhotoManager = container.resolve(ProgressPhotoManager.self)!
+        self.trainingPlanManager = container.resolve(TrainingPlanManager.self)!
     }
 
     // MARK: Shared
@@ -179,6 +184,7 @@ struct CoreInteractor: GlobalInteractor {
         async let mealLogSignIn: () = mealLogManager.signIn(userId: user.uid, importSince: user.creationDate)
         async let bodyMeasurementsSignIn: () = bodyMeasurementsManager.signIn(userId: user.uid)
         async let goalSignIn: () = goalManager.signIn(userId: user.uid, goalId: signedInUser?.submittedCurrentGoalId)
+        async let trainingPlanSignIn: () = trainingPlanManager.signIn()
 
         try await workoutSettingsSignIn
         try await foodLogSettingsSignIn
@@ -201,6 +207,7 @@ struct CoreInteractor: GlobalInteractor {
         await foodsSignIn
         await mealLogSignIn
         await bodyMeasurementsSignIn
+        await trainingPlanSignIn
         LaunchClock.mark(.listening)
 
         // Seed system content after all sync engines have started listening,
@@ -331,6 +338,7 @@ struct CoreInteractor: GlobalInteractor {
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {
         let session = try await plannedSession(for: template, in: mesocycleId, microcycleIndex: microcycleIndex)
         try self.updateActiveSession(session)
+        noteWorkoutStarted()
         #if !targetEnvironment(macCatalyst)
         hkWorkoutManager.startWorkout(workout: session)
         ensureLiveActivity(session: session)
@@ -419,6 +427,7 @@ struct CoreInteractor: GlobalInteractor {
         guard let userId = self.userId else { throw CoreError.noCurrentUser }
         let session = WorkoutSessionModel(authorId: userId, name: "Workout", dateCreated: .now, exercises: [])
         try self.updateActiveSession(session)
+        noteWorkoutStarted()
         #if !targetEnvironment(macCatalyst)
         hkWorkoutManager.startWorkout(workout: session)
         ensureLiveActivity(session: session)
@@ -427,6 +436,7 @@ struct CoreInteractor: GlobalInteractor {
 
     func deleteActiveSession() throws {
         try workoutSessionManager.deleteActiveSession()
+        noteWorkoutDiscarded()
 #if !targetEnvironment(macCatalyst)
         hkWorkoutManager.discardWorkout()
         #endif

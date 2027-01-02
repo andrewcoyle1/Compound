@@ -263,7 +263,18 @@ final _models =
     };
 
 /// Only the SwiftUI app reads and writes these; this app is deprecated.
-const _swiftOnly = {'workout_notes'};
+const _swiftOnly = {
+  'cardio_session',
+  'friend_status',
+  'group',
+  'group_week',
+  'plan_week',
+  'training_plan',
+  'workout_notes',
+};
+
+/// Notifications this app leaves out, as it does any type it doesn't know.
+const _swiftOnlyActivity = ['challenge_invited', 'group_invited'];
 
 final _root = Directory('../../../contracts/firestore');
 
@@ -395,7 +406,7 @@ void main() {
         'ExpenditureAlgorithmVersion': raw(ExpenditureAlgorithmVersion.values),
         'FollowRequestStatus': raw(FollowRequestStatus.values),
         'ShareStatus': raw(ShareStatus.values),
-        'ActivityType': raw(ActivityType.values),
+        'ActivityType': [...raw(ActivityType.values), ..._swiftOnlyActivity],
         'ReportContentType': raw(ReportContentType.values),
         'ReportReason': raw(ReportReason.values),
         'CoachMessageRole': raw(CoachMessageRole.values),

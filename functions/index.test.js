@@ -5,6 +5,7 @@ import {
     buildActivityPush, buildFollowAcceptedNotification, foodItems, labelPer100, newlyBlockedIds, normaliseName,
     planFollowAccepted, pushRecipientSettings, requireAuth, userDisplayName,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
+    deviceTokens, messagesForDevices, planDeadTokens, newlyAsked, planAsking,
     buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, isNudgeOnCooldown,
     isStreakReminderDue, isWeeklyDigestDue, localTime, INTERRUPTION_LEVELS, formatLocKey, streakWeek,
     SOCIAL_PUSH_PREFERENCE_KEYS as SOCIAL_PUSH_PREFERENCE_KEYS_FOR_LEVELS, sessionPageContent, offProductToFood,
@@ -71,11 +72,12 @@ test("every callable enforces App Check and requires auth", () => {
     assert.match(src, /const CALLABLE_OPTIONS = \{[^}]*enforceAppCheck: true/);
     const callables = [...src.matchAll(/export const (\w+) = onCall\(([^,]+),\s*async \(request(?:, response)?\) => \{\s*([^\n]*)/g)];
     assert.match(src, /const STRAVA_CALLABLE_OPTIONS = \{ \.\.\.CALLABLE_OPTIONS,/);
+    assert.match(src, /const ESTIMATE_CALLABLE_OPTIONS = \{ \.\.\.CALLABLE_OPTIONS,/);
     assert.match(src, /const COACH_CALLABLE_OPTIONS = \{\s*\.\.\.CALLABLE_OPTIONS,/);
     assert.equal((src.match(/= onCall\(/g) ?? []).length, callables.length, "every onCall is in the shape this test reads");
     assert.equal(callables.length, 12, "expected twelve callables");
     for (const [, name, options, firstLine] of callables) {
-        assert.match(options.trim(), /^(STRAVA_|COACH_)?CALLABLE_OPTIONS$/, `${name} must use CALLABLE_OPTIONS`);
+        assert.match(options.trim(), /^(STRAVA_|COACH_|ESTIMATE_)?CALLABLE_OPTIONS$/, `${name} must use CALLABLE_OPTIONS`);
         assert.match(firstLine, /requireAuth\(request\)/, `${name} must call requireAuth first`);
     }
 });
@@ -96,7 +98,7 @@ test("buildActivityPush sends each social type as a catalog key and routes the t
     assert.equal(like.token, "tok");
     assert.deepEqual(like.notification, { body: "Jane liked your workout" });
     assert.deepEqual(like.apns.payload.aps.alert, { body: "Jane liked your workout", locKey: "%@ liked your workout", locArgs: ["Jane"] });
-    assert.deepEqual(like.data, { tab: "dashboard", type: "like", session_id: "s1", session_author_id: "u1", actor_id: "a1" });
+    assert.deepEqual(like.data, { tab: "dashboard", type: "like", session_id: "s1", session_author_id: "u1", actor_id: "a1", share_id: "", challenge_id: "", group_id: "" });
 
     const comment = buildActivityPush({ type: "comment", actor_name: "Jane", comment_text: "Nice!" }, recipient);
     assert.deepEqual(comment.notification, { body: 'Jane commented: "Nice!"' });
@@ -165,7 +167,7 @@ test("pushRecipientSettings reads the private doc first and falls back to the us
 
     // Not migrated yet: everything comes from the user doc, and nothing else is copied over.
     assert.deepEqual(pushRecipientSettings(undefined, legacy), {
-        fcm_token: "old", social_push_likes: false, social_push_comments: false, social_push_follows: undefined,
+        fcm_token: "old", fcm_tokens: undefined, muted_user_ids: undefined, social_push_likes: false, social_push_comments: false, social_push_follows: undefined,
         social_push_nudges: undefined, social_push_mentions: undefined, social_push_shares: undefined, social_push_challenges: undefined,
     });
 
@@ -185,7 +187,7 @@ test("pushRecipientSettings reads the private doc first and falls back to the us
 test("buildActivityPush turns a nudge into a push with no session behind it", () => {
     const nudge = buildActivityPush({ type: "nudge", actor_name: "Jane", actor_id: "a1" }, { fcm_token: "tok" });
     assert.deepEqual(nudge.notification, { body: "Jane nudged you to train" });
-    assert.deepEqual(nudge.data, { tab: "dashboard", type: "nudge", session_id: "", session_author_id: "", actor_id: "a1" });
+    assert.deepEqual(nudge.data, { tab: "dashboard", type: "nudge", session_id: "", session_author_id: "", actor_id: "a1", share_id: "", challenge_id: "", group_id: "" });
 });
 
 test("planFollowAccepted acts only when a request has just become accepted", () => {
@@ -246,7 +248,7 @@ test("buildFollowRequestPush asks the target, routes to notifications and respec
     assert.deepEqual(push.notification, { body: "Jane wants to follow you" });
     assert.equal(push.apns.payload.aps.badge, 1);
     assert.equal(buildFollowRequestPush(request, { fcm_token: "tok" }, {}, 4).apns.payload.aps.badge, 4);
-    assert.deepEqual(push.data, { tab: "dashboard", type: "follow_request", session_id: "", session_author_id: "", actor_id: "r1" });
+    assert.deepEqual(push.data, { tab: "dashboard", type: "follow_request", session_id: "", session_author_id: "", actor_id: "r1", share_id: "", challenge_id: "", group_id: "" });
     assert.equal(buildFollowRequestPush({ ...request, requester_name: undefined }, { fcm_token: "tok" }).notification.body, "Someone wants to follow you");
 
     assert.equal(buildFollowRequestPush(request, { fcm_token: "tok", social_push_follows: false }, {}), null);
@@ -359,8 +361,8 @@ test("buildStreakReminderPush fires when the weekly streak needs a session today
 
     // Four owed, four days left: every day is needed, starting today.
     const push = buildStreakReminderPush(settings(), now);
-    assert.deepEqual(push.notification, { title: "Streak at Risk", body: "4 more sessions this week keep your 6-week streak." });
-    assert.equal(push.apns.payload.aps.alert.titleLocKey, "Streak at Risk");
+    assert.deepEqual(push.notification, { title: "Your Week", body: "4 more sessions this week keep your 6-week streak." });
+    assert.equal(push.apns.payload.aps.alert.titleLocKey, "Your Week");
     assert.equal(push.apns.payload.aps.alert.locKey, "%@ more sessions this week keep your %@-week streak.");
     assert.deepEqual(push.data, { tab: "training", type: "streakReminder" });
     assert.equal(push.token, "tok");
@@ -378,31 +380,43 @@ test("buildStreakReminderPush fires when the weekly streak needs a session today
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 2 }), now), null);
     // More owed than days left: already gone, so nothing to promise.
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 0 }), now), null);
+    // A week with a break in it can't end the streak, even once the break is over.
+    const away = (from, until) => settings({ training_breaks: [{ from: new Date(from), until: new Date(until) }] });
+    assert.equal(buildStreakReminderPush(away("2026-01-11T13:00:00Z", "2026-01-13T13:00:00Z"), now), null);
+    assert.equal(buildStreakReminderPush(away("2026-01-14T13:00:00Z", "2026-01-30T13:00:00Z"), now), null);
+    assert.ok(buildStreakReminderPush(away("2026-01-01T13:00:00Z", "2026-01-11T13:00:00Z"), now), "back before the week began");
     // Goal met, no streak, nothing stored, or not the reminder hour.
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 5 }), now), null);
+    // A spare week held fills a short one, so nothing is lost by stopping.
+    assert.equal(buildStreakReminderPush(settings({ week_spares: 1 }), now), null);
+    assert.ok(buildStreakReminderPush(settings({ week_spares: 0 }), now));
+    // In the middle of today's workout; one thrown away three hours ago no longer counts.
+    assert.equal(buildStreakReminderPush(settings({ workout_started_at: new Date(now.getTime() - 20 * 60_000) }), now), null);
+    assert.ok(buildStreakReminderPush(settings({ workout_started_at: new Date(now.getTime() - 3 * 60 * 60_000) }), now));
+    // A phone that is off gets it within three hours or not at all.
+    assert.equal(push.apns.headers["apns-expiration"], String(now.getTime() / 1000 + 3 * 60 * 60));
     assert.equal(buildStreakReminderPush(settings({ week_streak: 0 }), now), null);
     assert.equal(buildStreakReminderPush(settings({ week_ends_at: undefined }), now), null);
     assert.equal(buildStreakReminderPush(settings(), new Date("2026-01-15T09:00:00Z")), null);
 });
 
-test("streakWeek rolls into a week the app has not been opened in only if the stored week was met", () => {
-    const weekEnd = new Date("2026-01-18T13:00:00Z");
-    const nextThursday = new Date("2026-01-22T08:00:00Z");
-    // The stored week met its goal of 4: the streak carries into the next, with four days left.
-    assert.deepEqual(streakWeek({ week_streak: 3, week_sessions: 4, week_goal: 4, week_ends_at: weekEnd }, nextThursday),
-        { weeks: 3, remaining: 4, daysLeft: 4 });
-    // It did not: the streak ended with it.
-    assert.equal(streakWeek({ week_streak: 3, week_sessions: 2, week_goal: 4, week_ends_at: weekEnd }, nextThursday), null);
-    // More than a week stale: nothing is known.
-    assert.equal(streakWeek({ week_streak: 3, week_sessions: 4, week_goal: 4, week_ends_at: weekEnd }, new Date("2026-01-29T08:00:00Z")), null);
+test("streakWeek says nothing of a week with nothing in it, which never ends a streak", () => {
+    const week = { week_streak: 3, week_sessions: 1, week_goal: 4, week_ends_at: new Date("2026-01-18T13:00:00Z") };
+    const friday = new Date("2026-01-16T08:00:00Z");
+    assert.deepEqual(streakWeek(week, friday), { weeks: 3, remaining: 3, daysLeft: 3 });
+    assert.equal(streakWeek({ ...week, week_sessions: 0 }, friday), null);
+    // The week after, with the app not opened since: nothing is logged in it, as far as anyone knows.
+    assert.equal(streakWeek({ ...week, week_sessions: 4 }, new Date("2026-01-22T08:00:00Z")), null);
 });
 
 test("the weekly digest is due at 18:00 on Sunday local time only", () => {
-    const settings = { fcm_token: "tok", timezone: "America/Los_Angeles" };
+    const settings = { fcm_token: "tok", timezone: "America/Los_Angeles", social_push_weekly_digest: true };
     assert.equal(isWeeklyDigestDue(settings, new Date("2026-01-19T02:00:00Z")), true); // Sun 18:00 PST
     assert.equal(isWeeklyDigestDue(settings, new Date("2026-07-20T01:00:00Z")), true); // Sun 18:00 PDT
     assert.equal(isWeeklyDigestDue(settings, new Date("2026-01-18T18:00:00Z")), false); // Sun 10:00 PST
-    assert.equal(isWeeklyDigestDue({ fcm_token: "tok", timezone: "Europe/London" }, new Date("2026-01-17T18:00:00Z")), false); // Saturday
+    assert.equal(isWeeklyDigestDue({ ...settings, timezone: "Europe/London" }, new Date("2026-01-17T18:00:00Z")), false); // Saturday
+    // Changed: absent used to mean on. It is now off until the person says yes.
+    assert.equal(isWeeklyDigestDue({ fcm_token: "tok", timezone: "America/Los_Angeles" }, new Date("2026-01-19T02:00:00Z")), false);
     assert.equal(isWeeklyDigestDue({ ...settings, social_push_weekly_digest: false }, new Date("2026-01-19T02:00:00Z")), false);
 });
 
@@ -418,6 +432,7 @@ test("the digest counts real sessions and needs someone followed", () => {
     assert.equal(buildWeeklyDigestPush({ fcm_token: "tok" }, { mine: 1, circle: 0, followingCount: 1 }).notification.body,
         "Workouts this week: you 1, your circle 0.");
     assert.equal(buildWeeklyDigestPush({ fcm_token: "tok" }, { mine: 3, circle: 0, followingCount: 0 }), null);
+    assert.equal(buildWeeklyDigestPush({ fcm_token: "tok" }, { mine: 0, circle: 0, followingCount: 2 }), null);
     assert.equal(buildWeeklyDigestPush({}, { mine: 3, circle: 1, followingCount: 1 }), null);
 });
 
@@ -768,7 +783,7 @@ test("sessionPage: user text is escaped and non-https avatars are dropped", asyn
 test("likes and the weekly digest are passive; comments, mentions, follows, nudges and shares are active", () => {
     const level = (type) => buildActivityPush({ type, actor_name: "Jane" }, { fcm_token: "tok" }).apns.payload.aps["interruption-level"];
     assert.equal(level("like"), "passive");
-    for (const type of ["comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share"]) {
+    for (const type of ["comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share", "challenge_invited"]) {
         assert.equal(level(type), "active", type);
     }
     // Every type that can push states a level.
@@ -956,7 +971,7 @@ test("stravaWebhook answers Strava's challenge only with the verify token, and r
 // ---------------------------------------------------------------------------
 
 import {
-    AI_BURST_LIMIT, AI_DAILY_LIMITS, AI_INPUT_LIMITS, PUBLIC_PROFILE_FIELDS, actorCorrection, aiInput, optionalAiInput, languageName, isTrustedReporter, planAiUsage,
+    AI_BURST_LIMIT, AI_DAILY_LIMITS, AI_INPUT_LIMITS, FREE_DAILY_ESTIMATES, PUBLIC_PROFILE_FIELDS, actorCorrection, aiInput, optionalAiInput, languageName, isTrustedReporter, planAiUsage,
     publicProfile, publicProfileChanged,
 } from "./lib.js";
 
@@ -998,6 +1013,23 @@ test("planAiUsage counts each function by day and everything by minute", () => {
     const burst = { day: "2026-12-31", counts: {}, recent: Array(AI_BURST_LIMIT).fill(nowMs - 1000) };
     assert.equal(planAiUsage(burst, "foodAnalyze", nowMs).reason, "burst");
     assert.equal(planAiUsage(burst, "foodAnalyze", nowMs + 60_000).allowed, true);
+});
+
+test("a free user's meal estimates share one allowance a day, in the user's own day", () => {
+    const nowMs = Date.UTC(2026, 11, 31, 12);
+    const free = { today: "2026-12-31", subscriber: false };
+    let usage;
+    for (const name of ["foodAnalyze", "mealDescribe", "foodAnalyze"]) usage = planAiUsage(usage, name, nowMs, free).next;
+    assert.deepEqual(usage.estimates, { day: "2026-12-31", count: FREE_DAILY_ESTIMATES });
+    assert.deepEqual(planAiUsage(usage, "mealDescribe", nowMs, free), { allowed: false, reason: "free", limit: 3 });
+    assert.equal(planAiUsage(usage, "mealDescribe", nowMs, { ...free, subscriber: true }).allowed, true);
+    assert.deepEqual(planAiUsage(usage, "mealDescribe", nowMs, { ...free, today: "2027-01-01" }).next.estimates, { day: "2027-01-01", count: 1 });
+    assert.equal(planAiUsage(usage, "mealDescribe", nowMs, { ...free, today: "2026-12-30" }).reason, "free", "a day gone back to");
+    // A label isn't an estimate, and reading one forgets none.
+    assert.deepEqual(planAiUsage(usage, "nutritionLabelAnalyze", nowMs).next.estimates, usage.estimates);
+    // The ceiling holds for a subscriber too.
+    const full = { day: "2026-12-31", counts: { foodAnalyze: AI_DAILY_LIMITS.foodAnalyze }, recent: [] };
+    assert.equal(planAiUsage(full, "foodAnalyze", nowMs, { ...free, subscriber: true }).reason, "quota");
 });
 
 test("optionalAiInput may be left out, and is held to its limit when it isn't", () => {
@@ -1080,4 +1112,77 @@ describe("isUnusedGuest", () => {
         for (const account of [undefined, {}, { providerData: [] }, { metadata: { creationTime: ago(900) } },
             guest({ creationTime: null }), guest({ lastRefreshTime: "soon" })]) assert.equal(isUnusedGuest(account, now), false);
     });
+});
+
+// ---------------------------------------------------------------------------
+// Devices, mutes, expiry and people with no name (notifications review, 1 Jan 2027)
+// ---------------------------------------------------------------------------
+
+test("every device of an account gets the message once, and the older single field still counts", () => {
+    assert.deepEqual(deviceTokens({ fcm_token: "phone", fcm_tokens: ["phone", "pad", "", null] }), ["phone", "pad"]);
+    assert.deepEqual(deviceTokens({ fcm_token: "phone" }), ["phone"]);
+    assert.deepEqual(deviceTokens({ fcm_token: null, fcm_tokens: ["pad"] }), ["pad"]);
+    assert.deepEqual(deviceTokens(undefined), []);
+    const settings = { fcm_token: "phone", fcm_tokens: ["pad"] };
+    const push = buildActivityPush({ type: "like", actor_name: "Jane" }, settings);
+    assert.deepEqual(messagesForDevices(push, settings).map((m) => [m.token, m.notification.body]),
+        [["phone", "Jane liked your workout"], ["pad", "Jane liked your workout"]]);
+    assert.deepEqual(messagesForDevices(null, settings), []);
+});
+
+test("planDeadTokens takes out only the tokens that died", () => {
+    assert.deepEqual(planDeadTokens({ fcm_token: "a", fcm_tokens: ["a", "b"] }, ["a"]), { fcm_token: null, fcm_tokens: ["b"] });
+    assert.deepEqual(planDeadTokens({ fcm_token: "new", fcm_tokens: ["a", "new"] }, ["a"]), { fcm_tokens: ["new"] });
+    assert.equal(planDeadTokens({ fcm_token: "new" }, ["a"]), null);
+    assert.equal(planDeadTokens(undefined, ["a"]), null);
+});
+
+test("someone muted sends no push, and a mute never hides the reader's own", () => {
+    const settings = { fcm_token: "tok", muted_user_ids: ["m"] };
+    for (const type of ["like", "comment", "nudge"]) assert.equal(buildActivityPush({ type, actor_id: "m" }, settings), null, type);
+    assert.ok(buildActivityPush({ type: "like", actor_id: "other" }, settings));
+});
+
+test("a person with no name gets a key that can be translated", () => {
+    const alert = (notification) => buildActivityPush(notification, { fcm_token: "tok" }).apns.payload.aps.alert;
+    assert.deepEqual(alert({ type: "like", actor_name: "Someone" }), { body: "Someone liked your workout", locKey: "Someone liked your workout", locArgs: [] });
+    const comment = alert({ type: "comment", comment_text: "Nice" });
+    assert.equal(comment.locKey, 'Someone commented: "%@"');
+    assert.deepEqual(comment.locArgs, ["Nice"]);
+});
+
+test("a share says what was shared, and being asked into a challenge says by whom", () => {
+    const body = (notification) => buildActivityPush({ actor_name: "Jane", ...notification }, { fcm_token: "tok" }).notification.body;
+    assert.equal(body({ type: "share", comment_text: "Push Day" }), 'Jane shared "Push Day"');
+    assert.equal(body({ type: "share" }), "Jane shared a workout");
+    assert.equal(body({ type: "challenge_invited" }), "Jane asks you to join a challenge");
+    assert.equal(body({ type: "group_invited" }), "Jane asks you to join a group");
+    const push = buildActivityPush({ type: "share", share_id: "sh" }, { fcm_token: "tok" });
+    assert.equal(push.data.share_id, "sh");
+    assert.equal(buildActivityPush({ type: "challenge_invited", challenge_id: "c" }, { fcm_token: "tok", social_push_challenges: false }), null);
+});
+
+test("pushes about one workout stack, and every push says when it is too late", () => {
+    const now = new Date("2027-01-01T12:00:00Z");
+    const push = (notification) => buildActivityPush(notification, { fcm_token: "tok" }, 1, now);
+    const like = push({ type: "like", session_id: "s1" });
+    assert.equal(like.apns.payload.aps["thread-id"], "workout_s1");
+    assert.equal(push({ type: "comment", session_id: "s1" }).apns.payload.aps["thread-id"], "workout_s1");
+    assert.equal(push({ type: "follow" }).apns.payload.aps["thread-id"], "follow");
+    assert.equal(like.apns.payload.aps.category, "social_like");
+    assert.equal(like.apns.headers["apns-expiration"], String(now.getTime() / 1000 + 7 * 86_400));
+    assert.equal(push({ type: "nudge" }).apns.headers["apns-expiration"], String(now.getTime() / 1000 + 86_400));
+    assert.equal(buildWeeklyDigestPush({ fcm_token: "tok" }, { mine: 1, circle: 0, followingCount: 1 }, now).apns.headers["apns-expiration"],
+        String(now.getTime() / 1000 + 86_400));
+});
+
+test("newlyAsked finds who a write puts in or asks, and planAsking asks only the owner's followers", () => {
+    const asking = newlyAsked(undefined, { owner_id: "o", member_ids: ["o", "a"], invited_ids: ["b", "x"] });
+    assert.deepEqual(asking, { put: ["a"], people: ["a", "b", "x"] });
+    assert.deepEqual(planAsking(asking, { member_ids: ["o", "a"], invited_ids: ["b", "x"] }, ["a", "b"]),
+        { member_ids: ["o"], invited_ids: ["a", "b"], invited: ["a", "b"] });
+    // Since taken back by the owner.
+    assert.deepEqual(planAsking(asking, { member_ids: ["o"] }, ["a", "b"]), { member_ids: ["o"], invited_ids: [], invited: [] });
+    assert.equal(newlyAsked({ member_ids: ["o"], invited_ids: ["a"] }, { owner_id: "o", member_ids: ["o", "a"], invited_ids: [] }), null);
+    assert.equal(newlyAsked({ member_ids: ["o", "a"] }, { owner_id: "o", member_ids: ["o", "a"] }), null);
 });

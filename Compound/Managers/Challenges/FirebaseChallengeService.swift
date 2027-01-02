@@ -14,9 +14,15 @@ final class FirebaseChallengeService: ChallengeService {
     }
 
     func fetchChallenges(userId: String) async throws -> [ChallengeModel] {
-        let snapshot = try await collection
-            .whereField(ChallengeModel.CodingKeys.memberIds.rawValue, arrayContains: userId)
-            .getDocuments()
+        try await challenges(where: .memberIds, contains: userId)
+    }
+
+    func fetchInvitations(userId: String) async throws -> [ChallengeModel] {
+        try await challenges(where: .invitedIds, contains: userId)
+    }
+
+    private func challenges(where key: ChallengeModel.CodingKeys, contains userId: String) async throws -> [ChallengeModel] {
+        let snapshot = try await collection.whereField(key.rawValue, arrayContains: userId).getDocuments()
         return snapshot.documents.compactMap { try? $0.data(as: ChallengeModel.self) }
     }
 
@@ -24,12 +30,12 @@ final class FirebaseChallengeService: ChallengeService {
         try await collection.document(id).getDocument(as: ChallengeModel.self)
     }
 
-    func fetchProgress(challengeId: String) async throws -> [String: Int] {
+    func fetchProgress(challengeId: String) async throws -> [String: ChallengeProgressModel] {
         let snapshot = try await collection.document(challengeId).collection("progress").getDocuments()
-        var result: [String: Int] = [:]
+        var result: [String: ChallengeProgressModel] = [:]
         for document in snapshot.documents {
             if let progress = try? document.data(as: ChallengeProgressModel.self) {
-                result[document.documentID] = progress.sessions
+                result[document.documentID] = progress
             }
         }
         return result
@@ -38,6 +44,14 @@ final class FirebaseChallengeService: ChallengeService {
     func createChallenge(_ challenge: ChallengeModel) async throws {
         let data = try Firestore.Encoder().encode(challenge)
         collection.document(challenge.id).queueSet(data)
+    }
+
+    /// The one change the rules let somebody asked make: their own name from one list to the other.
+    func joinChallenge(id: String, userId: String) async throws {
+        collection.document(id).queueUpdate([
+            ChallengeModel.CodingKeys.memberIds.rawValue: FieldValue.arrayUnion([userId]),
+            ChallengeModel.CodingKeys.invitedIds.rawValue: FieldValue.arrayRemove([userId])
+        ])
     }
 
     func leaveChallenge(id: String, userId: String) async throws {

@@ -164,9 +164,21 @@ class NotificationsPresenter {
     /// behind a loading modal for what is just a read.
     private(set) var loadingNotificationId: String?
 
+    /// Somebody already in it goes to the group itself, on Social under this sheet.
+    private func openGroup(id: String) async throws {
+        let group = try await interactor.fetchGroup(id: id)
+        if let readerId = interactor.currentUser?.userId, group.memberIds.contains(readerId) {
+            router.dismissScreen()
+            DeepLink.group(id: id).post()
+        } else {
+            router.showGroupInvitationView(delegate: GroupInvitationDelegate(group: group))
+        }
+    }
+
     /// A like, comment or mention opens the session it is about — a comment or mention with its
     /// thread on top — a follow, an accepted request or a nudge opens the other person's profile, and
-    /// a share opens the shared template or mesocycle, and a finished challenge opens its standings.
+    /// a share opens the shared template or mesocycle, and a challenge opens its standings,
+    /// or the question whether to join it, as a group does.
     func onNotificationPressed(_ notification: ActivityNotificationModel) {
         interactor.trackEvent(event: Event.notificationPressed(type: notification.type))
         loadingNotificationId = notification.id
@@ -189,10 +201,12 @@ class NotificationsPresenter {
                     }
                 case .share:
                     let share = try await interactor.fetchShare(id: notification.shareId ?? "")
-                    router.showSharedItemView(delegate: SharedItemDelegate(share: share, senderName: notification.actorName, isPushed: true))
-                case .challengeComplete:
+                    router.showSharedItemView(delegate: SharedItemDelegate(share: share, senderName: notification.actorDisplayName, isPushed: true))
+                case .challengeComplete, .challengeAdded, .challengeInvited:
                     let challenge = try await interactor.fetchChallenge(id: notification.challengeId ?? "")
                     router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: challenge))
+                case .groupInvited:
+                    try await openGroup(id: notification.groupId ?? "")
                 }
             } catch {
                 interactor.trackEvent(event: Event.openNotificationFail(type: notification.type, error: error))
@@ -219,7 +233,7 @@ class NotificationsPresenter {
         switch notification.type {
         case .like, .comment, .mention: ownerId = notification.sessionAuthorId
         case .share: ownerId = notification.actorId
-        case .follow, .followAccepted, .nudge, .challengeComplete: return false
+        case .follow, .followAccepted, .nudge, .challengeComplete, .challengeAdded, .challengeInvited, .groupInvited: return false
         }
         guard ownerId != interactor.currentUser?.userId else {
             router.showGoneView(delegate: GoneDelegate())

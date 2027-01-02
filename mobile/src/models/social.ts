@@ -4,11 +4,14 @@ import { mesocycle, workoutTemplate } from './training';
 /** Friends, circles and the coach's chats (`social.dart`, `circle.dart` and `coach_chat.dart` in `compound_models`). */
 
 export const followRequestStatus = oneOf(['pending', 'accepted', 'declined']);
-export const activityType = oneOf(['like', 'comment', 'follow', 'nudge', 'mention', 'followAccepted', 'share', 'challenge_complete']);
+export const activityType = oneOf(['like', 'comment', 'follow', 'nudge', 'mention', 'followAccepted', 'share', 'challenge_complete', 'challenge_added']);
 export const reportContentType = oneOf(['comment', 'session', 'user']);
 export const reportReason = oneOf(['spam', 'harassment', 'inappropriate', 'other']);
 export const shareStatus = oneOf(['pending', 'accepted', 'dismissed']);
 export const coachMessageRole = oneOf(['user', 'assistant']);
+
+/** What someone tells the people who may see their workouts: `users/{uid}/shared/status`. */
+export const friendStatus = model({ awayUntil: optional(date) });
 
 export const followRequest = model({
   requesterId: string,
@@ -35,6 +38,7 @@ export const activityNotification = model({
   shareId: lenient(string),
   isReply: trueOrOmitted,
   challengeId: lenient(string),
+  groupId: lenient(string),
 });
 
 export const sessionComment = model({
@@ -75,9 +79,17 @@ export const challenge = model({
   endsAt: date,
   memberIds: list(string),
   dateCreated: date,
+  /** `together` is one target for everyone. Only the SwiftUI app shows it; here it reads as a race. */
+  kind: optional(string),
+  /** Who was asked and isn't in it. */
+  invitedIds: optional(list(string)),
 });
 
 export const challengeProgress = model({ sessions: int, updatedAt: optional(date) });
+
+/** Groups are only in the SwiftUI app: `groups/{id}` and `groups/{id}/weeks/{uid}`. */
+export const group = model({ id: string, ownerId: string, name: string, memberIds: list(string), invitedIds: list(string), dateCreated: date });
+export const groupWeek = model({ trainedAt: list(date), goal: int });
 
 export const invite = model({ code: string, inviterId: string, dateCreated: date, uses: int, maxUses: int });
 

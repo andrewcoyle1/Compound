@@ -539,14 +539,19 @@ struct Dependencies {
             let systemWorkoutTemplatePersistence = SwiftDataCollectionPersistence<WorkoutTemplateModel>(managerKey: Keys.systemWorkoutTemplateManagerKey)
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
+            let keptPrivate = KeptPrivateAvailability()
             let userWorkoutSessionSyncEngine = keptLogs.collection(
                 of: WorkoutSessionModel.self,
                 remote: PrivateNotesSessionService(
-                    sessions: FirebaseRemoteCollectionService(
-                        collectionPath: { [weak authManager] in
-                            guard let uid = authManager?.auth?.uid else { return nil }
-                            return "users/\(uid)/workout_sessions"
-                        }
+                    sessions: KeptPrivateSessionService(
+                        shared: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/workout_sessions" }
+                        }),
+                        kept: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/private_workouts" }
+                        }),
+                        mover: FirebaseWorkoutMover(userId: { [weak authManager] in authManager?.auth?.uid }),
+                        availability: keptPrivate
                     ),
                     notes: FirebaseRemoteCollectionService(
                         collectionPath: { [weak authManager] in
@@ -569,7 +574,8 @@ struct Dependencies {
                 likeService: FirebaseWorkoutSessionLikeService(),
                 activeWorkoutSessionPersistence: activeWorkoutSessionPersistence,
                 userWorkoutSessionSyncEngine: userWorkoutSessionSyncEngine,
-                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine
+                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine,
+                keptPrivate: keptPrivate
             )
             let mesocycleSyncEngine = keptLogs.collection(
                 of: Mesocycle.self,
@@ -914,14 +920,19 @@ struct Dependencies {
             let systemWorkoutTemplatePersistence = SwiftDataCollectionPersistence<WorkoutTemplateModel>(managerKey: Keys.systemWorkoutTemplateManagerKey)
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
+            let keptPrivate = KeptPrivateAvailability()
             let userWorkoutSessionSyncEngine = keptLogs.collection(
                 of: WorkoutSessionModel.self,
                 remote: PrivateNotesSessionService(
-                    sessions: FirebaseRemoteCollectionService(
-                        collectionPath: { [weak authManager] in
-                            guard let uid = authManager?.auth?.uid else { return nil }
-                            return "users/\(uid)/workout_sessions"
-                        }
+                    sessions: KeptPrivateSessionService(
+                        shared: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/workout_sessions" }
+                        }),
+                        kept: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/private_workouts" }
+                        }),
+                        mover: FirebaseWorkoutMover(userId: { [weak authManager] in authManager?.auth?.uid }),
+                        availability: keptPrivate
                     ),
                     notes: FirebaseRemoteCollectionService(
                         collectionPath: { [weak authManager] in
@@ -944,7 +955,8 @@ struct Dependencies {
                 likeService: FirebaseWorkoutSessionLikeService(),
                 activeWorkoutSessionPersistence: activeWorkoutSessionPersistence,
                 userWorkoutSessionSyncEngine: userWorkoutSessionSyncEngine,
-                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine
+                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine,
+                keptPrivate: keptPrivate
             )
             let mesocycleSyncEngine = keptLogs.collection(
                 of: Mesocycle.self,
@@ -1200,6 +1212,22 @@ struct Dependencies {
         }
         container.register(ChallengeManager.self, service: ChallengeManager(service: challengeService))
 
+        let friendStatusService: FriendStatusService
+        if case .mock = config {
+            friendStatusService = MockFriendStatusService()
+        } else {
+            friendStatusService = FirebaseFriendStatusService()
+        }
+        container.register(FriendStatusManager.self, service: FriendStatusManager(service: friendStatusService))
+
+        let groupService: GroupService
+        if case .mock = config {
+            groupService = MockGroupService()
+        } else {
+            groupService = FirebaseGroupService()
+        }
+        container.register(GroupManager.self, service: GroupManager(service: groupService))
+
         // MARK: - Invites
         let inviteService: InviteService
         if case .mock = config {
@@ -1237,8 +1265,43 @@ struct Dependencies {
             service: ProgressPhotoManager(syncEngine: progressPhotoSyncEngine, imageUploadManager: imageUploadManager)
         )
 
+        container.register(
+            TrainingPlanManager.self,
+            service: Self.trainingPlanManager(
+                config: config, auth: authManager, permission: dataPermissionManager, keptLogs: keptLogs, logger: logManager
+            )
+        )
+
         self.logManager = logManager
         self.container = container
+    }
+
+    /// The saved training plan. Nothing is kept on the phone for it while it is switched off.
+    private static func trainingPlanManager(
+        config: BuildConfiguration,
+        auth: AuthManager,
+        permission: DataPermissionManager,
+        keptLogs: KeptLogs,
+        logger: LogManager
+    ) -> TrainingPlanManager {
+        func engine<T: DataSyncModelProtocol>(_ name: String) -> CollectionSyncEngine<T> {
+            let isKept = TrainingPlanAccess.isReleased
+            if case .mock = config {
+                let remote = MockRemoteCollectionService<T>(collection: [])
+                return keptLogs.collection(of: T.self, remote: remote, managerKey: name, isKept: isKept, logger: logger)
+            }
+            let remote = FirebaseRemoteCollectionService<T>(collectionPath: { [weak auth] in
+                guard let uid = auth?.auth?.uid else { return nil }
+                return "users/\(uid)/\(name)"
+            })
+            return keptLogs.collection(of: T.self, remote: remote, managerKey: name, isKept: isKept, logger: logger)
+        }
+        return TrainingPlanManager(
+            planSyncEngine: engine(TrainingPlanManager.ManagerKey.plans),
+            sessionSyncEngine: engine(TrainingPlanManager.ManagerKey.sessions),
+            weekSyncEngine: engine(TrainingPlanManager.ManagerKey.weeks),
+            mayKeepData: { permission.mayKeepData }
+        )
     }
 }
 

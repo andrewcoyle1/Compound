@@ -76,7 +76,7 @@ struct NotificationsView: View {
                         .accessibilityHidden(true)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(verbatim: request.requesterName).plateFont(.plateTitle).lineLimit(2)
+                        Text(verbatim: ActivityNotificationModel.shownName(request.requesterName)).plateFont(.plateTitle).lineLimit(2)
                         Text("Wants to follow you").plateFont(.note).foregroundStyle(.inkSecondary)
                     }
                     .accessibilityElement(children: .combine)
@@ -203,47 +203,37 @@ struct NotificationsView: View {
     private func activityNotificationTitle(_ notification: ActivityNotificationModel) -> String {
         switch notification.type {
         case .like:
-            return String(localized: "\(notification.actorName) liked your workout")
+            return String(localized: "\(notification.actorDisplayName) liked your workout")
         case .comment:
             return commentOrMentionTitle(notification, mentioned: false)
         case .follow:
-            return String(localized: "\(notification.actorName) started following you")
+            return String(localized: "\(notification.actorDisplayName) started following you")
         case .nudge:
-            return String(localized: "\(notification.actorName) nudged you to train")
+            return String(localized: "\(notification.actorDisplayName) nudged you to train")
         case .mention:
             return commentOrMentionTitle(notification, mentioned: true)
         case .followAccepted:
-            return String(localized: "\(notification.actorName) accepted your follow request")
+            return String(localized: "\(notification.actorDisplayName) accepted your follow request")
         case .share:
-            return shareTitle(notification)
+            return notification.shareTitle
         case .challengeComplete:
-            return challengeCompleteTitle(notification)
+            return notification.challengeCompleteTitle
+        case .challengeAdded:
+            return notification.challengeAddedTitle
+        case .challengeInvited, .groupInvited:
+            return notification.invitedTitle
         }
     }
 
     private func commentOrMentionTitle(_ notification: ActivityNotificationModel, mentioned: Bool) -> String {
         guard let preview = notification.commentText?.prefix(60) else {
             return mentioned
-                ? String(localized: "\(notification.actorName) mentioned you")
-                : String(localized: "\(notification.actorName) commented")
+                ? String(localized: "\(notification.actorDisplayName) mentioned you")
+                : String(localized: "\(notification.actorDisplayName) commented")
         }
         return mentioned
-            ? String(localized: "\(notification.actorName) mentioned you: \"\(preview)\"")
-            : String(localized: "\(notification.actorName) commented: \"\(preview)\"")
-    }
-
-    private func shareTitle(_ notification: ActivityNotificationModel) -> String {
-        guard let commentText = notification.commentText else {
-            return String(localized: "\(notification.actorName) shared a workout")
-        }
-        return String(localized: "\(notification.actorName) shared \(commentText)")
-    }
-
-    private func challengeCompleteTitle(_ notification: ActivityNotificationModel) -> String {
-        guard let commentText = notification.commentText else {
-            return String(localized: "You finished a challenge")
-        }
-        return String(localized: "You finished \(commentText)")
+            ? String(localized: "\(notification.actorDisplayName) mentioned you: \"\(preview)\"")
+            : String(localized: "\(notification.actorDisplayName) commented: \"\(preview)\"")
     }
 }
 

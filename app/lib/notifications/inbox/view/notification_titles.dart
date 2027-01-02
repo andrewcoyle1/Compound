@@ -56,5 +56,9 @@ String notificationTitle(
       text == null
           ? l10n.inboxChallengeDone
           : l10n.inboxChallengeDoneNamed(text),
+    ActivityType.challengeAdded =>
+      text == null
+          ? l10n.inboxChallengeAdded(name)
+          : l10n.inboxChallengeAddedNamed(name, text),
   };
 }

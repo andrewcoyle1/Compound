@@ -25,6 +25,8 @@ struct MomentStage<WorkoutStage: View>: View {
                 onNotToday: presenter.greetsBack ? { presenter.onNotTodayPressed() } : nil,
                 onPutOff: { presenter.goOnFromWorkout() }
             ))
+        case .cardio(let cardio):
+            CardioStage(cardio: cardio) { presenter.onCardioPressed(cardio) } onNotToday: { presenter.onCardioNotTodayPressed(cardio) }
         case .meal(let meal): MealStage(content: presenter.mealStage(meal)) { presenter.onSeeMealPressed(meal) }
         case .nextMeal(let meal, let isLast): food(next: meal, isLast: isLast)
         case .program: program

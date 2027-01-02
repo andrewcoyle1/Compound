@@ -22,6 +22,8 @@ extension TodayPresenter {
                 weighInTimes: weighIns.map(\.date),
                 training: trainingStatus,
                 trainedAt: sessionFinishedToday?.dateCreated,
+                cardio: racePlanToday?.cardio ?? [],
+                liftWaits: racePlanToday?.liftWaits ?? false,
                 isFoodDone: checklist.items.first { $0.kind == .nutrition }?.isDone ?? false,
                 steps: steps.map { ($0.isDone, stepGoal > 0 ? min(1, Double(stepsToday) / Double(stepGoal)) : 0) },
                 hasSetUp: setUp != nil,
@@ -123,7 +125,9 @@ extension TodayPresenter {
 
     /// What the story is about to show.
     var weekFan: WeekFan.Content {
-        let days = WeekStory.finishedDays(before: now())
+        let days = dueCheckInWeekStart.map {
+            WeekStory.checkInDays(weekStart: $0, checkInWeekday: interactor.nutritionStrategySettings.checkInWeekday, today: now())
+        } ?? WeekStory.finishedDays(before: now())
         let user = interactor.currentUser
         let story = WeekStory.build(WeekStory.Logs(
             sessions: interactor.workoutSessions,
@@ -341,6 +345,7 @@ extension TodayMoment {
         case .checkIn: return "check_in"
         case .weighIn: return "weigh_in"
         case .workout: return "workout"
+        case .cardio(let cardio): return cardio.sport.rawValue
         case .rest: return "rest"
         case .meal: return "meals"
         case .nextMeal: return "next_meal"

@@ -28,7 +28,8 @@ extension StravaManager {
     /// Queues a finished workout and sends the queue. `session` is the one just saved, which the
     /// session manager's copy may not have caught up with yet. After Strava let go it only waits.
     func queueUpload(_ session: WorkoutSessionModel) async {
-        guard isConnected || letGoAt != nil else { return }
+        // One kept private in Compound isn't shown to followers on Strava either.
+        guard isConnected || letGoAt != nil, session.isKeptPrivate != true else { return }
         if !pendingSessionIds.contains(session.id) {
             pendingSessionIds.append(session.id)
             savePendingUploads()
@@ -41,7 +42,7 @@ extension StravaManager {
         sessions.workoutSessions
             .filter { session in
                 session.authorId == userId && session.endedAt != nil && !session.isRestDay
-                    && session.deletedAt == nil && session.stravaActivityId == nil
+                    && session.deletedAt == nil && session.stravaActivityId == nil && session.isKeptPrivate != true
                     && !pendingSessionIds.contains(session.id)
                     && StravaStrengthFile(session: session, library: exercises.allExercises) != nil
             }
@@ -70,7 +71,7 @@ extension StravaManager {
             guard let session = finished?.id == sessionId ? finished : sessions.workoutSessions.first(where: { $0.id == sessionId }) else {
                 continue
             }
-            guard session.deletedAt == nil, session.stravaActivityId == nil else {
+            guard session.deletedAt == nil, session.stravaActivityId == nil, session.isKeptPrivate != true else {
                 dequeue(sessionId)
                 continue
             }

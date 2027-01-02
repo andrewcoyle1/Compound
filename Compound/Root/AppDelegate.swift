@@ -111,7 +111,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             stravaManager: container.resolve(StravaManager.self),
             logManager: container.resolve(LogManager.self)!,
             openLogs: { [weak self] in await self?.builder.interactor.openKeptLogs() },
-            willFinish: { [weak self] session in await self?.builder.interactor.refreshTrainingReminders(with: session) }
+            willFinish: { [weak self] session in
+                await self?.builder.interactor.refreshTrainingReminders(with: session)
+                self?.builder.interactor.putOnGroupBars(session)
+            }
         )
         liveActivityIntentHandler = handler
         LiveActivityIntentHandler.current = handler
@@ -150,7 +153,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     private func setNotificationDelegates() {
         UNUserNotificationCenter.current().delegate = self
-        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories)
+        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories.union(PushCategory.categories))
         #if !MOCK
         // Only need to set Firebase Messaging if Firebase is configured
         Messaging.messaging().delegate = self

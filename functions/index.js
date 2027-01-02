@@ -11,20 +11,22 @@ import {
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
-    isNudgeOnCooldown, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
+    isNudgeOnCooldown, isOnTrainingBreak, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
     stravaTokenNeedsRefresh, planAiUsage, aiInput, optionalAiInput, languageName, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
-    keepsDeletedWords, commentNotificationPaths, isPlainId,
+    keepsDeletedWords, commentNotificationPaths, isPlainId, messagesForDevices, isDeadToken, planDeadTokens, isMuted,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
 import { analyzePhoto, describeMeal, readLabel } from "./food-ai.js";
+import { aiUsageRefusal, withMealEstimate } from "./ai-limits.js";
 
 initializeApp();
 
 const PROJECT_ID = "dialed-c3cb5";
+const DEV_PROJECT_ID = "compound-development";
 const REGION = "us-central1";
 
 // Every callable requires a valid App Check token, so only genuine app instances
@@ -53,6 +55,8 @@ const REVENUECAT_PROJECT_ID = defineString("REVENUECAT_PROJECT_ID");
 const COACH_CALLABLE_OPTIONS = {
     ...CALLABLE_OPTIONS, region: COACH_REGION, secrets: [REVENUECAT_SECRET_KEY], timeoutSeconds: 120, memory: "512MiB",
 };
+// Meal estimates ask RevenueCat whether someone who has used the free ones subscribes.
+const ESTIMATE_CALLABLE_OPTIONS = { ...CALLABLE_OPTIONS, secrets: [REVENUECAT_SECRET_KEY] };
 
 
 // ---------------------------------------------------------------------------
@@ -78,12 +82,18 @@ async function countAiCall(uid, name) {
     const ref = getFirestore().collection("ai_usage").doc(uid);
     await getFirestore().runTransaction(async (tx) => {
         const plan = planAiUsage((await tx.get(ref)).data(), name, Date.now());
-        if (!plan.allowed) {
-            throw new HttpsError("resource-exhausted", "Too many requests; try again later", { reason: plan.reason, limit: plan.limit });
-        }
+        if (!plan.allowed) throw aiUsageRefusal(plan);
         tx.set(ref, plan.next);
     });
 }
+
+// Whether the user pays for premium. Everyone does on the dev project, as dev builds are premium.
+async function isSubscriber(uid) {
+    if (process.env.GCLOUD_PROJECT === DEV_PROJECT_ID) return true;
+    return isCoachPremium(uid, { projectId: REVENUECAT_PROJECT_ID.value(), apiKey: REVENUECAT_SECRET_KEY.value() });
+}
+
+const mealEstimate = (uid, name, make) => withMealEstimate(getFirestore(), uid, name, { isSubscriber: () => isSubscriber(uid) }, make);
 
 async function findOrCreateIngredient(uid, item) {
     const db = getFirestore();
@@ -138,19 +148,19 @@ async function mealResult(uid, items, { savesFoods }) {
 // AI: Analyse food from a photo, a meal in words, and a nutrition label (food-ai.js)
 // ---------------------------------------------------------------------------
 
-export const foodAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
+export const foodAnalyze = onCall(ESTIMATE_CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const imageBase64 = aiInput(request.data, "imageBase64");
     const note = optionalAiInput(request.data, "note");
-    await countAiCall(uid, "foodAnalyze");
-    return mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64, { note, language: languageName(request.data.language) }), request.data);
+    return mealEstimate(uid, "foodAnalyze", async () =>
+        mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64, { note, language: languageName(request.data.language) }), request.data));
 });
 
-export const mealDescribe = onCall(CALLABLE_OPTIONS, async (request) => {
+export const mealDescribe = onCall(ESTIMATE_CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const description = aiInput(request.data, "description");
-    await countAiCall(uid, "mealDescribe");
-    return mealResult(uid, await describeMeal(ai, TEXT_MODEL, description, { language: languageName(request.data.language) }), request.data);
+    return mealEstimate(uid, "mealDescribe", async () =>
+        mealResult(uid, await describeMeal(ai, TEXT_MODEL, description, { language: languageName(request.data.language) }), request.data));
 });
 
 export const nutritionLabelAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
@@ -281,6 +291,37 @@ async function unreadBadgeCount(userRef) {
     }
 }
 
+// Sends one person's message to each of their devices, and forgets the devices that are gone. Returns how many
+// it reached. Never throws: a push that fails leaves the notification in the app.
+async function sendToDevices(uid, message, settings) {
+    const messages = messagesForDevices(message, settings);
+    const results = await Promise.allSettled(messages.map((each) => getMessaging().send(each)));
+    const dead = [];
+    results.forEach((result, index) => {
+        if (result.status === "fulfilled") return;
+        if (isDeadToken(result.reason)) dead.push(messages[index].token);
+        else console.error(`Error sending push to user ${uid}: ${result.reason?.message}`);
+    });
+    if (dead.length > 0) await forgetTokens(uid, dead);
+    return results.filter((result) => result.status === "fulfilled").length;
+}
+
+// In a transaction, because the app may be saving a new token at the same moment.
+async function forgetTokens(uid, dead) {
+    const db = getFirestore();
+    const userRef = db.collection("users").doc(uid);
+    try {
+        await db.runTransaction(async (tx) => {
+            for (const doc of await tx.getAll(userRef, userRef.collection("private").doc("settings"))) {
+                const change = planDeadTokens(doc.data(), dead);
+                if (change) tx.update(doc.ref, change);
+            }
+        });
+    } catch (error) {
+        console.error(`Could not forget ${dead.length} dead tokens of user ${uid}: ${error.message}`);
+    }
+}
+
 // The notification with its actor's own name and picture, corrected where it is stored too: a client
 // writes both, so neither can be believed.
 async function withRealActor(snapshot) {
@@ -387,18 +428,24 @@ export const onActivityNotificationCreated = onDocumentCreated(
             userRef.get(),
             userRef.collection("private").doc("settings").get(),
         ]);
+        if (notification.type === "nudge" && isOnTrainingBreak(privateDoc.data(), new Date())) {
+            await event.data.ref.delete();
+            console.log(`Nudge from ${notification.actor_id} to ${userId} dropped: on a break.`);
+            return;
+        }
         const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
+        if (isMuted(notification, recipient)) {
+            // Read already, so that it isn't on the icon's number: the app leaves it out of the list.
+            await event.data.ref.update({ is_read: true });
+            return;
+        }
         const message = buildActivityPush(notification, recipient, await unreadBadgeCount(userRef));
         if (!message) {
             console.log(`No push for user ${userId} (${notification.type}): no token or opted out.`);
             return;
         }
 
-        try {
-            await getMessaging().send(message);
-        } catch (error) {
-            console.error(`Error sending push to user ${userId}: ${error.message}`);
-        }
+        await sendToDevices(userId, message, recipient);
     }
 );
 
@@ -426,6 +473,11 @@ export const onUserBlockListChanged = onDocumentUpdated(
             users.doc(uid).collection("follow_requests").doc(blockedId).delete(),
             users.doc(uid).collection("followers").doc(blockedId).delete(),
         ]));
+        // Two people with a block between them share no group: everyone in one sees the others' weeks.
+        const shared = await groupsOf(uid);
+        results.push(...await Promise.allSettled(blocked.flatMap((blockedId) => (
+            shared.map((ref) => leaveGroup(ref, (group) => whoLeavesAfterBlock(group, uid, blockedId)))
+        ))));
         for (const result of results) {
             if (result.status === "rejected") {
                 console.error(`Block cleanup for user ${uid}: ${result.reason?.message}`);
@@ -488,14 +540,8 @@ export const onFollowRequestCreated = onDocumentCreated(
         ]);
         // The requester's own name, whatever the request says.
         const named = { ...request, requester_name: userDisplayName(requesterDoc.data()) };
-        const message = buildFollowRequestPush(named, pushRecipientSettings(privateDoc.data(), userDoc.data()), userDoc.data(), await unreadBadgeCount(userRef));
-        if (!message) return;
-
-        try {
-            await getMessaging().send(message);
-        } catch (error) {
-            console.error(`Error sending follow request push to user ${targetId}: ${error.message}`);
-        }
+        const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
+        await sendToDevices(targetId, buildFollowRequestPush(named, recipient, userDoc.data(), await unreadBadgeCount(userRef)), recipient);
     }
 );
 
@@ -698,11 +744,11 @@ async function allPrivateSettings() {
         .map((doc) => ({ uid: doc.ref.parent.parent.id, settings: doc.data() }));
 }
 
-async function sendAll(label, messages) {
-    const results = await Promise.allSettled(messages.map((message) => getMessaging().send(message)));
-    const failed = results.filter((result) => result.status === "rejected");
-    for (const result of failed) console.error(`${label} push failed: ${result.reason?.message}`);
-    console.log(`${label}: sent ${messages.length - failed.length} of ${messages.length}.`);
+// `pushes` are { uid, settings, message }, with no message where there is nothing to say.
+async function sendAll(label, pushes) {
+    const due = pushes.filter(({ message }) => message);
+    const reached = await Promise.all(due.map(({ uid, message, settings }) => sendToDevices(uid, message, settings)));
+    console.log(`${label}: reached ${reached.filter((devices) => devices > 0).length} of ${due.length}.`);
 }
 
 // Hourly, on the hour. In each user's reminder hour (local), a user whose weekly streak needs a
@@ -712,32 +758,36 @@ export const streakReminder = onSchedule(
     { schedule: "0 * * * *", timeZone: "Etc/UTC", region: REGION },
     async () => {
         const now = new Date();
-        const messages = (await allPrivateSettings()).map(({ settings }) => buildStreakReminderPush(settings, now));
-        await sendAll("Streak reminder", messages.filter(Boolean));
+        await sendAll("Streak reminder", (await allPrivateSettings()).map(({ uid, settings }) => (
+            { uid, settings, message: buildStreakReminderPush(settings, now) }
+        )));
     }
 );
 
 // Hourly, on the hour, sending to the users for whom it is Sunday 18:00: how many sessions they
-// and the people they follow logged in the last seven days. Nobody followed, no digest.
+// and the people they follow logged in the last seven days. Nobody followed, or nobody trained: no digest.
 export const weeklyDigest = onSchedule(
     { schedule: "0 * * * *", timeZone: "Etc/UTC", region: REGION },
     async () => {
         const now = new Date();
         const since = digestWindowStart(now);
         const users = getFirestore().collection("users");
-        const sessionsSince = async (uid) => countTrainingSessions(
-            (await users.doc(uid).collection("workout_sessions").where("date_created", ">=", since).get()).docs.map((d) => d.data())
+        const sessionsSince = async (uid, collection = "workout_sessions") => countTrainingSessions(
+            (await users.doc(uid).collection(collection).where("date_created", ">=", since).get()).docs.map((d) => d.data())
         );
         const due = (await allPrivateSettings()).filter(({ settings }) => isWeeklyDigestDue(settings, now));
-        const messages = await Promise.all(due.map(async ({ uid, settings }) => {
+        const pushes = await Promise.all(due.map(async ({ uid, settings }) => {
             const following = ((await users.doc(uid).get()).data()?.following_ids ?? []).filter((id) => id !== uid);
-            if (following.length === 0) return null;
-            const [mine, ...circle] = await Promise.all([uid, ...following].map(sessionsSince));
-            return buildWeeklyDigestPush(settings, {
-                mine, circle: circle.reduce((a, b) => a + b, 0), followingCount: following.length,
-            });
+            if (following.length === 0) return { uid, settings, message: null };
+            // A workout kept private counts for its author and is never in anyone's circle.
+            const [kept, mine, ...circle] = await Promise.all([
+                sessionsSince(uid, "private_workouts"), ...[uid, ...following].map((id) => sessionsSince(id)),
+            ]);
+            return { uid, settings, message: buildWeeklyDigestPush(settings, {
+                mine: mine + kept, circle: circle.reduce((a, b) => a + b, 0), followingCount: following.length,
+            }, now) };
         }));
-        await sendAll("Weekly digest", messages.filter(Boolean));
+        await sendAll("Weekly digest", pushes);
     }
 );
 
@@ -753,7 +803,7 @@ import { planUserDeletion } from "./lib.js";
 // everything else: every subcollection, the user's id in other people's following_ids,
 // blocked_user_ids and liked_by_user_ids, their sent follow requests, comments (theirs, and others' on
 // their sessions), notifications they caused, username reservations, exercises, diet plan, shares,
-// challenges, invites, reports by or about them, streaks, their public profile and Storage uploads. What to write is decided by planUserDeletion in lib.js.
+// challenges, groups, invites, reports by or about them, streaks, their public profile and Storage uploads. What to write is decided by planUserDeletion in lib.js.
 export const onUserDeleted = onDocumentDeleted(
     { document: "users/{uid}", region: REGION, timeoutSeconds: 540, memory: "512MiB", secrets: [STRAVA_CLIENT_SECRET] },
     async (event) => {
@@ -770,7 +820,7 @@ export const onUserDeleted = onDocumentDeleted(
         const comments = db.collection("workout_session_comments");
         const [
             followers, blockers, followRequests, likedSessions, commentsByUser, commentsOnSessions,
-            notifications, usernames, exercises, recipeTemplates, foods, owned, challenges,
+            notifications, usernames, exercises, recipeTemplates, foods, owned, challenges, invitedChallenges,
         ] = await Promise.all([
             paths(db.collection("users").where("following_ids", "array-contains", uid)),
             paths(db.collection("users").where("blocked_user_ids", "array-contains", uid)),
@@ -789,6 +839,7 @@ export const onUserDeleted = onDocumentDeleted(
                 ["reports", "reporter_id"], ["reports", "target_author_id"], ["moderation_queue", "target_author_id"],
             ].map(([collection, field]) => paths(db.collection(collection).where(field, "==", uid)))).then((lists) => lists.flat()),
             db.collection("challenges").where("member_ids", "array-contains", uid).select("owner_id").get().then((snap) => snap.docs),
+            paths(db.collection("challenges").where("invited_ids", "array-contains", uid)),
         ]);
         const ownChallenges = challenges.filter((doc) => doc.data().owner_id === uid);
 
@@ -797,6 +848,8 @@ export const onUserDeleted = onDocumentDeleted(
         // coach's usage count live outside it.
         await forgetStrava(uid, { revoke: true });
         await db.collection("coach_usage").doc(uid).delete();
+        // A group they owned goes to another member. onGroupChanged takes their week out of each.
+        await Promise.all((await groupsOf(uid)).map((ref) => leaveGroup(ref, () => uid)));
         // Each with what is under it: everyone's progress, and the streak's days.
         await Promise.all([db.collection("user_streaks").doc(uid), ...ownChallenges.map((doc) => doc.ref)].map((ref) => db.recursiveDelete(ref)));
 
@@ -805,6 +858,7 @@ export const onUserDeleted = onDocumentDeleted(
             comments: [...commentsByUser, ...commentsOnSessions],
             notifications, usernames, exercises, recipeTemplates, foods, owned,
             following: event.data?.data()?.following_ids,
+            invitedChallenges,
             joinedChallenges: challenges.filter((doc) => !ownChallenges.includes(doc)).map((doc) => doc.ref.path),
         });
         for (const writes of plan.batches) {
@@ -941,26 +995,105 @@ export const onReportCreated = onDocumentCreated(
 // Challenges
 // ---------------------------------------------------------------------------
 
-import { sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers } from "./lib.js";
+import {
+    sessionJustEnded, activeChallengesFor, planChallengeProgress, isUsableId, newlyAsked, planAsking, buildInvitedNotification,
+    withoutChallengeSession, TOGETHER, groupWithout, whoLeavesAfterBlock, withoutBlocks,
+} from "./lib.js";
 
-// The app offers only people who follow the owner back, but the rules cannot look up fifty members.
-// So anyone else the owner adds is taken out here, before they have any progress to show.
+// Everyone who follows `ownerId`: the only people they may ask into something.
+const followersOf = async (ownerId) => (await getFirestore().collection("users")
+    .where("following_ids", "array-contains", ownerId).select().get()).docs.map((doc) => doc.id);
+
+// Turns what `asking` (newlyAsked) put in the challenge or group at `ref` into invitations: everyone put straight
+// into it is asked instead, and only `allowed` are. Returns who really was asked.
+function askPeople(ref, asking, allowed) {
+    return getFirestore().runTransaction(async (tx) => {
+        const current = (await tx.get(ref)).data();
+        if (!current) return [];
+        const { invited, ...lists } = planAsking(asking, current, allowed);
+        tx.update(ref, lists);
+        return invited;
+    });
+}
+
+// Tells each of `people` once, which onActivityNotificationCreated turns into the push.
+async function tellAsked(kind, id, ownerId, people) {
+    if (people.length === 0) return;
+    const users = getFirestore().collection("users");
+    const owner = (await users.doc(ownerId).get()).data();
+    for (const personId of people) {
+        try {
+            // create, not set: asked again after leaving, or by a retry, they aren't told twice.
+            await users.doc(personId).collection("notifications").doc(`${kind}_invited_${id}`)
+                .create(buildInvitedNotification(kind, id, ownerId, owner, personId));
+        } catch (error) {
+            if (error.code !== 6) console.error(`${kind} ${id}: could not ask ${personId}: ${error.message}`); // 6 = ALREADY_EXISTS
+        }
+    }
+}
+
+// Nobody is in a challenge until they say yes. Anyone its owner put straight into it, as the older apps do, is
+// asked instead, and only people who follow the owner are: the rules cannot look up fifty of them.
 export const onChallengeMembersChanged = onDocumentWritten(
     { document: "challenges/{challengeId}", region: REGION },
     async (event) => {
-        const before = event.data?.before?.data();
         const after = event.data?.after?.data();
-        if (!after || uninvitedMembers(before, after, []).length === 0) return;
-        const followers = await getFirestore().collection("users")
-            .where("following_ids", "array-contains", after.owner_id).select().get();
-        const uninvited = uninvitedMembers(before, after, followers.docs.map((doc) => doc.id));
-        if (uninvited.length > 0) await event.data.after.ref.update({ member_ids: FieldValue.arrayRemove(...uninvited) });
+        const asking = after && newlyAsked(event.data.before?.data(), after);
+        if (!asking) return;
+        const invited = await askPeople(event.data.after.ref, asking, await followersOf(after.owner_id));
+        const endsAt = toDate(after.ends_at);
+        if (endsAt && endsAt <= new Date()) return;
+        await tellAsked("challenge", event.params.challengeId, after.owner_id, invited);
     }
 );
 
+// A group asks as a challenge does, and nobody is asked into one with someone they blocked or who blocked them.
+// Whoever is no longer in it leaves nothing of their week behind, and a deleted group leaves nobody's.
+export const onGroupChanged = onDocumentWritten(
+    { document: "groups/{groupId}", region: REGION },
+    async (event) => {
+        const before = event.data?.before?.data();
+        const after = event.data?.after?.data();
+        const db = getFirestore();
+        const weeks = db.collection("groups").doc(event.params.groupId).collection("weeks");
+        const left = (before?.member_ids ?? []).filter((id) => isUsableId(id) && !(after?.member_ids ?? []).includes(id));
+        await Promise.all(left.map((id) => weeks.doc(id).delete()));
+
+        const asking = after && newlyAsked(before, after);
+        if (!asking) return;
+        const followers = new Set(await followersOf(after.owner_id));
+        const everyone = [...new Set([...(after.member_ids ?? []), ...(after.invited_ids ?? [])])].filter(isUsableId);
+        const people = await db.getAll(...everyone.map((id) => db.collection("users").doc(id)));
+        const blocks = Object.fromEntries(people.map((doc) => [doc.id, doc.data()?.blocked_user_ids ?? []]));
+        const allowed = withoutBlocks(asking.people.filter((id) => followers.has(id)), everyone, blocks);
+        const invited = await askPeople(event.data.after.ref, asking, allowed);
+        await tellAsked("group", event.params.groupId, after.owner_id, invited);
+    }
+);
+
+// Takes someone out of a group, and deletes one nobody is left in.
+function leaveGroup(ref, whoLeaves) {
+    return getFirestore().runTransaction(async (tx) => {
+        const group = (await tx.get(ref)).data();
+        const uid = group && whoLeaves(group);
+        if (!uid) return;
+        const left = groupWithout(group, uid);
+        if (left) tx.update(ref, left);
+        else tx.delete(ref);
+    });
+}
+
+// The groups someone is in, and those they are asked into.
+async function groupsOf(uid) {
+    const groups = getFirestore().collection("groups");
+    const found = await Promise.all(["member_ids", "invited_ids"].map((field) => groups.where(field, "array-contains", uid).select().get()));
+    return found.flatMap((snap) => snap.docs.map((doc) => doc.ref));
+}
+
 // When a member finishes a session, each running challenge they are in gains one session in
 // challenges/{id}/progress/{uid}, which only this function writes. Reaching the target writes a
-// challenge_complete notification, which onActivityNotificationCreated turns into the push. The
+// challenge_complete notification, which onActivityNotificationCreated turns into the push: for the one who
+// reached it in a race, for every member where the target is shared. The
 // counted session ids ride along in the progress doc, so a retried trigger does not count twice.
 export const onWorkoutSessionEndedForChallenges = onDocumentWritten(
     { document: "users/{uid}/workout_sessions/{sessionId}", region: REGION },
@@ -976,19 +1109,49 @@ export const onWorkoutSessionEndedForChallenges = onDocumentWritten(
 
         const user = (await db.collection("users").doc(uid).get()).data();
         for (const challenge of challenges) {
-            const progressRef = db.collection("challenges").doc(challenge.id).collection("progress").doc(uid);
+            const everyones = db.collection("challenges").doc(challenge.id).collection("progress");
+            const progressRef = everyones.doc(uid);
             try {
                 await db.runTransaction(async (tx) => {
-                    const plan = planChallengeProgress(challenge, uid, sessionId, (await tx.get(progressRef)).data(), user);
+                    // Kept to themselves since, or deleted: then it counts for nobody else to see.
+                    if (!(await tx.get(event.data.after.ref)).exists) return;
+                    const own = (await tx.get(progressRef)).data();
+                    // Only who is in it now counts: the app adds up the same people.
+                    const others = challenge.kind === TOGETHER
+                        ? (await tx.get(everyones)).docs.filter((doc) => doc.id !== uid && challenge.member_ids.includes(doc.id)) : [];
+                    const plan = planChallengeProgress(challenge, uid, sessionId, own, user, new Date(),
+                        others.reduce((sum, doc) => sum + (doc.data().sessions ?? 0), 0));
                     if (!plan) return;
+                    const finishers = plan.completedFor.map((id) => db.collection("users").doc(id));
+                    const people = finishers.length > 1 ? await tx.getAll(...finishers) : [];
                     tx.set(progressRef, plan.progress);
-                    if (plan.notification) {
-                        tx.set(db.collection("users").doc(uid).collection("notifications").doc(plan.notificationId), plan.notification);
+                    for (const [index, ref] of finishers.entries()) {
+                        // Each person's own doing, so that muting whoever did the last one hides nothing.
+                        const named = people[index] ? { actor_id: ref.id, actor_name: userDisplayName(people[index].data()), session_author_id: ref.id } : {};
+                        tx.set(ref.collection("notifications").doc(plan.notificationId), { ...plan.notification, ...named });
                     }
                 });
             } catch (error) {
                 console.error(`Challenge ${challenge.id} progress for user ${uid}: ${error.message}`);
             }
+        }
+    }
+);
+
+// A workout its author keeps to themselves counts toward no challenge, whose count others read. One made
+// private after it was counted is taken off again.
+export const onWorkoutKeptPrivate = onDocumentCreated(
+    { document: "users/{uid}/private_workouts/{sessionId}", region: REGION },
+    async (event) => {
+        const { uid, sessionId } = event.params;
+        const db = getFirestore();
+        const snap = await db.collection("challenges").where("member_ids", "array-contains", uid).get();
+        for (const challenge of snap.docs) {
+            const progressRef = challenge.ref.collection("progress").doc(uid);
+            await db.runTransaction(async (tx) => {
+                const progress = withoutChallengeSession(challenge.data(), sessionId, (await tx.get(progressRef)).data());
+                if (progress) tx.set(progressRef, progress);
+            });
         }
     }
 );
@@ -1286,8 +1449,6 @@ import {
 } from "./coach.js";
 import { coachBlocks, defineShowBlockTool, blockChunk, storedBlock, fitStoredBlocks } from "./coach-blocks.js";
 
-const DEV_PROJECT_ID = "compound-development";
-
 const coachAI = genkit({ plugins: [vertexAI({ location: COACH_MODEL_LOCATION })] });
 // A small thinking budget: choosing which tools to call and reconciling their figures is where a
 // coach goes wrong, and 1k thinking tokens buys that for about a second.
@@ -1311,10 +1472,7 @@ export const coachChat = onCall(COACH_CALLABLE_OPTIONS, async (request, response
     if (!hasCoachConsent(await source.privateSettings())) {
         throw new HttpsError("failed-precondition", "The coach needs the user's consent", { reason: "consent" });
     }
-    if (process.env.GCLOUD_PROJECT !== DEV_PROJECT_ID) {
-        const premium = await isCoachPremium(uid, { projectId: REVENUECAT_PROJECT_ID.value(), apiKey: REVENUECAT_SECRET_KEY.value() });
-        if (!premium) throw new HttpsError("permission-denied", "The coach is a premium feature", { reason: "premium" });
-    }
+    if (!await isSubscriber(uid)) throw new HttpsError("permission-denied", "The coach is a premium feature", { reason: "premium" });
 
     const env = await coachEnvironment(source);
     // A day chat (chatId YYYY-MM-DD) is made on its first message; any other id must exist, and none

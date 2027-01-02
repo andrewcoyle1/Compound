@@ -108,11 +108,13 @@ extension FirestoreContractTests {
             }
         }
         let activityTypes: [ActivityNotificationModel.ActivityType] = [
-            .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete
+            .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete, .challengeAdded,
+            .challengeInvited, .groupInvited
         ]
         for type in activityTypes {
             switch type {
-            case .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete: break
+            case .like, .comment, .follow, .nudge, .mention, .followAccepted, .share, .challengeComplete, .challengeAdded,
+                 .challengeInvited, .groupInvited: break
             }
         }
         let contentTypes: [ReportContentType] = [.comment, .session, .user]
@@ -185,7 +187,8 @@ enum NotificationMirror {
             isRead: data["is_read"] as? Bool ?? false,
             shareId: data["share_id"] as? String,
             isReply: data["is_reply"] as? Bool ?? false,
-            challengeId: data["challenge_id"] as? String
+            challengeId: data["challenge_id"] as? String,
+            groupId: data["group_id"] as? String
         )
     }
 
@@ -204,6 +207,7 @@ enum NotificationMirror {
         if let shareId = notification.shareId { data["share_id"] = shareId }
         if notification.isReply { data["is_reply"] = true }
         if let challengeId = notification.challengeId { data["challenge_id"] = challengeId }
+        if let groupId = notification.groupId { data["group_id"] = groupId }
         return data
     }
 }

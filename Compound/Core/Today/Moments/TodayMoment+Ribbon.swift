@@ -17,6 +17,7 @@ extension TodayMoment {
         case .meal(let meal): return MealName(at: meal.date).title
         case .nextMeal(let meal, _): return meal?.title ?? String(localized: "Meal")
         case .workout, .program: return String(localized: "Workout")
+        case .cardio(let cardio): return cardio.sport.title
         case .rest: return String(localized: "Rest")
         case .loggingBreak: return String(localized: "Break")
         case .health: return String(localized: "Health")
@@ -31,6 +32,7 @@ extension TodayMoment {
         case .weighIn: return Symbol.scaleWeight
         case .meal, .nextMeal: return Symbol.meal
         case .workout, .program: return Symbol.workout
+        case .cardio(let cardio): return cardio.sport.symbol
         case .rest: return Symbol.restDay
         case .loggingBreak: return Symbol.pause
         case .health: return Symbol.health

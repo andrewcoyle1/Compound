@@ -1,0 +1,36 @@
+{
+  "answers": {
+    "after_break": false,
+    "careful": [],
+    "goal": "finish",
+    "lift_days": [],
+    "long_ride_day": 6,
+    "long_run_day": 7,
+    "longest": {
+      "ride": 0,
+      "run": 60,
+      "swim": 0
+    },
+    "most_minutes": 360,
+    "pool_days": [],
+    "raced_before": false,
+    "rest_days": [],
+    "usual_minutes": 200
+  },
+  "created_at": {
+    "$timestamp": "2027-01-02T09:00:00.000Z"
+  },
+  "from": "2027-01-04",
+  "generator": 9,
+  "plan_id": "plan_contract_minimal",
+  "profile": "heat",
+  "races": [
+    {
+      "day": "2027-10-10",
+      "distance": "ultra",
+      "priority": "A"
+    }
+  ],
+  "status": "paused",
+  "user_id": "user_contract_minimal"
+}

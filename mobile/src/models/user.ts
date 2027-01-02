@@ -64,6 +64,9 @@ export const user = model({
   weeklySessionGoal: optional(int),
 });
 
+/** Days away from training, up to the day back. */
+export const trainingBreak = model({ from: date, until: date });
+
 /** `users/{uid}/private/settings` */
 export const privateUserSettings = model({
   fcmToken: optional(string),
@@ -82,6 +85,8 @@ export const privateUserSettings = model({
   weekGoal: optional(int),
   weekEndsAt: optional(date),
   lastTrainedAt: optional(date),
+  weekSpares: optional(int),
+  workoutStartedAt: optional(date),
   socialPushChallenges: optional(boolean),
   pushComeBackReminders: optional(boolean),
   pushMealReminders: optional(boolean),
@@ -95,6 +100,8 @@ export const privateUserSettings = model({
   trainingCueMinutes: optional(int),
   trainingIdentity: optional(string),
   pushTrainingReminders: optional(boolean),
+  trainingBreaks: optional(list(trainingBreak)),
+  declinedInvitations: optional(list(string)),
 });
 
 /** `usernames/{username}` */

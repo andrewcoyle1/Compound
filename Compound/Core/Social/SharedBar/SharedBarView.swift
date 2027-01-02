@@ -34,6 +34,9 @@ struct SharedBarView: View {
         static let rest: CGFloat = 0.86
         /// From here on the plates are thin, so the gaps are too.
         static let crowded = 9
+        /// A challenge can have fifty a side: then the gap is a hair, or nothing would be left for the plates.
+        static let packed = 16
+        static let hairGap: CGFloat = 0.5
     }
 
     private struct Place: Identifiable {
@@ -71,15 +74,20 @@ struct SharedBarView: View {
     }
 
     private func sleeve(_ places: [Place], isLeading: Bool) -> some View {
-        HStack(spacing: places.count >= Metrics.crowded ? Metrics.tightGap : Metrics.gap) {
+        HStack(spacing: Self.gap(for: places.count)) {
             ForEach(places) { place in
-                face(place.plate)
+                face(place.plate, line: places.count >= Metrics.packed ? 0.5 : 1.5)
                     .frame(maxWidth: Metrics.widest)
                     .frame(height: height * tallness(place))
             }
         }
         .padding(isLeading ? .trailing : .leading, Metrics.gap)
         .frame(maxWidth: .infinity, alignment: isLeading ? .trailing : .leading)
+    }
+
+    private static func gap(for count: Int) -> CGFloat {
+        if count >= Metrics.packed { return Metrics.hairGap }
+        return count >= Metrics.crowded ? Metrics.tightGap : Metrics.gap
     }
 
     private func tallness(_ place: Place) -> CGFloat {
@@ -90,12 +98,12 @@ struct SharedBarView: View {
     }
 
     @ViewBuilder
-    private func face(_ plate: SharedBar.Plate?) -> some View {
+    private func face(_ plate: SharedBar.Plate?, line: CGFloat) -> some View {
         if let plate {
             RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous).fill(Color.person(plate.hue))
         } else {
             RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
-                .strokeBorder(.inkTertiary, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                .strokeBorder(.inkTertiary, style: StrokeStyle(lineWidth: line, dash: [4, 4]))
         }
     }
 }

@@ -260,12 +260,10 @@ enum TodaySocialPulse {
         now: Date = .now
     ) -> [UserModel] {
         let people = Dictionary(following.map { ($0.userId, $0) }, uniquingKeysWith: { first, _ in first })
+        let today = calendar.dayRange(of: now)
         var seen = Set<String>()
         return sessions
-            .filter { session in
-                guard let ended = session.endedAt else { return false }
-                return !session.isRestDay && session.deletedAt == nil && calendar.isDate(ended, inSameDayAs: now)
-            }
+            .filter { $0.wasTrained(in: today) }
             .sorted { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
             .compactMap { session -> UserModel? in
                 guard let person = people[session.authorId], seen.insert(session.authorId).inserted else { return nil }

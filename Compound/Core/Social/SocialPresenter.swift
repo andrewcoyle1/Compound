@@ -28,6 +28,12 @@ class SocialPresenter {
     /// Whose last workout is on the card, once a face has been tapped.
     var pickedPersonId: String?
 
+    /// The group in place of the reader's own bar, and the face tapped in it.
+    var pickedGroupId: String?
+    var pickedGroupPersonId: String?
+    /// Members of a group the reader doesn't follow.
+    var groupUsers: [String: UserModel] = [:]
+
     /// The answer just given to who sees the workouts, until the profile carries it.
     private var pickedPrivacy: Bool?
 
@@ -42,23 +48,23 @@ class SocialPresenter {
         let followed = interactor.followingUsers.filter { !reader.hasBlocked($0.userId) && $0.userId != reader.userId }
         guard !followed.isEmpty else { return [] }
 
+        let today = Calendar.current.dayRange(of: Date())
         let trainedIds = Set(
             (interactor.workoutSessions + interactor.followingWorkoutSessions)
-                .filter { session in
-                    guard let endedAt = session.endedAt else { return false }
-                    return !session.isRestDay && session.deletedAt == nil && Calendar.current.isDateInToday(endedAt)
-                }
+                .filter { $0.wasTrained(in: today) }
                 .map(\.authorId)
         )
         return ([reader] + followed)
             .map { user in
                 let trained = trainedIds.contains(user.userId)
                 let followsBack = user.userId != reader.userId && user.follows(reader.userId)
+                let away = user.userId == reader.userId ? interactor.breakUntil : interactor.friendAwayUntil(user.userId)
                 return CircleMember(
                     user: user,
                     trainedToday: trained,
-                    canNudge: !trained && followsBack && !nudgedUserIds.contains(user.userId),
-                    followsBack: followsBack
+                    canNudge: !trained && followsBack && away == nil && !nudgedUserIds.contains(user.userId),
+                    followsBack: followsBack,
+                    awayUntil: away
                 )
             }
             .map { withWeeklyProgress($0, readerId: reader.userId) }
@@ -114,6 +120,36 @@ class SocialPresenter {
         }
     }
 
+    /// A push tap about a person, something shared, a challenge or a group. Best effort, as above.
+    func onOpenFriendsItemReceived(_ notification: Notification) {
+        guard let userInfo = notification.userInfo, let link = DeepLink(pushUserInfo: userInfo) else { return }
+        Task {
+            do {
+                try await open(link)
+            } catch {
+                interactor.trackEvent(event: Event.openSessionNotificationFail(error: error))
+            }
+        }
+    }
+
+    private func open(_ link: DeepLink) async throws {
+        switch link {
+        case .person(let id):
+            router.showSocialProfileView(delegate: SocialProfileDelegate(user: try await interactor.getUser(userId: id)))
+        case .share(let id, let senderId):
+            let share = try await interactor.fetchShare(id: id)
+            let sender = try? await interactor.getUser(userId: senderId)
+            router.showSharedItemView(delegate: SharedItemDelegate(
+                share: share, senderName: sender?.fullNameCalculated ?? String(localized: "Someone")
+            ))
+        case .challenge(let id):
+            router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: try await interactor.fetchChallenge(id: id)))
+        case .group(let id):
+            try await open(groupId: id)
+        default: break
+        }
+    }
+
     func author(for session: WorkoutSessionModel) -> UserModel? {
         if let user = interactor.currentUser, session.authorId == user.userId {
             return user
@@ -143,6 +179,8 @@ class SocialPresenter {
         router.showNotificationsView()
     }
     
+    func loadStatuses() async { await interactor.refreshFriendStatuses() }
+
     func loadNotifications() async {
         // Silent: background refresh of the unread badge.
         do {
@@ -291,6 +329,8 @@ extension SocialPresenter {
         let challenge: ChallengeModel
         let daysLeft: Int
         let mySessions: Int
+        /// The reader's own in a race, and everyone's where there is one target.
+        let done: Int
         let topThree: [ChallengeStandings.Entry]
 
         var id: String { challenge.id }
@@ -312,6 +352,9 @@ extension SocialPresenter {
                     challenge: challenge,
                     daysLeft: challenge.daysLeft(from: now),
                     mySessions: readerId.flatMap { progress[$0] } ?? 0,
+                    done: challenge.isTogether
+                        ? SharedBar.together(challenge, progress: progress, readerId: readerId).plates.count
+                        : readerId.flatMap { progress[$0] } ?? 0,
                     topThree: Array(ChallengeStandings.entries(for: challenge, progress: progress, users: users).prefix(3))
                 )
             }
@@ -319,7 +362,20 @@ extension SocialPresenter {
 
     /// Shown once there is a circle to challenge, or a challenge someone else started.
     var showsChallengesSection: Bool {
-        !challengeCards.isEmpty || !circleMembers.isEmpty
+        !challengeCards.isEmpty || !circleMembers.isEmpty || !invitations.isEmpty || !groupInvitations.isEmpty
+    }
+
+    /// Challenges waiting for the reader's yes or no.
+    var invitations: [ChallengeModel] { interactor.challengeInvitations }
+
+    func askedBy(_ ownerId: String) -> String {
+        let name = interactor.followingUsers.first { $0.userId == ownerId }?.firstNameCalculated ?? String(localized: "Someone")
+        return String(localized: "\(name) asks you to join")
+    }
+
+    func onInvitationPressed(_ challenge: ChallengeModel) {
+        interactor.trackEvent(eventName: "SocialView_Invitation_Press", parameters: nil, type: .analytic)
+        router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: challenge))
     }
 
     func loadChallenges() async {

@@ -80,7 +80,8 @@ struct HealthKitManagerTests {
         #expect(HealthDataScope.steps.typesToRead == [HKQuantityType(.stepCount)])
         #expect(HealthDataScope.runs.typesToShare.isEmpty)
         #expect(HealthDataScope.runs.typesToRead == [
-            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)
+            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling),
+            HKQuantityType(.distanceSwimming), HKQuantityType(.heartRate)
         ])
         #expect(HealthDataScope.nutrition.typesToShare.isEmpty)
         #expect(HealthDataScope.bodyMeasurements.typesToShare == [HKQuantityType(.bodyMass)])

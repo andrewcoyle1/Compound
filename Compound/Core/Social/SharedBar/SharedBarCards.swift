@@ -9,11 +9,21 @@ import SwiftUI
 
 /// Someone's last workout this week. It is a button that opens the workout.
 struct CircleWorkoutCard: View {
-    /// "40 min ago, 3rd of 4 this week"
+    /// Which of their own week's workouts it was.
+    struct Place: Equatable {
+        /// "3rd"
+        let number: String
+        /// "of 4", until they are past it.
+        let goal: String?
+        /// "this week", or that it is full.
+        let week: String
+    }
+
+    /// "40 min ago"
     let when: String
+    let place: Place
     let name: String
-    let figure: String
-    let unit: String
+    /// "48 min, 16 sets"
     let detail: String
     /// "Barbell Squat, 100 kg × 6", for a best.
     let record: String?
@@ -33,8 +43,9 @@ struct CircleWorkoutCard: View {
                 HStack(alignment: .bottom, spacing: Spacing.s) {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text(verbatim: when).plateFont(.detail).foregroundStyle(.inkSecondary)
-                        Text(verbatim: name).plateFont(.title).lineLimit(2).minimumScaleFactor(0.8)
-                        Figure(figure, unit: unit, font: .footFigure)
+                        Figure(place.number, unit: place.goal, font: .footFigure, unitColor: .inkPrimary)
+                        Text(verbatim: place.week).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+                        Text(verbatim: name).plateFont(.title).lineLimit(2).minimumScaleFactor(0.8).padding(.top, Spacing.s)
                         Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -155,10 +166,9 @@ struct LoadItWithSomeone: View {
     ScrollView {
         VStack(spacing: Spacing.m) {
             CircleWorkoutCard(
-                when: "40 min ago, 3rd of 4 this week",
+                when: "40 min ago",
+                place: .init(number: "3rd", goal: "of 4", week: "this week"),
                 name: "Leg Day",
-                figure: "6,240",
-                unit: "kg",
                 detail: "48 min, 16 sets",
                 record: "Barbell Squat, 100 kg × 6",
                 imageName: Constants.exerciseImageName(for: "Barbell Squat"),

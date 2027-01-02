@@ -126,6 +126,10 @@ enum Symbol {
     static let reply = "arrowshape.turn.up.left"
     static let sendUp = "arrow.up"
     static let nudge = "hand.wave"
+    /// On a break, and back from it.
+    static let away = "moon"
+    static let backFromBreak = "sun.max"
+    static let quiet = "bell.slash"
     static let comment = "bubble"
     static let copy = "square.on.square"
     static let locked = "lock"
@@ -135,6 +139,8 @@ enum Symbol {
     static let sendPlan = "paperplane"
     static let inviteCode = "ticket"
     static let challenge = "flag.checkered"
+    /// Somebody asked who hasn't answered.
+    static let waiting = "hourglass"
     static let roadmap = "map"
     static let knowledgeBase = "lightbulb"
     static let tutorials = "graduationcap"

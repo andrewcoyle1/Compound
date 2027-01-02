@@ -20,7 +20,14 @@ struct WeeklyStreakParityTests {
         let goal: Int
         /// Oldest first; the last is the week of `now`. A week's sessions are on its first days.
         let sessionsByWeek: [Int]
+        /// In days from the first of this week.
+        let breaks: [Break]?
         let expected: Expected
+    }
+
+    private struct Break: Decodable {
+        let fromDay: Int
+        let untilDay: Int
     }
 
     private struct Expected: Decodable, Equatable {
@@ -51,11 +58,14 @@ struct WeeklyStreakParityTests {
         let now = try #require(Self.calendar.date(from: DateComponents(year: 2026, month: 3, day: 15, hour: 20)))
         let thisWeek = try #require(Self.calendar.dateInterval(of: .weekOfYear, for: now)?.start)
 
+        func day(_ days: Int) throws -> Date { try #require(Self.calendar.date(byAdding: .day, value: days, to: thisWeek)) }
+
         for item in cases {
             let streak = WeeklyStreak.make(
                 sessions: try Self.sessions(item.sessionsByWeek, thisWeek: thisWeek),
                 userId: "me",
                 goal: item.goal,
+                breaks: try (item.breaks ?? []).map { TrainingBreak(from: try day($0.fromDay), until: try day($0.untilDay)) },
                 now: now,
                 calendar: Self.calendar
             )

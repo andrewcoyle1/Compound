@@ -20,6 +20,8 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
     var currentUser: UserModel? { get }
     /// The user's past workouts, for the exercises they do most.
     var workoutSessions: [WorkoutSessionModel] { get }
+    /// Whether a workout can be kept from friends yet.
+    var canKeepWorkoutsPrivate: Bool { get }
     /// The gym this workout is at: the one set with `setActiveWorkoutGymProfile`, else the
     /// favourite.
     var workoutGymProfile: GymProfileModel? { get }
@@ -208,6 +210,7 @@ extension CoreInteractor: WorkoutTrackerInteractor {
     func finishWorkout(_ session: WorkoutSessionModel) async -> WorkoutSaveOutcome {
         // First, because finishing waits for Strava: today's reminder must not come after the workout.
         await refreshTrainingReminders(with: session)
+        putOnGroupBars(session)
         #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
         return await Compound.finishWorkout(session, using: WorkoutFinishManagers(
             sessions: workoutSessionManager,

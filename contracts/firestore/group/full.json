@@ -1,0 +1,15 @@
+{
+  "date_created": {
+    "$timestamp": "2027-01-02T18:20:00.750Z"
+  },
+  "id": "group_contract_full",
+  "invited_ids": [
+    "user_contract_asked"
+  ],
+  "member_ids": [
+    "user_contract_full",
+    "user_contract_friend"
+  ],
+  "name": "Garage Crew",
+  "owner_id": "user_contract_full"
+}

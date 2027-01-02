@@ -5,7 +5,7 @@ import {
     buildActivityPush, buildFollowAcceptedNotification, foodItems, labelPer100, newlyBlockedIds, normaliseName,
     planFollowAccepted, pushRecipientSettings, requireAuth, userDisplayName,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
-    deviceTokens, messagesForDevices, planDeadTokens, newChallengeMembers,
+    deviceTokens, messagesForDevices, planDeadTokens, newlyAsked, planAsking,
     buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, isNudgeOnCooldown,
     isStreakReminderDue, isWeeklyDigestDue, localTime, INTERRUPTION_LEVELS, formatLocKey, streakWeek,
     SOCIAL_PUSH_PREFERENCE_KEYS as SOCIAL_PUSH_PREFERENCE_KEYS_FOR_LEVELS, sessionPageContent, offProductToFood,
@@ -97,7 +97,7 @@ test("buildActivityPush sends each social type as a catalog key and routes the t
     assert.equal(like.token, "tok");
     assert.deepEqual(like.notification, { body: "Jane liked your workout" });
     assert.deepEqual(like.apns.payload.aps.alert, { body: "Jane liked your workout", locKey: "%@ liked your workout", locArgs: ["Jane"] });
-    assert.deepEqual(like.data, { tab: "dashboard", type: "like", session_id: "s1", session_author_id: "u1", actor_id: "a1", share_id: "", challenge_id: "" });
+    assert.deepEqual(like.data, { tab: "dashboard", type: "like", session_id: "s1", session_author_id: "u1", actor_id: "a1", share_id: "", challenge_id: "", group_id: "" });
 
     const comment = buildActivityPush({ type: "comment", actor_name: "Jane", comment_text: "Nice!" }, recipient);
     assert.deepEqual(comment.notification, { body: 'Jane commented: "Nice!"' });
@@ -186,7 +186,7 @@ test("pushRecipientSettings reads the private doc first and falls back to the us
 test("buildActivityPush turns a nudge into a push with no session behind it", () => {
     const nudge = buildActivityPush({ type: "nudge", actor_name: "Jane", actor_id: "a1" }, { fcm_token: "tok" });
     assert.deepEqual(nudge.notification, { body: "Jane nudged you to train" });
-    assert.deepEqual(nudge.data, { tab: "dashboard", type: "nudge", session_id: "", session_author_id: "", actor_id: "a1", share_id: "", challenge_id: "" });
+    assert.deepEqual(nudge.data, { tab: "dashboard", type: "nudge", session_id: "", session_author_id: "", actor_id: "a1", share_id: "", challenge_id: "", group_id: "" });
 });
 
 test("planFollowAccepted acts only when a request has just become accepted", () => {
@@ -247,7 +247,7 @@ test("buildFollowRequestPush asks the target, routes to notifications and respec
     assert.deepEqual(push.notification, { body: "Jane wants to follow you" });
     assert.equal(push.apns.payload.aps.badge, 1);
     assert.equal(buildFollowRequestPush(request, { fcm_token: "tok" }, {}, 4).apns.payload.aps.badge, 4);
-    assert.deepEqual(push.data, { tab: "dashboard", type: "follow_request", session_id: "", session_author_id: "", actor_id: "r1", share_id: "", challenge_id: "" });
+    assert.deepEqual(push.data, { tab: "dashboard", type: "follow_request", session_id: "", session_author_id: "", actor_id: "r1", share_id: "", challenge_id: "", group_id: "" });
     assert.equal(buildFollowRequestPush({ ...request, requester_name: undefined }, { fcm_token: "tok" }).notification.body, "Someone wants to follow you");
 
     assert.equal(buildFollowRequestPush(request, { fcm_token: "tok", social_push_follows: false }, {}), null);
@@ -379,6 +379,11 @@ test("buildStreakReminderPush fires when the weekly streak needs a session today
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 2 }), now), null);
     // More owed than days left: already gone, so nothing to promise.
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 0 }), now), null);
+    // A week with a break in it can't end the streak, even once the break is over.
+    const away = (from, until) => settings({ training_breaks: [{ from: new Date(from), until: new Date(until) }] });
+    assert.equal(buildStreakReminderPush(away("2026-01-11T13:00:00Z", "2026-01-13T13:00:00Z"), now), null);
+    assert.equal(buildStreakReminderPush(away("2026-01-14T13:00:00Z", "2026-01-30T13:00:00Z"), now), null);
+    assert.ok(buildStreakReminderPush(away("2026-01-01T13:00:00Z", "2026-01-11T13:00:00Z"), now), "back before the week began");
     // Goal met, no streak, nothing stored, or not the reminder hour.
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 5 }), now), null);
     // A spare week held fills a short one, so nothing is lost by stopping.
@@ -777,7 +782,7 @@ test("sessionPage: user text is escaped and non-https avatars are dropped", asyn
 test("likes and the weekly digest are passive; comments, mentions, follows, nudges and shares are active", () => {
     const level = (type) => buildActivityPush({ type, actor_name: "Jane" }, { fcm_token: "tok" }).apns.payload.aps["interruption-level"];
     assert.equal(level("like"), "passive");
-    for (const type of ["comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share", "challenge_added"]) {
+    for (const type of ["comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share", "challenge_invited"]) {
         assert.equal(level(type), "active", type);
     }
     // Every type that can push states a level.
@@ -1128,15 +1133,15 @@ test("a person with no name gets a key that can be translated", () => {
     assert.deepEqual(comment.locArgs, ["Nice"]);
 });
 
-test("a share says what was shared, and being added to a challenge says which", () => {
+test("a share says what was shared, and being asked into a challenge says by whom", () => {
     const body = (notification) => buildActivityPush({ actor_name: "Jane", ...notification }, { fcm_token: "tok" }).notification.body;
     assert.equal(body({ type: "share", comment_text: "Push Day" }), 'Jane shared "Push Day"');
     assert.equal(body({ type: "share" }), "Jane shared a workout");
-    assert.equal(body({ type: "challenge_added", comment_text: "12 in 30 days" }), 'Jane added you to "12 in 30 days"');
-    assert.equal(body({ type: "challenge_added" }), "Jane added you to a challenge");
+    assert.equal(body({ type: "challenge_invited" }), "Jane asks you to join a challenge");
+    assert.equal(body({ type: "group_invited" }), "Jane asks you to join a group");
     const push = buildActivityPush({ type: "share", share_id: "sh" }, { fcm_token: "tok" });
     assert.equal(push.data.share_id, "sh");
-    assert.equal(buildActivityPush({ type: "challenge_added", challenge_id: "c" }, { fcm_token: "tok", social_push_challenges: false }), null);
+    assert.equal(buildActivityPush({ type: "challenge_invited", challenge_id: "c" }, { fcm_token: "tok", social_push_challenges: false }), null);
 });
 
 test("pushes about one workout stack, and every push says when it is too late", () => {
@@ -1153,7 +1158,13 @@ test("pushes about one workout stack, and every push says when it is too late", 
         String(now.getTime() / 1000 + 86_400));
 });
 
-test("newChallengeMembers leaves out the owner, the uninvited and those already in", () => {
-    assert.deepEqual(newChallengeMembers(undefined, { owner_id: "o", member_ids: ["o", "a", "b"] }, ["b"]), ["a"]);
-    assert.deepEqual(newChallengeMembers({ member_ids: ["o", "a"] }, { owner_id: "o", member_ids: ["o", "a"] }, []), []);
+test("newlyAsked finds who a write puts in or asks, and planAsking asks only the owner's followers", () => {
+    const asking = newlyAsked(undefined, { owner_id: "o", member_ids: ["o", "a"], invited_ids: ["b", "x"] });
+    assert.deepEqual(asking, { put: ["a"], people: ["a", "b", "x"] });
+    assert.deepEqual(planAsking(asking, { member_ids: ["o", "a"], invited_ids: ["b", "x"] }, ["a", "b"]),
+        { member_ids: ["o"], invited_ids: ["a", "b"], invited: ["a", "b"] });
+    // Since taken back by the owner.
+    assert.deepEqual(planAsking(asking, { member_ids: ["o"] }, ["a", "b"]), { member_ids: ["o"], invited_ids: [], invited: [] });
+    assert.equal(newlyAsked({ member_ids: ["o"], invited_ids: ["a"] }, { owner_id: "o", member_ids: ["o", "a"], invited_ids: [] }), null);
+    assert.equal(newlyAsked({ member_ids: ["o", "a"] }, { owner_id: "o", member_ids: ["o", "a"] }), null);
 });

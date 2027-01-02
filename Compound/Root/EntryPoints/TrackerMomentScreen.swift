@@ -188,6 +188,13 @@ struct TrackerMomentScreen: View {
         case .paused: tracker.onPauseResumePressed()
         case .list: tracker.onNamePressed()
         case .deleted: tracker.workoutSession.exercises[0].sets.removeLast()
+        default: reachWarmups(moment, in: tracker)
+        }
+        tracker.stage.sheet = sheet(at: moment)
+    }
+
+    private func reachWarmups(_ moment: TrackerMoment, in tracker: WorkoutTrackerPresenter) {
+        switch moment {
         case .warmupSheet, .warmupWarm, .warmupNoWeight: tracker.onWarmupPressed()
         case .warmupChange:
             tracker.onWarmupPressed()
@@ -201,7 +208,6 @@ struct TrackerMomentScreen: View {
             }
         default: break
         }
-        tracker.stage.sheet = sheet(at: moment)
     }
 
     private func sheet(at moment: TrackerMoment) -> TrackerStage.Sheet? {

@@ -45,7 +45,8 @@ struct PlanWording: Equatable {
     /// "Jan 4, 2027 to Jan 2, 2028"
     func span(from first: String, to last: String) -> String {
         let withYear = Date.FormatStyle.dateTime.month(.abbreviated).day().year().locale(locale)
-        let ends = [first, last].map { Date(dayKey: $0)?.formatted(withYear) ?? $0 }
+        // A date stays whole where the line breaks.
+        let ends = [first, last].map { (Date(dayKey: $0)?.formatted(withYear) ?? $0).replacingOccurrences(of: " ", with: "\u{00A0}") }
         return String(localized: "\(ends[0]) to \(ends[1])")
     }
 

@@ -16,6 +16,10 @@ struct KeptMealPhoto: Identifiable, Equatable {
 
     var id: String { mealId }
     var image: UIImage? { UIImage(contentsOfFile: url.path) }
+    /// What was said about it. Silent: without a file nothing was.
+    var note: String { (try? String(contentsOf: noteURL, encoding: .utf8)) ?? "" }
+    /// Beside it, under the same name.
+    fileprivate var noteURL: URL { url.deletingPathExtension().appendingPathExtension("txt") }
 }
 
 struct KeptMealPhotos {
@@ -35,19 +39,25 @@ struct KeptMealPhotos {
     }
 
     /// Takes the place of the one kept for the same meal.
-    func keep(_ image: UIImage, mealId: String, date: Date) throws {
+    func keep(_ image: UIImage, note: String = "", mealId: String, date: Date) throws {
         guard let data = image.jpegData(compressionQuality: 0.8) else { throw CocoaError(.fileWriteUnknown) }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appending(path: "\(Int(date.timeIntervalSince1970))_\(mealId).jpg")
-        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
+        try data.write(to: url, options: options)
+        try Data(note.utf8).write(to: KeptMealPhoto(mealId: mealId, date: date, url: url).noteURL, options: options)
         for old in all where old.mealId == mealId && old.url.lastPathComponent != url.lastPathComponent {
             try FileManager.default.removeItem(at: old.url)
+            try? FileManager.default.removeItem(at: old.noteURL)
         }
     }
 
     func remove(mealId: String) {
         // Silent: one that is gone already is what was asked for.
-        for photo in all where photo.mealId == mealId { try? FileManager.default.removeItem(at: photo.url) }
+        for photo in all where photo.mealId == mealId {
+            try? FileManager.default.removeItem(at: photo.url)
+            try? FileManager.default.removeItem(at: photo.noteURL)
+        }
     }
 
     /// For an account that is deleted.

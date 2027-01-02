@@ -24,7 +24,7 @@ struct CameraFoot<Scanner: View>: View {
             case .meal:
                 MealCameraPanel(
                     access: presenter.cameraAccess,
-                    onPhoto: { photo in Task { await presenter.onPhotoPicked(photo) } },
+                    onPhoto: presenter.onPhotoPicked,
                     onFailed: presenter.onCameraFailed,
                     onLibrary: presenter.onChoosePhotoPressed,
                     onDescribe: presenter.onDescribePressed,

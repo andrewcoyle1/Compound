@@ -25,6 +25,8 @@ Tests: the full unit suite passed at `1289bef5`, 4,805 of 4,805. That commit is 
 Nutrition
 - [x] A meal photo taken with no signal, kept and read later (agreed on 30 December). It is read by itself while its
   screen is open, and otherwise when it is opened from Nutrition
+- [x] A meal photo described before it is sent: an optional note and Estimate (owner, 2 Jan 2027). The note goes with the
+  first request, waits with a photo that has no signal, and stays when the photo is taken again
 - [x] The same meal logged twice: Nutrition asks, and the day keeps counting both until it is answered
 - [x] A whole day in one quick add, and kilojoules in quick add and new food (built in PR 369)
 - [x] A meal's wrong figures read from its label

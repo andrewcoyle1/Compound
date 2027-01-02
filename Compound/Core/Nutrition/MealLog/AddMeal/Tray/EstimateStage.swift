@@ -24,7 +24,9 @@ struct EstimateCard: View {
                     Text(check.photo == nil ? "From Your Words" : "From Your Photo")
                         .plateFont(.plateTitle)
                         .foregroundStyle(.inkPrimary)
-                    if !check.items.isEmpty {
+                    if check.isBeforeEstimate {
+                        Text("Not estimated yet").plateFont(.note).foregroundStyle(.inkSecondary)
+                    } else if !check.items.isEmpty {
                         Text("\(check.items.count) foods not added yet").plateFont(.note).foregroundStyle(.inkSecondary)
                     }
                 }
@@ -68,6 +70,8 @@ struct EstimateStage: View {
             if let photo = check.photo { picture(photo) }
             if presenter.isWaitingForSignal {
                 kept
+            } else if check.isBeforeEstimate {
+                describing
             } else if check.items.isEmpty {
                 outcome
             } else {
@@ -93,6 +97,15 @@ struct EstimateStage: View {
             .scaleEffect(isIn || reduceMotion ? 1 : 1.6, anchor: .top)
             .opacity(isIn ? 1 : 0.01)
             .accessibilityHidden(true)
+    }
+
+    // MARK: - Before it is sent
+
+    @ViewBuilder
+    private var describing: some View {
+        words("Add what the photo can’t show, or just estimate it.")
+        noteField
+        retake
     }
 
     // MARK: - Its foods
@@ -175,8 +188,8 @@ struct EstimateStage: View {
             .padding(PlateMetrics.padding)
             .plateSurface()
             // With the keyboard up it is the foot's.
-            if check.hasNewNote, !isWriting, state != .asking {
-                Button("Estimate Again", systemImage: Symbol.coach) { Task { await presenter.onEstimateAgainPressed() } }
+            if check.isAsked, check.hasNewNote, !isWriting, state != .asking {
+                Button("Estimate Again", systemImage: Symbol.coach) { Task { await presenter.onEstimatePressed() } }
                     .buttonStyle(PlateCanvasStyle())
             }
         }
@@ -228,7 +241,7 @@ struct EstimateStage: View {
             noteField
             PlateGrid(columns: 2) {
                 if isPhoto, !check.hasNewNote {
-                    Button("Try the Photo Again") { Task { await presenter.onEstimateAgainPressed() } }
+                    Button("Try the Photo Again") { Task { await presenter.onEstimatePressed() } }
                 }
                 Button("Look for a Food", action: presenter.onGuessMissingPressed)
             }
@@ -265,8 +278,11 @@ struct EstimateFoot: View {
                     action: presenter.onGuessTyped
                 )
                 .buttonStyle(.platePrimaryWide)
+            } else if presenter.check?.isBeforeEstimate == true {
+                Button("Estimate", systemImage: Symbol.coach) { Task { await presenter.onEstimatePressed() } }
+                    .buttonStyle(.platePrimaryWide)
             } else if presenter.isWritingNote {
-                Button("Estimate Again", systemImage: Symbol.coach) { Task { await presenter.onEstimateAgainPressed() } }
+                Button("Estimate Again", systemImage: Symbol.coach) { Task { await presenter.onEstimatePressed() } }
                     .buttonStyle(.platePrimaryWide)
                     .disabled(presenter.check?.hasNewNote != true)
             } else if presenter.isWaitingForSignal, presenter.mealLog.items.isEmpty {

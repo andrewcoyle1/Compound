@@ -8587,6 +8587,16 @@
         }
       }
     },
+    "Add what the photo can’t show, or just estimate it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade lo que la foto no muestra o estímala sin más."
+          }
+        }
+      }
+    },
     "Add what you eat often and the app can’t find: a bakery’s bread, a homemade mix." : {
       "localizations" : {
         "es" : {
@@ -13475,6 +13485,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "equipo, material, casa, barra, disco, mancuerna, maquina, polea, banco, jaula"
+          }
+        }
+      }
+    },
+    "Estimate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimar"
           }
         }
       }
@@ -26487,6 +26507,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poco tiempo"
+          }
+        }
+      }
+    },
+    "Not estimated yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin estimar todavía"
           }
         }
       }

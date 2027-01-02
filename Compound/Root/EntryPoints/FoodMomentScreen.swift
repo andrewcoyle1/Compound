@@ -25,6 +25,7 @@ enum FoodMoment: String, CaseIterable {
     case mealDeleted = "STARTSCREEN_MEAL_DELETED"
     case foodsNoFigures = "STARTSCREEN_FOODS_NO_FIGURES"
     case foodsAddFigures = "STARTSCREEN_FOODS_ADD_FIGURES"
+    case photoDescribe = "STARTSCREEN_MEAL_PHOTO_DESCRIBE"
     case photo = "STARTSCREEN_MEAL_PHOTO"
     case photoFood = "STARTSCREEN_MEAL_PHOTO_FOOD"
     case photoAdded = "STARTSCREEN_MEAL_PHOTO_ADDED"
@@ -56,7 +57,7 @@ struct FoodMomentScreen: View {
 
     private func open() async -> AnyView {
         switch moment {
-        case .photo, .photoFood, .photoAdded, .photoWaiting, .words:
+        case .photoDescribe, .photo, .photoFood, .photoAdded, .photoWaiting, .words:
             return await estimate()
         case .recipeAmount:
             return builder.foodAmountView(router: router, delegate: FoodAmountDelegate(pick: .recipe(.mock))).any()
@@ -216,7 +217,8 @@ struct FoodMomentScreen: View {
             presenter.search.text = "Grilled chicken with brown rice and broccoli"
             await presenter.onEstimateWordsPressed()
         } else {
-            await presenter.onPhotoPicked(picture)
+            presenter.onPhotoPicked(picture)
+            if moment != .photoDescribe { await presenter.onEstimatePressed() }
         }
         switch moment {
         case .photoFood: presenter.guesses.first.map { presenter.onGuessPressed($0) }

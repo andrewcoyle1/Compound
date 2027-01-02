@@ -597,6 +597,7 @@ class AddMealPresenter {
     }
 
     private func close() {
+        keepNote()
         if mealLog.items.isEmpty, !isPicking { deleteDraft() }
         router.dismissScreen()
     }

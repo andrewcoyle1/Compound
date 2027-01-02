@@ -24,7 +24,8 @@ extension AddMealPresenterTests {
     func testPhotoIsKept() async throws {
         let store = Self.scratch()
         let screen = makeScreen(keptPhotos: store) { $0.isOffline = true }
-        await screen.presenter.onPhotoPicked(plateOfFood)
+        screen.presenter.onPhotoPicked(plateOfFood)
+        await screen.presenter.onEstimatePressed()
         #expect(screen.presenter.isWaitingForSignal)
         let kept = try #require(store.all.first)
         #expect(kept.mealId == screen.presenter.mealLog.mealId)
@@ -32,7 +33,8 @@ extension AddMealPresenterTests {
         #expect(kept.image != nil)
 
         // One for a meal, however often it is taken.
-        await screen.presenter.onPhotoPicked(plateOfFood)
+        screen.presenter.onPhotoPicked(plateOfFood)
+        await screen.presenter.onEstimatePressed()
         screen.presenter.updateMealTime(screen.presenter.mealLog.date.addingTimeInterval(-3_600))
         #expect(store.all.count == 1)
         #expect(store.all.first.map { abs($0.date.timeIntervalSince(screen.presenter.mealLog.date)) < 1 } == true)
@@ -42,7 +44,8 @@ extension AddMealPresenterTests {
     func testPhotoIsReadLater() async {
         let store = Self.scratch()
         let screen = makeScreen(keptPhotos: store) { $0.isOffline = true }
-        await screen.presenter.onPhotoPicked(plateOfFood)
+        screen.presenter.onPhotoPicked(plateOfFood)
+        await screen.presenter.onEstimatePressed()
         screen.interactor.estimate = Self.estimate(of: "Toast")
         screen.interactor.isOffline = false
         await screen.presenter.readOnceOnline(every: .milliseconds(1))
@@ -52,6 +55,28 @@ extension AddMealPresenterTests {
         #expect(store.all.count == 1)
         screen.presenter.onAddGuessesPressed()
         #expect(store.all.isEmpty)
+    }
+
+    @Test("Test With No Signal It Is Kept At Once, And What Is Said About It Too")
+    func testNoteIsKept() async throws {
+        let store = Self.scratch()
+        let screen = makeScreen(keptPhotos: store) { $0.isOffline = true }
+        screen.presenter.onPhotoPicked(plateOfFood)
+        #expect(store.all.count == 1)
+        // It can still be described.
+        #expect(!screen.presenter.isWaitingForSignal)
+        screen.presenter.onNoteChanged("200 g of rice")
+        screen.presenter.onClosePressed()
+        let kept = try #require(store.all.first)
+        #expect(kept.note == "200 g of rice")
+
+        let later = makeScreen(meal: meal(id: kept.mealId, items: []), keptPhotos: store) { $0.estimate = Self.estimate(of: "Rice") }
+        await later.presenter.onKeptPhotoOpened(kept)
+        #expect(later.interactor.notes == ["200 g of rice"])
+        #expect(later.presenter.guesses.map(\.displayName) == ["Rice"])
+        later.presenter.onAddGuessesPressed()
+        #expect(store.all.isEmpty)
+        #expect(kept.note.isEmpty)
     }
 
     @Test("Test Opened From The Day It Is Read At Once")
@@ -71,7 +96,8 @@ extension AddMealPresenterTests {
     func testLoggedByHand() async {
         let store = Self.scratch()
         let screen = makeScreen(keptPhotos: store) { $0.isOffline = true }
-        await screen.presenter.onPhotoPicked(plateOfFood)
+        screen.presenter.onPhotoPicked(plateOfFood)
+        await screen.presenter.onEstimatePressed()
         #expect(store.all.count == 1)
         screen.presenter.onCheckClosed()
         screen.presenter.bring([food("rye").mealItem(amount: 60)])

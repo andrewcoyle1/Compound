@@ -19,7 +19,8 @@ extension AddMealPresenterTests {
     private func screenWithToast() async throws -> (screen: Screen, toast: MealItemModel) {
         let screen = makeScreen()
         screen.interactor.estimate = Self.estimate(of: "Toast")
-        await screen.presenter.onPhotoPicked(picture)
+        screen.presenter.onPhotoPicked(picture)
+        await screen.presenter.onEstimatePressed()
         return (screen, try #require(screen.presenter.guesses.first))
     }
 
@@ -101,13 +102,55 @@ extension AddMealPresenterTests {
         #expect(screen.presenter.mealLog.items.map(\.amount) == [100])
     }
 
+    // MARK: - Before it is sent
+
+    @Test("Test A Photo Is Sent Once Estimate Is Pressed, With What Was Said About It")
+    func testDescribedFirst() async {
+        let screen = makeScreen()
+        screen.interactor.estimate = Self.estimate(of: "Toast")
+        screen.presenter.onPhotoPicked(picture)
+        #expect(screen.presenter.isChecking)
+        #expect(screen.presenter.check?.isBeforeEstimate == true)
+        #expect(screen.interactor.notes.isEmpty)
+
+        screen.presenter.onNoteChanged("fried in butter")
+        await screen.presenter.onEstimatePressed()
+        #expect(screen.interactor.notes == ["fried in butter"])
+        #expect(screen.presenter.check?.isBeforeEstimate == false)
+        #expect(screen.presenter.check?.hasNewNote == false)
+        #expect(screen.presenter.guesses.map(\.displayName) == ["Toast"])
+    }
+
+    @Test("Test A Photo Taken Again Keeps What Was Said, And Waits Again")
+    func testRetakenKeepsTheNote() async throws {
+        let (screen, _) = try await screenWithToast()
+        screen.presenter.onNoteChanged("on rye")
+        screen.presenter.onPhotoPicked(picture)
+        #expect(screen.presenter.check?.note == "on rye")
+        #expect(screen.presenter.check?.isBeforeEstimate == true)
+        #expect(screen.presenter.guesses.isEmpty)
+        #expect(screen.interactor.notes.count == 1)
+    }
+
+    @Test("Test Two Taps On Estimate Ask Once")
+    func testTwoTapsAskOnce() async {
+        let screen = makeScreen()
+        screen.interactor.estimate = Self.estimate(of: "Toast")
+        screen.presenter.onPhotoPicked(picture)
+        screen.interactor.whileAnalyzing = { await screen.presenter.onEstimatePressed() }
+        await screen.presenter.onEstimatePressed()
+        #expect(screen.interactor.notes.count == 1)
+        #expect(screen.presenter.guesses.map(\.displayName) == ["Toast"])
+    }
+
     // MARK: - A note
 
     @Test("Test A Note Goes With The Photo, And What Was Put Right Stays")
     func testNote() async throws {
         let screen = makeScreen()
         screen.interactor.estimate = Self.estimate(of: ["Toast", "Jam", "Tea"])
-        await screen.presenter.onPhotoPicked(picture)
+        screen.presenter.onPhotoPicked(picture)
+        await screen.presenter.onEstimatePressed()
         #expect(screen.interactor.notes == [nil])
         #expect(screen.presenter.check?.hasNewNote == false)
         let toast = screen.presenter.guesses[0]
@@ -119,7 +162,7 @@ extension AddMealPresenterTests {
         screen.presenter.onNoteChanged("with butter ")
         #expect(screen.presenter.check?.hasNewNote == true)
         screen.interactor.estimate = Self.estimate(of: ["Toast", "Jam", "Butter"])
-        await screen.presenter.onEstimateAgainPressed()
+        await screen.presenter.onEstimatePressed()
 
         #expect(screen.interactor.notes.last == "with butter")
         #expect(screen.presenter.check?.hasNewNote == false)
@@ -129,7 +172,7 @@ extension AddMealPresenterTests {
         #expect(screen.presenter.check?.guessCount == 1)
 
         screen.presenter.onNoteChanged("with butter and jam")
-        await screen.presenter.onEstimateAgainPressed()
+        await screen.presenter.onEstimatePressed()
         #expect(screen.presenter.guesses.map(\.displayName) == ["Toast", "Jam", "Butter"])
     }
 
@@ -138,7 +181,7 @@ extension AddMealPresenterTests {
         let (screen, toast) = try await screenWithToast()
         screen.presenter.onNoteChanged("on rye")
         screen.interactor.estimate = "nonsense"
-        await screen.presenter.onEstimateAgainPressed()
+        await screen.presenter.onEstimatePressed()
         #expect(screen.presenter.guesses == [toast])
         #expect(screen.presenter.checkEstimate.state == .failed)
         #expect(screen.presenter.check?.hasNewNote == true)
@@ -187,7 +230,8 @@ extension AddMealPresenterTests {
     func testOwnFigures() async throws {
         let screen = makeScreen { $0.foods = [FoodModel(ingredientId: "mine", authorId: "user-1", name: "Tôast", nutrients: [.calories: 400, .fiber: 10])] }
         screen.interactor.estimate = Self.estimate(of: ["Toast"], withIds: false)
-        await screen.presenter.onPhotoPicked(picture)
+        screen.presenter.onPhotoPicked(picture)
+        await screen.presenter.onEstimatePressed()
         let guess = try #require(screen.presenter.guesses.first)
         #expect(guess.sourceId == "mine")
         #expect(guess.amount == 60)
@@ -225,7 +269,8 @@ extension AddMealPresenterTests {
     func testNewFoods() async throws {
         let screen = makeScreen()
         screen.interactor.estimate = Self.estimate(of: ["Toast", "Jam", "Jam"], withIds: false)
-        await screen.presenter.onPhotoPicked(picture)
+        screen.presenter.onPhotoPicked(picture)
+        await screen.presenter.onEstimatePressed()
         // Named twice, it is one food.
         #expect(screen.presenter.guesses.map(\.amount) == [60, 120])
         screen.presenter.onGuessPressed(screen.presenter.guesses[1])

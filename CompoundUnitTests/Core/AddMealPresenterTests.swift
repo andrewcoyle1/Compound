@@ -33,8 +33,13 @@ struct AddMealPresenterTests {
         func searchOpenFoodFacts(query: String) async throws -> [FoodModel] { online }
         func saveExternalFood(_ food: FoodModel) async { savedExternalFoods.append(food) }
         private(set) var notes: [String?] = []
+        /// What the user does before the answer is in.
+        var whileAnalyzing: (() async -> Void)?
         func analyzeFood(imageData: Data, note: String?) async throws -> String {
             notes.append(note)
+            let meanwhile = whileAnalyzing
+            whileAnalyzing = nil
+            await meanwhile?()
             return estimate
         }
         func describeMeal(text: String) async throws -> String { estimate }
@@ -453,11 +458,13 @@ struct AddMealPresenterTests {
     func testAnotherPhotoReplacesTheLastOnesFoods() async {
         let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
         screen.interactor.estimate = Self.estimate(of: "Toast")
-        await screen.presenter.onPhotoPicked(photo)
+        screen.presenter.onPhotoPicked(photo)
+        await screen.presenter.onEstimatePressed()
         #expect(screen.presenter.guesses.map(\.displayName) == ["Toast"])
 
         screen.interactor.estimate = Self.estimate(of: "Eggs")
-        await screen.presenter.onPhotoPicked(photo)
+        screen.presenter.onPhotoPicked(photo)
+        await screen.presenter.onEstimatePressed()
 
         #expect(screen.presenter.guesses.map(\.displayName) == ["Eggs"])
         #expect(names(screen) == ["Food a"])

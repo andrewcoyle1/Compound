@@ -2294,7 +2294,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld por semana"
+            "value" : "%lld/semana"
           }
         }
       },
@@ -43271,7 +43271,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "entrenamiento en %lld semanas"
+            "value" : "entreno en %lld semanas"
           }
         }
       }
@@ -43401,7 +43401,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "entrenamientos en %lld semanas"
+            "value" : "entrenos en %lld semanas"
           }
         }
       }

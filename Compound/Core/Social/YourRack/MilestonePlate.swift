@@ -9,6 +9,8 @@ import SwiftUI
 struct MilestonePlate: View {
     let milestone: Milestone
     var size: CGFloat = 96
+    /// The share of the plate its words may take before they shrink.
+    var wordsWidth: CGFloat = 0.62
 
     private var isLarge: Bool { size > PressedPlate.large }
     /// By its asset's name, so that a shared picture of it is black too.
@@ -18,7 +20,7 @@ struct MilestonePlate: View {
     var body: some View {
         ZStack {
             if milestone.isEarned {
-                PressedPlate(count: milestone.count, word: milestone.word, fill: fill, ink: ink, size: size)
+                PressedPlate(count: milestone.count, word: milestone.word, fill: fill, ink: ink, size: size, wordsWidth: wordsWidth)
             } else {
                 Circle().strokeBorder(.inkTertiary, style: StrokeStyle(lineWidth: PlateMetrics.dash, dash: PlateMetrics.dashPattern))
                 VStack(spacing: 0) {
@@ -28,7 +30,7 @@ struct MilestonePlate: View {
                 .foregroundStyle(.inkSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
-                .frame(width: size * 0.62)
+                .frame(width: size * wordsWidth)
             }
         }
         .frame(width: size, height: size)
@@ -46,6 +48,8 @@ struct PressedPlate: View {
     var fill: Color = .doneMark
     var ink: Color = .onDone
     var size: CGFloat = 96
+    /// The share of the plate its words may take before they shrink.
+    var wordsWidth: CGFloat = 0.62
 
     /// From here its words are large too.
     static let large: CGFloat = 190
@@ -82,7 +86,7 @@ struct PressedPlate: View {
         .foregroundStyle(ink)
         .lineLimit(1)
         .minimumScaleFactor(0.4)
-        .frame(width: size * 0.62)
+        .frame(width: size * wordsWidth)
     }
 }
 

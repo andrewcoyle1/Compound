@@ -64,8 +64,13 @@ struct SocialProfileView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             if presenter.showsOwnThings {
-                Button("Settings", systemImage: Symbol.settings) { presenter.onSettingsPressed() }
-                    .labelStyle(.titleAndIcon)
+                // A toolbar shows only the picture of a label, whatever its style, so these are set side by side.
+                Button { presenter.onSettingsPressed() } label: {
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: Symbol.settings).accessibilityHidden(true)
+                        Text("Settings")
+                    }
+                }
             } else if !presenter.isOwnProfile {
                 Button("More actions", systemImage: Symbol.more) { presenter.onMorePressed() }
             }

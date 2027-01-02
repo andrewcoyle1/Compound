@@ -122,7 +122,7 @@ final class ProfileSample {
     }
 
     private func session(_ id: String, by author: String, on date: Date, place: Int, streak: Int) -> WorkoutSessionModel {
-        let days = [("Leg Day", "system-barbell-squat", "Barbell Squat"), ("Push Day", "system-barbell-bench-press", "Barbell Bench Press"), ("Pull Day", "system-barbell-row", "Barbell Row")]
+        let days = [("Leg Day", "system-barbell-squat", "Barbell Squat"), ("Push Day", "system-barbell-bench-press", "Barbell Bench Press"), ("Pull Day", "system-bent-over-barbell-row", "Bent Over Barbell Row")]
         let day = days[place % days.count]
         let known = base.allExercises.first { $0.id == day.1 } ?? base.allExercises.first { $0.name == day.2 }
         let sets = (0..<5).map { index in

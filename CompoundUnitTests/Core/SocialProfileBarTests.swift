@@ -79,10 +79,14 @@ struct SocialProfileBarTests {
         let workouts = ProfilePlate(milestone: Milestone(kind: .workouts, count: 100, isEarned: true), day: day, workoutName: "Leg Day")
         let weeks = ProfilePlate(milestone: Milestone(kind: .weeks, count: 10, isEarned: true), day: day, workoutName: "Leg Day")
 
-        #expect(workouts.caption(now: soon) == "December 8, Leg Day")
+        // In the order the phone's region writes a day.
+        let date = day.formatted(.dateTime.month(.wide).day())
+        let dated = day.formatted(.dateTime.month(.wide).day().year())
+
+        #expect(workouts.caption(now: soon) == "\(date), Leg Day")
         #expect(workouts.caption(now: day) == "Today, Leg Day")
-        #expect(workouts.caption(now: later) == "December 8, 2026, Leg Day")
-        #expect(weeks.caption(now: soon) == "In a row, on December 8")
+        #expect(workouts.caption(now: later) == "\(dated), Leg Day")
+        #expect(weeks.caption(now: soon) == "In a row, on \(date)")
         #expect(weeks.caption(now: day) == "In a row, today")
     }
 
@@ -305,6 +309,7 @@ struct SocialProfileBarTests {
     @Test("Under the reader's name is how much they have done, and under a friend's their handle")
     func underName() async {
         let screen = makeScreen()
+        screen.interactor.currentUser = UserModel(userId: "me")
         own(screen)
         #expect(screen.presenter.underName == "New here")
         #expect(screen.presenter.isNameless)
@@ -313,7 +318,7 @@ struct SocialProfileBarTests {
 
         let other = makeScreen()
         await friend(other)
-        #expect(other.presenter.underName == "follows you")
+        #expect(other.presenter.underName == "Follows you")
         #expect(!other.presenter.isNameless)
     }
 }

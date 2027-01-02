@@ -395,11 +395,12 @@ extension SocialProfilePresenter {
 
     var firstName: String { user?.firstNameCalculated ?? name }
 
-    /// "@mayalifts, follows you"
+    /// "@mayalifts, follows you", and "Follows you" for someone with no handle.
     var subtitle: String {
-        [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil, isMuted ? String(localized: "muted") : nil]
+        let words = [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil, isMuted ? String(localized: "muted") : nil]
             .compactMap { $0 }
             .joined(separator: ", ")
+        return words.prefix(1).localizedUppercase + words.dropFirst()
     }
 
     /// A friend of the reader's who follows them, for a page there is nothing else to say on.

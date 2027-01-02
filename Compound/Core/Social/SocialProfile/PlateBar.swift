@@ -17,8 +17,11 @@ struct PlateBar: View {
     private static let rod: CGFloat = 12
     private static let rim: CGFloat = 5
     /// How far the next plate along sits from the one in front, and each after that from the one before.
-    private static let firstStep: CGFloat = 134
+    private static let firstStep: CGFloat = 140
     private static let step: CGFloat = 40
+    /// How much of a plate its words take. Narrower behind the front one, which would cover their start.
+    private static let words: CGFloat = 0.62
+    private static let wordsBehind: CGFloat = 0.5
     private static let swipe: CGFloat = 20
     /// Further along than this they are off the screen.
     private static let inSight = 6
@@ -34,7 +37,7 @@ struct PlateBar: View {
             ZStack {
                 Rectangle().fill(.inkQuaternary).frame(height: Self.rod)
                 ForEach(Array(plates.enumerated()), id: \.element.id) { index, plate in
-                    Button { move(to: index) } label: { drawn(plate) }
+                    Button { move(to: index) } label: { drawn(plate, isFront: index == front) }
                         .buttonStyle(.platePress)
                         .scaleEffect(Self.scale(index - front))
                         .offset(x: Self.offset(index - front))
@@ -82,8 +85,8 @@ struct PlateBar: View {
     }
 
     /// A rim of the card's own color keeps one plate clear of the next.
-    private func drawn(_ plate: ProfilePlate) -> some View {
-        MilestonePlate(milestone: plate.milestone, size: Self.plate)
+    private func drawn(_ plate: ProfilePlate, isFront: Bool) -> some View {
+        MilestonePlate(milestone: plate.milestone, size: Self.plate, wordsWidth: isFront ? Self.words : Self.wordsBehind)
             .padding(Self.rim)
             .background(Color.surface, in: .circle)
             .padding(-Self.rim)

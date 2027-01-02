@@ -289,6 +289,14 @@ document and cannot show the bug.
 
 `WorkoutSessionActivityExtension` target provides the Dynamic Island / Lock Screen UI during workouts. Uses `ActivityKit` guarded with `#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)` throughout.
 
+### Home Screen widgets
+
+`WorkoutSessionActivity/` also holds the Home Screen and Lock Screen widgets. They read two snapshots from the App Group:
+`WidgetSnapshot` (training) and `DaySnapshot` (the What's Next widget: weigh-in, meals and what is left). The app writes both as
+it goes to the background. Something that saves without the app coming forward (a widget's button, Siri) changes the
+`DaySnapshot` itself, because nothing listens to Firestore then. Fill a widget's button with `.widgetButton`, never a solid
+color of its own: a tinted Home Screen paints both the button and its words white.
+
 ### Onboarding Flow
 
 One screen comes before everything else (owner, 1 Jan 2027): `Core/Onboarding/DataPermission` asks for 18 or over and

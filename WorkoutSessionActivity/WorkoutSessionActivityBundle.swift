@@ -13,6 +13,7 @@ import SwiftUI
 struct WorkoutSessionActivityBundle: WidgetBundle {
     var body: some Widget {
         WorkoutSessionActivity()
+        WhatsNextWidget()
         TodaysWorkoutWidget()
         StreakWidget()
         WeeklyRingWidget()

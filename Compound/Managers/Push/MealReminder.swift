@@ -76,10 +76,11 @@ extension CoreInteractor {
     }
 
     /// After a meal is logged or deleted, which the list may not show yet.
-    func mealsChanged(logged: MealLogModel? = nil, deleted id: String? = nil) {
-        guard privateUserSettings.isMealRemindersEnabled else { return }
+    @discardableResult
+    func mealsChanged(logged: MealLogModel? = nil, deleted id: String? = nil) -> Task<Void, Never>? {
+        guard privateUserSettings.isMealRemindersEnabled else { return nil }
         let meals = userMeals.filter { $0.mealId != id && $0.mealId != logged?.mealId } + [logged].compactMap { $0 }
-        Task { await scheduleMealReminders(isEnabled: true, meals: meals) }
+        return Task { await scheduleMealReminders(isEnabled: true, meals: meals) }
     }
 
     private func scheduleMealReminders(isEnabled: Bool, meals: [MealLogModel]) async {

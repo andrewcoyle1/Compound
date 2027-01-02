@@ -92,7 +92,44 @@ class TabBarPresenter {
                 type: .analytic
             )
             startTodaysWorkout(isShort: deepLink == .startShortWorkout)
+        case .logWeight:
+            interactor.trackEvent(eventName: "TabBarView_DeepLink_LogWeight", parameters: nil, type: .analytic)
+            selectedTab = .today
+            router.showLogWeightView()
+        case .logMeal(let entry):
+            interactor.trackEvent(eventName: "TabBarView_DeepLink_LogMeal", parameters: nil, type: .analytic)
+            selectedTab = .today
+            logMeal(opensOn: entry)
         }
+    }
+
+    /// A meal already begun is offered first, as on Today.
+    private func logMeal(opensOn entry: DeepLink.MealEntry?) {
+        guard let userId = interactor.userId else { return }
+        let start: AddMealStart? = switch entry {
+        case .photo: .photo
+        case .barcode: .barcode
+        case .search: .search
+        case nil: nil
+        }
+        let now = Date()
+        let new = AddMealDelegate(mealLog: MealLogModel(authorId: userId, dayKey: now.dayKey, date: now, items: []), opensOn: start)
+        guard let draft = interactor.draftMeal else {
+            router.showAddMealView(delegate: new)
+            return
+        }
+        router.showDraftMealDialog(
+            onContinue: { [weak self] in
+                Task { @MainActor in self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: draft)) }
+            },
+            onStartNew: { [weak self] in
+                Task { @MainActor in
+                    // Its draft is written over by the new meal's if it can't be deleted.
+                    try? self?.interactor.deleteDraftMeal()
+                    self?.router.showAddMealView(delegate: new)
+                }
+            }
+        )
     }
 
     private func openWorkout() {

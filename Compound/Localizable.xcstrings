@@ -74704,6 +74704,66 @@
           }
         }
       }
+    },
+    "Log a Usual Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar una comida habitual"
+          }
+        }
+      }
+    },
+    "Undo a Logged Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer una comida registrada"
+          }
+        }
+      }
+    },
+    "Between %@ and %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre el %1$@ y el %2$@"
+          }
+        }
+      }
+    },
+    "Body Fat (%)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grasa corporal (%)"
+          }
+        }
+      }
+    },
+    "That doesn't look like a body fat. Try again with a number between 2 and 75%." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no parece un porcentaje de grasa corporal. Prueba con un número entre 2 y 75%."
+          }
+        }
+      }
+    },
+    "Logged %@ and %@ body fat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado: %1$@ y %2$@ de grasa corporal."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

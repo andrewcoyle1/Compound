@@ -31,13 +31,19 @@ struct WidgetSnapshotProvider: TimelineProvider {
 
 // MARK: - Shared look
 
-private extension Color {
+extension Color {
     /// A plate and the tile on it, as in the app: white on gray, near-black on black when dark.
     static let widgetPlate = Color(uiColor: .secondarySystemGroupedBackground)
     static let widgetTile = Color(uiColor: .systemGroupedBackground)
+    /// Something done, as the app's `doneMark`.
+    static let widgetMark = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 169 / 255, green: 101 / 255, blue: 41 / 255, alpha: 1)
+            : UIColor(red: 1, green: 198 / 255, blue: 148 / 255, alpha: 1)
+    })
 }
 
-private extension View {
+extension View {
     func widgetPlate(url: URL) -> some View {
         containerBackground(Color.widgetPlate, for: .widget)
             .widgetURL(url)
@@ -47,6 +53,67 @@ private extension View {
         font(.footnote.weight(.semibold))
             .foregroundStyle(.secondary)
             .lineLimit(1)
+    }
+}
+
+enum WidgetButtonKind {
+    /// The one main button.
+    case main
+    case black
+    case gray
+}
+
+/// A filled button's colors. A tinted or clear Home Screen paints every color white, so words on a solid button
+/// would vanish there: the button turns see-through instead.
+struct WidgetButtonLook<Outline: Shape>: ViewModifier {
+    let kind: WidgetButtonKind
+    let outline: Outline
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    func body(content: Content) -> some View {
+        if renderingMode == .fullColor {
+            content.foregroundStyle(words).background(fill, in: outline)
+        } else {
+            content.foregroundStyle(.primary).background(Color.primary.opacity(kind == .gray ? 0.16 : 0.3), in: outline)
+        }
+    }
+
+    private var words: Color {
+        switch kind {
+        case .main: .black
+        case .black: Color(uiColor: .systemBackground)
+        case .gray: .primary
+        }
+    }
+
+    private var fill: Color {
+        switch kind {
+        case .main: .orange
+        case .black: .primary
+        case .gray: Color(uiColor: .secondarySystemFill)
+        }
+    }
+}
+
+extension View {
+    func widgetButton<Outline: Shape>(_ kind: WidgetButtonKind, in outline: Outline) -> some View {
+        modifier(WidgetButtonLook(kind: kind, outline: outline))
+    }
+}
+
+/// A check on a disc, whose check is cut out where every color is painted white.
+struct WidgetDoneMark: View {
+    var font: Font = .title2
+    var disc: Color = .widgetMark
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        let mark = Image(systemName: "checkmark.circle.fill").font(font)
+        if renderingMode == .fullColor {
+            mark.symbolRenderingMode(.palette).foregroundStyle(.black, disc)
+        } else {
+            mark.symbolRenderingMode(.monochrome).widgetAccentable()
+        }
     }
 }
 
@@ -95,10 +162,9 @@ struct TodaysWorkoutWidgetView: View {
                     Link(destination: WidgetSnapshotStore.startURL) {
                         Label("Start", systemImage: "play.fill")
                             .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color(uiColor: .systemBackground))
                             .padding(.horizontal, 18)
                             .frame(height: 44)
-                            .background(Color.primary, in: .capsule)
+                            .widgetButton(.black, in: .capsule)
                     }
                     .accessibilityLabel("Start Workout")
                 } else if workout?.isCompleted == true {
@@ -162,12 +228,7 @@ struct TodaysWorkoutWidgetView: View {
     }
 
     private var doneMark: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.largeTitle)
-            .symbolRenderingMode(.palette)
-            .foregroundStyle(.black, .orange)
-            .widgetAccentable()
-            .accessibilityLabel("Done")
+        WidgetDoneMark(font: .largeTitle, disc: .orange).accessibilityLabel("Done")
     }
 
     /// "15 sets, ~40 min"

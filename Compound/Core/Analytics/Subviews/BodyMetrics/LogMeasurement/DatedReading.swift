@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// One figure on a ruler and the day it is for: a weight, or one place on the tape.
-struct DatedReading<Unit: Hashable>: View {
+struct DatedReading<Unit: Hashable, Extra: View>: View {
     let title: String
     let units: [Unit]
     let unitName: (Unit) -> String
@@ -16,11 +16,15 @@ struct DatedReading<Unit: Hashable>: View {
     /// False until there is a value somebody gave, which is what Save waits for.
     let isSet: Bool
     let isSaving: Bool
+    /// False while something in `extra` can't be saved.
+    var isExtraRight = true
     @Binding var value: Double
     @Binding var unit: Unit
     @Binding var date: Date
     let onClose: () -> Void
     let onSave: () -> Void
+    /// What else was read at the same time, above the day.
+    @ViewBuilder let extra: Extra
 
     @State private var typing: KeypadEntry?
 
@@ -47,7 +51,10 @@ struct DatedReading<Unit: Hashable>: View {
                 RulerKeypadButton(isTyping: typing != nil, onPress: onTypePressed)
                 SegmentPills(options: units, selection: $unit, title: unitName)
                 // The keypad needs the room, and its number belongs to the day already picked.
-                if typing == nil { day }
+                if typing == nil {
+                    extra
+                    day
+                }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -65,7 +72,7 @@ struct DatedReading<Unit: Hashable>: View {
                 Button(role: .close, action: onClose)
             }
         }
-        .footAction(String(localized: "Save"), symbol: Symbol.selected, isEnabled: canSave && !isSaving, action: onSave)
+        .footAction(String(localized: "Save"), symbol: Symbol.selected, isEnabled: canSave && isExtraRight && !isSaving, action: onSave)
     }
 
     /// What has been typed so far, or the value there is.

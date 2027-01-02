@@ -21,15 +21,33 @@ struct LogWeightView: View {
             lastTime: presenter.lastTime,
             isSet: presenter.isSet,
             isSaving: presenter.isLoading,
+            isExtraRight: presenter.isBodyFatRight,
             value: $presenter.value,
             unit: $presenter.unit,
             date: $presenter.selectedDate,
             onClose: { presenter.onDismissPressed() },
-            onSave: { Task { await presenter.saveWeight() } }
+            onSave: { Task { await presenter.saveWeight() } },
+            extra: { bodyFat }
         )
         .task { await presenter.loadInitialData() }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
+    }
+
+    /// Many scales give it with the weight. Left empty, nothing is logged for it.
+    private var bodyFat: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            NumberField(String(localized: "Optional"), value: $presenter.bodyFat, unit: "%", label: String(localized: "Body Fat"))
+                .frame(minHeight: ControlSize.row)
+            if !presenter.isBodyFatRight {
+                Text("Between \(BodyFat.words(BodyFat.range.lowerBound)) and \(BodyFat.words(BodyFat.range.upperBound))").plateFont(.detail).foregroundStyle(.inkSecondary)
+            } else if let last = presenter.lastBodyFat {
+                Text("\(last) last time").plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+        }
+        .padding(.horizontal, PlateMetrics.padding)
+        .padding(.vertical, Spacing.s)
+        .plateSurface()
     }
 }
 

@@ -112,5 +112,6 @@ extension CoreInteractor {
             sessions: workoutSessionManager.workoutSessions,
             weeklyGoal: weeklyGoal
         )
+        refreshDaySnapshot()
     }
 }

@@ -121,6 +121,19 @@ struct AppIntentsTests {
         #expect(abs(kilograms - UnitConversion.lbsToKg(176)) < 0.001)
     }
 
+    @Test func logWeightTakesABodyFatToo() async throws {
+        let stub = StubAppIntentsInteractor(user: Self.user())
+
+        let sentence = try await stub.logWeightFromIntent(value: 80.5, unit: .kilograms, bodyFat: 18.2)
+
+        #expect(sentence == "Logged 80.5 kg and \(BodyFat.words(18.2)) body fat.")
+        #expect(stub.savedMeasurements.map { $0.bodyFatPercentage } == [18.2])
+        await #expect(throws: AppIntentsError.bodyFatOutOfRange) {
+            try await stub.logWeightFromIntent(value: 80.5, unit: .kilograms, bodyFat: 80.5)
+        }
+        #expect(stub.savedMeasurements.count == 1)
+    }
+
     @Test func logWeightRejectsImplausibleValues() async {
         let stub = StubAppIntentsInteractor(user: Self.user())
         await #expect(throws: AppIntentsError.weightOutOfRange) {

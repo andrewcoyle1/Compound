@@ -87,6 +87,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     /// user's data has synced.
     private func registerAppIntents() {
         AppIntentsBridge.interactor = builder.interactor
+        WidgetMealHandler.current = builder.interactor
         NotificationCenter.default.addObserver(forName: Constants.remoteDataSyncDidComplete, object: nil, queue: .main) { _ in
             CompoundAppShortcuts.updateAppShortcutParameters()
         }

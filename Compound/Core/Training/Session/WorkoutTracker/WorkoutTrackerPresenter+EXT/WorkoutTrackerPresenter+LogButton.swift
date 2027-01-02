@@ -168,8 +168,8 @@ extension WorkoutTrackerPresenter {
 
     /// The one way a set is logged on this screen, from the log button, a row's Done or the set
     /// keyboard. The rule (`ActiveWorkout.log`, shared with the Live Activity) checks it, stamps it
-    /// and says how long to rest — the rules, or a rest set by hand on the row; this plays the
-    /// haptic, saves, starts the rest and lets smart progression re-suggest what is left.
+    /// and says how long to rest — the rules, or a rest set by hand on the row; this marks the
+    /// moment, saves, starts the rest and lets smart progression re-suggest what is left.
     func logSet(_ setId: String, in exerciseId: String, customRestSeconds custom: Int? = nil, source: String = "log_button", at now: Date = Date()) {
         guard let exercise = workoutSession.exercises.first(where: { $0.id == exerciseId }) else { return }
         let settings = interactor.workoutSettings
@@ -190,7 +190,7 @@ extension WorkoutTrackerPresenter {
         guard let set = outcome.session.exercises.first(where: { $0.id == exerciseId })?.sets.first(where: { $0.id == setId })
         else { return }
 
-        interactor.playHaptic(option: .success)
+        celebrate(set, in: exerciseId, of: outcome.session)
         lastLogAt = now
         if hold?.setId == setId { hold = nil }
         stage.settle()

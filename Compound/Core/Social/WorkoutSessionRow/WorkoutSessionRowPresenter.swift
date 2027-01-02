@@ -112,12 +112,14 @@ class WorkoutSessionRowPresenter {
         router.showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate(workoutSession: session))
     }
 
-    func onLikeButtonPressed() {
+    /// `playing` is off for all but one of several cheered at once.
+    func onLikeButtonPressed(playing: Bool = true) {
         guard let userId = interactor.currentUser?.userId else { return }
         let wasLiked = isLiked
         isLiked.toggle()
         likeCount += isLiked ? 1 : -1
         let liking = isLiked
+        if liking, playing { interactor.celebrate(.cheer) }
         interactor.trackEvent(event: Event.likeStart(liking: liking))
         Task {
             do {

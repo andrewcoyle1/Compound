@@ -167,7 +167,7 @@ struct WeekStoryEaten: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .sensoryFeedback(.selection, trigger: presenter.incompleteDays)
+        .vibrates(.selection, trigger: presenter.incompleteDays)
     }
 
     @ViewBuilder

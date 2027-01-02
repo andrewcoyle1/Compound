@@ -39,7 +39,7 @@ struct ChoiceRow: View {
         .buttonStyle(.platePress)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isPicked ? [.isButton, .isSelected] : .isButton)
-        .sensoryFeedback(.selection, trigger: isPicked) { _, isPicked in isPicked }
+        .vibrates(.selection, trigger: isPicked) { _, isPicked in isPicked }
     }
 }
 

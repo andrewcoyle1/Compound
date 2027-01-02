@@ -37,7 +37,7 @@ struct SeenSettings {
         var kept = self.kept
         var changes: [SettingElsewhere] = []
         // The coach's permission is given on its own screen, and is no setting of ours.
-        for key in SettingKey.offered where key != .coachReads {
+        for key in SettingKey.offered where key != .coachReads && !key.isKeptOnPhone {
             let value = now(key)
             guard let before = kept[key.rawValue].flatMap(SettingValue.init(kept:)) else {
                 kept[key.rawValue] = value.kept
@@ -91,7 +91,7 @@ extension CoreInteractor {
         guard let userId else { return nil }
         let before = SettingValues(
             units: SettingUnits(user: currentUser, locale: .current), workout: workoutSettings, food: foodLogSettings,
-            week: nutritionStrategySettings, alerts: privateUserSettings
+            week: nutritionStrategySettings, alerts: privateUserSettings, feedback: feedbackSwitches
         )
         var after = before
         change(&after)

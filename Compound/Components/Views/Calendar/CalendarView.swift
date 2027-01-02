@@ -55,7 +55,7 @@ struct CalendarView: View {
         .onChange(of: topMonth) { _, shown in
             if isOpen, let shown { presenter.onMonthShown(shown) }
         }
-        .sensoryFeedback(.selection, trigger: presenter.shownMonth)
+        .vibrates(.selection, trigger: presenter.shownMonth)
         .presentationDragIndicator(.visible)
     }
 

@@ -90,7 +90,7 @@ struct Keypad: View {
         }
         // The keys can't grow without hiding what they are typing into.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .sensoryFeedback(.impact(weight: .light), trigger: presses)
+        .vibrates(.impact(weight: .light), trigger: presses)
     }
 
     private func key(_ key: KeypadEntry.Key) -> some View {

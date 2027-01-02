@@ -328,7 +328,9 @@ struct BlockEndPresenterTests {
             nextIndex: next == nil ? nil : 1
         )
         let router = Router()
-        return Screen(presenter: BlockEndPresenter(interactor: interactor, router: router, now: { Self.now }), interactor: interactor, router: router)
+        return Screen(presenter: BlockEndPresenter(
+            interactor: interactor, router: router, defaults: TestManagers.scratchDefaults("block-end"), now: { Self.now }
+        ), interactor: interactor, router: router)
     }
 
     @Test("Test What Is Offered Fits What Was Done")
@@ -341,6 +343,15 @@ struct BlockEndPresenterTests {
         #expect(makeScreen(next: nil).presenter.choices == [.planAgain, .easyRound, .somethingElse, .noPlan])
         // One easy round is enough.
         #expect(makeScreen(id: "easy-round-build").presenter.choices == [.next, .somethingElse])
+    }
+
+    @Test("Test The Plate Of A Finished Block Plays Once")
+    func testThePlatePlaysOnce() {
+        let screen = makeScreen()
+        screen.presenter.onViewAppear()
+        screen.presenter.onViewAppear()
+        #expect(screen.interactor.celebrated == [.rackPlate])
+        #expect(screen.presenter.isNew)
     }
 
     @Test("Test The First Way On Is Picked And Nothing Starts By Itself")

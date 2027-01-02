@@ -90,7 +90,9 @@ struct ChallengeDetailView: View {
 
     private var ending: some View {
         VStack(spacing: Spacing.m) {
-            if presenter.allDone {
+            if presenter.isMember, presenter.mySessions > 0 {
+                ChallengePlate(count: presenter.mySessions, word: String(localized: "workouts"), isNew: presenter.isNew)
+            } else if presenter.allDone {
                 Image(systemName: Symbol.personalRecord)
                     .plateFont(.figureHuge)
                     .foregroundStyle(.personalRecord)

@@ -26,7 +26,7 @@ struct PickRow<Option: Hashable>: View {
         }
         .scrollIndicators(.hidden)
         .padding(.horizontal, -Spacing.l)
-        .sensoryFeedback(.selection, trigger: selection)
+        .vibrates(.selection, trigger: selection)
     }
 }
 

@@ -336,7 +336,7 @@ class MealDetailPresenter {
             interactor.trackEvent(event: Event.logAgainStart)
             do {
                 try await interactor.addMeal(copy)
-                interactor.playHaptic(option: .success)
+                interactor.celebrate(.mealLogged)
                 interactor.trackEvent(event: Event.logAgainSuccess)
                 let when = copy.date.formatted(.dateTime.weekday(.wide).hour().minute())
                 interactor.showAppToast(AppToast(style: .success, message: String(localized: "Logged for \(when).")))

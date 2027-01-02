@@ -63,7 +63,7 @@ struct WeekTubes: View {
         // Eight share the width, so a month's name can only grow so far.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .reducedMotionAnimation(.plate, value: tubes)
-        .sensoryFeedback(.selection, trigger: tubes.first(where: \.isPicked)?.id)
+        .vibrates(.selection, trigger: tubes.first(where: \.isPicked)?.id)
     }
 
     private func beads(_ tube: Tube) -> some View {

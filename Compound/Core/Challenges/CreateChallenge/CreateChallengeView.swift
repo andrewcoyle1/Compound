@@ -85,7 +85,7 @@ struct TargetStepper: View {
             @unknown default: break
             }
         }
-        .sensoryFeedback(.selection, trigger: value)
+        .vibrates(.selection, trigger: value)
     }
 
     private func step(_ symbol: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {

@@ -17,6 +17,8 @@ protocol SettingChangerInteractor: GlobalInteractor {
     var nutritionStrategySettings: NutritionStrategySettings { get }
     var privateUserSettings: PrivateUserSettings { get }
     var isAuthorised: UNAuthorizationStatus { get }
+    var feedbackSwitches: FeedbackSwitches { get }
+    func setFeedbackSwitches(_ switches: FeedbackSwitches)
     func saveWorkoutSettings(_ settings: WorkoutSettings) async throws
     func saveFoodLogSettings(_ settings: FoodLogSettings) async throws
     func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws
@@ -71,7 +73,8 @@ final class SettingChanger {
             workout: interactor.workoutSettings,
             food: interactor.foodLogSettings,
             week: interactor.nutritionStrategySettings,
-            alerts: interactor.privateUserSettings
+            alerts: interactor.privateUserSettings,
+            feedback: interactor.feedbackSwitches
         )
     }
 
@@ -166,6 +169,7 @@ final class SettingChanger {
     private func write(_ value: SettingValue, for key: SettingKey) async throws {
         var values = stored
         values[key] = value
+        guard !key.isKeptOnPhone else { return interactor.setFeedbackSwitches(values.feedback) }
         switch key.group {
         case .you, .yours:
             try await interactor.updateUnitPreferences(length: values.units.height, weight: values.units.weight, distance: values.units.distance)

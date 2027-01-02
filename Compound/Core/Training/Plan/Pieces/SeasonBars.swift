@@ -58,7 +58,7 @@ struct SeasonBars: View {
             @unknown default: break
             }
         }
-        .sensoryFeedback(.selection, trigger: picked)
+        .vibrates(.selection, trigger: picked)
     }
 
     private var marks: [String] {

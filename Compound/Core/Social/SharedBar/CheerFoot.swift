@@ -22,7 +22,7 @@ struct CheerFoot: View {
                         .buttonStyle(.platePrimaryWide)
                 }
             }
-            .sensoryFeedback(.success, trigger: workout.isLiked) { _, isLiked in isLiked }
+            .pops(when: workout.isLiked)
             .accessibilityIdentifier("Social.cheer")
             Button("Comments", systemImage: Symbol.comment) { workout.onCommentButtonPressed() }
                 .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))

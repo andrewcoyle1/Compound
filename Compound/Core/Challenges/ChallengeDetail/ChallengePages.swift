@@ -87,11 +87,7 @@ struct ChallengeFilledPage: View {
 
     var body: some View {
         VStack(spacing: Spacing.l) {
-            VStack(spacing: 0) {
-                Text(verbatim: presenter.challenge.targetSessions.formatted()).plateFont(.figureHuge)
-                Text("together").plateFont(.plateTitle).foregroundStyle(.inkSecondary)
-            }
-            .accessibilityElement(children: .combine)
+            ChallengePlate(count: presenter.challenge.targetSessions, word: String(localized: "together"), isNew: presenter.isNew)
             SharedBarView(bar: presenter.bar)
             VStack(spacing: Spacing.xs) {
                 Text("You filled the bar").plateFont(.footFigure).accessibilityAddTraits(.isHeader)
@@ -101,5 +97,21 @@ struct ChallengeFilledPage: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, Spacing.xxl)
+    }
+}
+
+/// What a finished challenge is worth, as a plate. `isNew` drops it in.
+struct ChallengePlate: View {
+    let count: Int
+    let word: String
+    let isNew: Bool
+
+    private static let size: CGFloat = 200
+
+    var body: some View {
+        PressedPlate(count: count, word: word, size: Self.size)
+            .spinsToRest(isNew)
+            .burstsPlates(isNew, after: SpinningPlate.length)
+            .id(isNew)
     }
 }

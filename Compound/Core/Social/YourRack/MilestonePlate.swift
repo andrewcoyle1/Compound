@@ -16,11 +16,7 @@ struct MilestonePlate: View {
     var body: some View {
         ZStack {
             if milestone.isEarned {
-                Circle().fill(fill)
-                Circle().strokeBorder(ink.opacity(0.18), lineWidth: size * 0.02).padding(size * 0.04)
-                Circle().strokeBorder(ink.opacity(0.18), lineWidth: size * 0.03).padding(size * 0.2)
-                grips
-                words
+                PressedPlate(count: milestone.count, word: milestone.word, fill: fill, ink: ink, size: size)
             } else {
                 Circle().strokeBorder(.inkTertiary, style: StrokeStyle(lineWidth: PlateMetrics.dash, dash: PlateMetrics.dashPattern))
                 Text(verbatim: milestone.count.formatted()).plateFont(.figureSmall).foregroundStyle(.inkSecondary)
@@ -31,6 +27,28 @@ struct MilestonePlate: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: milestone.title))
         .accessibilityValue(milestone.isEarned ? Text("Earned") : Text("Not yet"))
+    }
+}
+
+/// A weight plate with a number and a word pressed into it.
+struct PressedPlate: View {
+    let count: Int
+    let word: String
+    var fill: Color = .doneMark
+    var ink: Color = .onDone
+    var size: CGFloat = 96
+
+    var body: some View {
+        ZStack {
+            Circle().fill(fill)
+            Circle().strokeBorder(ink.opacity(0.18), lineWidth: size * 0.02).padding(size * 0.04)
+            Circle().strokeBorder(ink.opacity(0.18), lineWidth: size * 0.03).padding(size * 0.2)
+            grips
+            words
+        }
+        .frame(width: size, height: size)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .accessibilityElement(children: .combine)
     }
 
     /// The two slots a hand goes in.
@@ -46,8 +64,8 @@ struct MilestonePlate: View {
 
     private var words: some View {
         VStack(spacing: 0) {
-            Text(verbatim: milestone.count.formatted()).plateFont(.figure)
-            Text(verbatim: milestone.word).plateFont(.noteStrong)
+            Text(verbatim: count.formatted()).plateFont(.figure)
+            Text(verbatim: word).plateFont(.noteStrong)
         }
         .foregroundStyle(ink)
         .lineLimit(1)

@@ -120,7 +120,7 @@ struct NotificationSettingsView: View {
             }
         }
         .buttonStyle(PickStyle(isPicked: isOn.wrappedValue))
-        .sensoryFeedback(.selection, trigger: isOn.wrappedValue)
+        .vibrates(.selection, trigger: isOn.wrappedValue)
         .accessibilityAddTraits(.isToggle)
     }
 }

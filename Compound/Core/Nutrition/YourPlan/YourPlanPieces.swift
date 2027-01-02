@@ -157,7 +157,7 @@ struct PlanWeekBars: View {
             }
         }
         .reducedMotionAnimation(.plate, value: days)
-        .sensoryFeedback(.selection, trigger: high)
+        .vibrates(.selection, trigger: high)
     }
 
     private func tall(_ index: Int, _ day: DailyMacroTarget) -> some View {

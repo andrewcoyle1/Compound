@@ -293,7 +293,7 @@ extension SocialPresenter {
 
     func onCheerEveryonePressed(_ cards: [WorkoutSessionRowPresenter]) {
         interactor.trackEvent(eventName: "SocialView_CheerEveryone_Press", parameters: ["count": cards.count], type: .analytic)
-        interactor.playHaptic(option: .success)
-        cards.forEach { $0.onLikeButtonPressed() }
+        interactor.celebrate(.cheer)
+        cards.forEach { $0.onLikeButtonPressed(playing: false) }
     }
 }

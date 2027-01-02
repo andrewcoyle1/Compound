@@ -5,6 +5,17 @@
       "date": "2027-01",
       "changes": [
         {
+          "id": "little-wins",
+          "kind": "big",
+          "short": { "en": "Hear and feel your wins", "es": "Oye y siente tus logros" },
+          "title": { "en": "Hear and feel your wins", "es": "Oye y siente tus logros" },
+          "detail": {
+            "en": "Small bells for sets, records, meals and goals. Turn them off in Settings.",
+            "es": "Campanitas para series, récords, comidas y metas. Se quitan en Ajustes."
+          },
+          "picture": "symbol:music.note"
+        },
+        {
           "id": "lighter-day",
           "kind": "big",
           "short": { "en": "A lighter day", "es": "Un día más ligero" },

@@ -20,7 +20,7 @@ extension LogsFoodInteractor {
         guard let userId = currentUser?.userId else { return nil }
         let place = MealPlace(at: date, in: userMeals)
         try await addMeal(place.meal(adding: item, authorId: userId))
-        playHaptic(option: .success)
+        celebrate(.mealLogged)
         showAppToast(AppToast(
             style: .success,
             message: String(localized: "\(item.displayName) logged in \(place.name.title).")

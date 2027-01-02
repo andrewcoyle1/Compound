@@ -197,7 +197,7 @@ struct SegmentPills<Option: Hashable>: View {
         }
         .background(Color.surface, in: dynamicTypeSize.plateButtonShape)
         .reducedMotionAnimation(.plate, value: selection)
-        .sensoryFeedback(.selection, trigger: selection)
+        .vibrates(.selection, trigger: selection)
     }
 }
 

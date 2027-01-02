@@ -138,7 +138,7 @@ extension TodayPresenter {
         }
     }
 
-    /// Celebrated once a day, the first time Today sees every item done.
+    /// Counted once a day, without a sound: it takes calories on target. The first time Today sees every item done.
     func onChecklistCompletionChanged(isComplete: Bool) {
         guard isComplete, let userId = interactor.userId else { return }
         let key = "today_day_complete_\(userId)"
@@ -146,7 +146,6 @@ extension TodayPresenter {
         guard defaults.string(forKey: key) != today else { return }
         defaults.set(today, forKey: key)
         interactor.trackEvent(event: Event.dayComplete(itemCount: checklist.items.count))
-        interactor.playHaptic(option: .success)
     }
 
     // MARK: - Getting started

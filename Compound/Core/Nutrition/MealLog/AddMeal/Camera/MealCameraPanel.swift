@@ -37,7 +37,7 @@ struct MealCameraPanel: View {
         CameraPanel(onClose: onClose, onLibrary: onLibrary, feed: { feed }, menu: { menu }, control: { shutter })
             .task(id: access) { await start() }
             .onDisappear { stop() }
-            .sensoryFeedback(.impact, trigger: isTaking) { _, isTaking in isTaking }
+            .vibrates(.impact, trigger: isTaking) { _, isTaking in isTaking }
     }
 
     @ViewBuilder

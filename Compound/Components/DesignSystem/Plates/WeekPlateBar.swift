@@ -20,6 +20,9 @@ struct WeekPlateBar: View {
     /// All of it in words: "2 of 3 workouts".
     let spoken: String
 
+    /// When the last of `LittleWin.weekDone` sounds.
+    static let lastNote = 0.92
+
     private struct Metrics {
         let height: CGFloat
         let whole: CGFloat
@@ -39,7 +42,14 @@ struct WeekPlateBar: View {
         static let gap: CGFloat = 5
         /// How far the new one comes along the bar.
         static let travel: CGFloat = 120
+        /// On the notes of `LittleWin.weekDone`.
+        static let collarDelay = 0.24
+        static let ripple = 0.6
+        static let rippleStep = 0.08
     }
+
+    /// The plate that was just earned filled the bar: a collar goes on after it, and then they all jump.
+    private var justFilled: Bool { isLarge && plates.count == goal && plates.contains(where: \.isNew) }
 
     private var metrics: Metrics { isLarge ? .large : .small }
 
@@ -48,8 +58,9 @@ struct WeekPlateBar: View {
             collar.padding(.leading, metrics.before)
             ForEach(0..<max(goal, plates.count), id: \.self) { place in
                 face(place < plates.count ? plates[place] : nil)
+                    .hops(justFilled, after: Metrics.ripple + Double(place) * Metrics.rippleStep)
             }
-            if plates.count >= goal { collar.entersStage(from: isLarge ? Metrics.travel : 0) }
+            if plates.count >= goal { collar.entersStage(from: isLarge ? Metrics.travel : 0, after: justFilled ? Metrics.collarDelay : 0) }
             Spacer(minLength: Spacing.m)
         }
         .frame(height: metrics.height)

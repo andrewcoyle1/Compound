@@ -146,7 +146,7 @@ struct TrendPlate: View {
                 .accessibilityLabel(Text(verbatim: title))
         }
         .plateSurface()
-        .sensoryFeedback(.selection, trigger: scrubbed == nil ? nil : marked?.date)
+        .vibrates(.selection, trigger: scrubbed == nil ? nil : marked?.date)
     }
 
     private var caption: String {

@@ -537,7 +537,7 @@ class AddMealPresenter {
                 // the save as failed: the screen stayed open and a second Log saved it twice.
                 try? interactor.deleteDraftMeal()
                 interactor.trackEvent(event: Event.saveMealSuccess)
-                interactor.playHaptic(option: .success)
+                interactor.celebrate(.mealLogged)
                 onLogged?(meal.mealId)
                 dismiss()
             } catch {

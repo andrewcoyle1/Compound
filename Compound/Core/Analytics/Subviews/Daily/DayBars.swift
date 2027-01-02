@@ -61,7 +61,7 @@ struct DayBars: View {
         }
         .reducedMotionAnimation(.plate, value: bars)
         .onAppear { withReducedMotionAnimation(.grow) { grown = 1 } }
-        .sensoryFeedback(.selection, trigger: picked)
+        .vibrates(.selection, trigger: picked)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Day by day")
         .accessibilityValue(Text(verbatim: (bars.first { $0.date == picked } ?? bars.last).map(spoken) ?? ""))

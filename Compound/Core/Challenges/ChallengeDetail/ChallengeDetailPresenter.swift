@@ -15,11 +15,15 @@ class ChallengeDetailPresenter {
     /// Members the reader does not follow, fetched on appear so the standings can name them.
     private(set) var fetchedUsers: [String: UserModel] = [:]
     var isAnswering = false
+    private let defaults: UserDefaults
+    /// Its plate spins the first time the end is seen.
+    private(set) var isNew = false
 
-    init(interactor: ChallengeDetailInteractor, router: ChallengeDetailRouter, delegate: ChallengeDetailDelegate) {
+    init(interactor: ChallengeDetailInteractor, router: ChallengeDetailRouter, delegate: ChallengeDetailDelegate, defaults: UserDefaults = .standard) {
         self.interactor = interactor
         self.router = router
         self.delegate = delegate
+        self.defaults = defaults
     }
 
     /// The manager's copy once it has one — it carries member edits — else the one opened with.
@@ -108,9 +112,19 @@ class ChallengeDetailPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
+    /// A bar that was filled, or a race that is over: for everyone who trained in it, wherever they came.
+    private var isFinished: Bool { isMember && mySessions > 0 && (challenge.isTogether ? stage == .filled : isOver) }
+
+    private func celebrateEnd() {
+        guard isFinished, WinsTold(defaults: defaults).isFirst("challenge_\(challenge.id)") else { return }
+        isNew = true
+        interactor.celebrate(.challengeFinished)
+    }
+
     func loadStandings() async {
         // Only those in it may read how it is going.
         if isMember { await refreshProgress() }
+        celebrateEnd()
         let missing = (challenge.memberIds + (challenge.invitedIds ?? [])).filter { knownUsers[$0] == nil }
         for userId in missing {
             // Silent: an unfetchable member stays "Member".

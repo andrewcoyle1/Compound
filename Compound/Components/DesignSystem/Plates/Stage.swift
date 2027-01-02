@@ -119,6 +119,7 @@ struct Stage<Content: View, Actions: View>: View {
 /// Slides and fades in once, from `distance` to its side: the way a stage and its picture arrive.
 struct StageEntrance: ViewModifier {
     let distance: CGFloat
+    var delay = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isIn = false
 
@@ -126,14 +127,14 @@ struct StageEntrance: ViewModifier {
         content
             .opacity(isIn ? 1 : 0.01)
             .offset(x: isIn || reduceMotion ? 0 : distance)
-            .reducedMotionAnimation(.plate, value: isIn)
+            .reducedMotionAnimation(.plate.delay(delay), value: isIn)
             .onAppear { isIn = true }
     }
 }
 
 extension View {
-    func entersStage(from distance: CGFloat) -> some View {
-        modifier(StageEntrance(distance: distance))
+    func entersStage(from distance: CGFloat, after delay: Double = 0) -> some View {
+        modifier(StageEntrance(distance: distance, delay: delay))
     }
 }
 

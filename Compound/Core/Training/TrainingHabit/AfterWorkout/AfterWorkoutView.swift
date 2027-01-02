@@ -46,7 +46,13 @@ struct AfterWorkoutView: View {
     @ViewBuilder
     private var bar: some View {
         let note = presenter.sessionNote
-        Figure(presenter.after.streak.sessionsThisWeek.formatted(), unit: presenter.goalText, font: .hero)
+        HStack {
+            Figure(presenter.after.streak.sessionsThisWeek.formatted(), unit: presenter.goalText, font: .hero)
+            if presenter.after.fillsWeek {
+                Spacer(minLength: Spacing.s)
+                HoppingMark(delay: WeekPlateBar.lastNote).burstsPlates(after: WeekPlateBar.lastNote)
+            }
+        }
         weekBar(isLarge: true)
         if let back = presenter.breakUntil {
             StageTitle(title: String(localized: "You trained on your break"))
@@ -97,7 +103,8 @@ struct AfterWorkoutView: View {
     @ViewBuilder
     private func reached(_ milestone: Milestone) -> some View {
         MilestonePlate(milestone: milestone, size: 280)
-            .settles()
+            .spinsToRest()
+            .burstsPlates(after: SpinningPlate.length)
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.l)
         StageTitle(title: milestone.title)

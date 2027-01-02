@@ -97,10 +97,10 @@ extension WorkoutTrackerPresenter {
             interactor.playSoundEffect(sound: .restComplete)
             JustNowLog.shared.add(.beeped)
         }
-        // `.warning`, not the `.success` a logged set plays: the two land moments apart, and one
-        // pattern per event is how a user tells them apart without looking.
+        // Its own pattern, and not a logged set's: the two land moments apart, and one pattern per event is how a
+        // user tells them apart without looking.
         if settings.restTimerVibrate {
-            interactor.playHaptic(option: .warning)
+            interactor.playHaptic(option: LittleWin.restOver.haptic)
             JustNowLog.shared.add(.buzzed)
         }
     }

@@ -262,7 +262,7 @@ private struct HoursStepper: View {
             @unknown default: break
             }
         }
-        .sensoryFeedback(.selection, trigger: minutes)
+        .vibrates(.selection, trigger: minutes)
     }
 }
 

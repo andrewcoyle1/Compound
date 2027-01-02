@@ -62,7 +62,7 @@ struct PlanLengthView: View {
                         .accessibilityAddTraits(editor.plan.deload == deload ? .isSelected : [])
                 }
             }
-            .sensoryFeedback(.selection, trigger: editor.plan.deload)
+            .vibrates(.selection, trigger: editor.plan.deload)
         }
     }
 }

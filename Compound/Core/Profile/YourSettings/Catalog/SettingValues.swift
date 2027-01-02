@@ -2,7 +2,7 @@
 //  SettingValues.swift
 //  Compound
 //
-//  What each setting is now, what we set it to, and writing one. Values live in five documents; this is the
+//  What each setting is now, what we set it to, and writing one. Values live in five documents and on the phone; this is the
 //  only place that knows which field is which. Reading and writing are pure, so they are tested without a
 //  screen.
 //
@@ -60,6 +60,8 @@ struct SettingValues {
     var food: FoodLogSettings
     var week: NutritionStrategySettings
     var alerts: PrivateUserSettings
+    /// Kept on this phone, in no document.
+    var feedback: FeedbackSwitches
 
     /// Everything as we set it.
     static func ours(locale: Locale) -> SettingValues {
@@ -68,7 +70,8 @@ struct SettingValues {
             workout: WorkoutSettings(authorId: ""),
             food: FoodLogSettings(authorId: ""),
             week: NutritionStrategySettings(authorId: ""),
-            alerts: PrivateUserSettings()
+            alerts: PrivateUserSettings(),
+            feedback: FeedbackSwitches()
         )
     }
 
@@ -125,6 +128,8 @@ struct SettingValues {
 
     private func alertValue(_ key: SettingKey) -> SettingValue {
         switch key {
+        case .sounds: .flag(feedback.sounds)
+        case .vibration: .flag(feedback.vibration)
         case .streak: .flag(alerts.isStreakReminderEnabled)
         case .weeklyDigest: .flag(alerts.isWeeklyDigestEnabled)
         case .meals: .flag(alerts.isMealRemindersEnabled)
@@ -152,6 +157,8 @@ struct SettingValues {
         }
         guard !setWorkoutFlag(isOn, for: key), !setFoodFlag(isOn, for: key) else { return }
         switch key {
+        case .sounds: feedback.sounds = isOn
+        case .vibration: feedback.vibration = isOn
         case .streak: alerts.socialPushStreakReminder = isOn
         case .weeklyDigest: alerts.socialPushWeeklyDigest = isOn
         case .meals: alerts.pushMealReminders = isOn

@@ -109,6 +109,7 @@ struct MomentStage<WorkoutStage: View>: View {
             if let macros = content.macros {
                 VStack(spacing: PlateMetrics.padding) {
                     meter(String(localized: "Protein"), macros.eaten.proteinGrams, macros.target.proteinGrams, .protein)
+                        .pops(when: presenter.newTargets.contains(.protein))
                     meter(String(localized: "Carbs"), macros.eaten.carbGrams, macros.target.carbGrams, .carbs)
                     meter(String(localized: "Fat"), macros.eaten.fatGrams, macros.target.fatGrams, .fat)
                 }

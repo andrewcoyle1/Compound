@@ -57,10 +57,10 @@ extension MethodInfo {
     static let mesocycleDeload = MethodInfo(
         id: "training.deload",
         title: "Deload Week",
-        summary: "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment, and a step lighter where 90% would round back to the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks.",
+        summary: "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks.",
         formula: """
         sets kept = max(1, ⌈planned working sets × 0.5⌉)
-        weight = planned weight × 0.90, rounded down to equipment
+        weight = planned weight × 0.90, rounded to the nearest the equipment makes below the plan
         assistance = planned assistance × 1.10
         progression afterwards reads past the deload week
         """,
@@ -72,10 +72,10 @@ extension MethodInfo {
     static let lighterDay = MethodInfo(
         id: "training.lighterDay",
         title: "A Lighter Day",
-        summary: "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week.",
+        summary: "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week.",
         formula: """
         sets kept = max(1, ⌈planned working sets × 0.5⌉)
-        weight = planned weight × 0.90, rounded down to equipment
+        weight = planned weight × 0.90, rounded to the nearest the equipment makes below the plan
         assistance = planned assistance × 1.10
         weekly goal: counts as 1 workout
         progression and usual time: left out

@@ -81,7 +81,7 @@ struct ShorterView: View {
 
 extension CoreRouter {
     func showShorterView(presenter: TodaysWorkoutCardPresenter, onPutOff: @escaping () -> Void) {
-        router.showScreen(.sheetConfig(config: .half)) { _ in
+        router.showScreen(.sheetConfig(config: .tall)) { _ in
             ShorterView(presenter: presenter, onPutOff: onPutOff)
         }
     }

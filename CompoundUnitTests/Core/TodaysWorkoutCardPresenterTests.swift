@@ -289,6 +289,7 @@ struct TodaysWorkoutCardPresenterTests {
         await presenter.loadTargets()
         #expect(presenter.targets == ["Squat · 90 kg × 6"])
         #expect(presenter.setCounts?.light == 2)
+        #expect(presenter.stageLines.contains("2 sets") && presenter.stageLines.contains("10% less weight"))
         #expect(!presenter.shorterChoices.contains(.lighter))
 
         presenter.onStartPressed()

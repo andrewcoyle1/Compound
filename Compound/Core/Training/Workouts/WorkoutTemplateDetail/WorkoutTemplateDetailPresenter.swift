@@ -21,6 +21,8 @@ class WorkoutTemplateDetailPresenter {
     private(set) var targets: [NextTarget] = []
     /// Each exercise as planned, on a day it was made lighter. Empty on any other.
     private(set) var wholeSets: [WholeSets] = []
+    /// What making it lighter took off, once it is known. Nil on any other day.
+    private(set) var lighterCut: LighterCut?
 
     var currentUser: UserModel? {
         interactor.currentUser
@@ -257,7 +259,9 @@ class WorkoutTemplateDetailPresenter {
                 let weight = exercise.trackingMode == .weightReps ? sets.first?.loadKg.flatMap { $0 > 0 ? Format.weight(kg: $0, unit: unit.weightUnit) : nil } : nil
                 return WholeSets(sets: sets.pairedSetCount, weight: weight)
             } : []
+            let whole = session.exercises
             if delegate.isDeloadCycle { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            lighterCut = delegate.isLighterToday ? LighterCut(from: whole, to: session.exercises) : nil
             let last = NextTarget.lastTimes(in: interactor.workoutSessions)
             targets = session.exercises.map { exercise in
                 NextTarget(planned: exercise, last: last[exercise.templateId], preference: interactor.getPreference(templateId: exercise.templateId))
@@ -265,6 +269,7 @@ class WorkoutTemplateDetailPresenter {
         } catch {
             targets = []
             wholeSets = []
+            lighterCut = nil
             interactor.trackEvent(event: Event.loadTargetsFail(error: error))
         }
     }
@@ -277,6 +282,27 @@ class WorkoutTemplateDetailPresenter {
 
     func target(at place: Int) -> NextTarget? {
         targets.indices.contains(place) ? targets[place] : nil
+    }
+
+    /// What came off. An exercise planned at one set keeps it, and some weights have nothing lighter, so it says only what changed.
+    struct LighterCut: Equatable {
+        let sets: Bool
+        let weight: Bool
+
+        init(from whole: [WorkoutExerciseModel], to lighter: [WorkoutExerciseModel]) {
+            let pairs = zip(whole, lighter)
+            sets = pairs.contains { $0.workingSets.pairedSetCount > $1.workingSets.pairedSetCount }
+            weight = pairs.contains { $0.workingSets.first?.weightKg != $1.workingSets.first?.weightKg }
+        }
+
+        var text: String? {
+            switch (sets, weight) {
+            case (true, true): String(localized: "Half the sets and 10% less weight. Warm-ups stay.")
+            case (true, false): String(localized: "Half the sets. Warm-ups stay.")
+            case (false, true): String(localized: "10% less weight. Warm-ups stay.")
+            case (false, false): nil
+            }
+        }
     }
 
     /// An exercise before today was made lighter.

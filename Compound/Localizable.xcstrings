@@ -6106,6 +6106,16 @@
         }
       }
     },
+    "10% less weight. Warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un 10% menos de peso. Los calentamientos se quedan."
+          }
+        }
+      }
+    },
     "10K run" : {
       "localizations" : {
         "es" : {
@@ -19013,6 +19023,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la mitad de las series en la ronda %lld"
+          }
+        }
+      }
+    },
+    "Half the sets. Warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mitad de las series. Los calentamientos se quedan."
           }
         }
       }
@@ -42104,12 +42124,12 @@
         }
       }
     },
-    "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week." : {
+    "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando eliges Hacerlo más ligero, el entrenamiento de ese día conserva más o menos la mitad de sus series efectivas (la mitad, redondeada hacia arriba: 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado hacia abajo según tu equipo. Las repeticiones y los calentamientos se quedan. Cuenta como un entrenamiento para tu semana. Nunca baja tus próximos pesos ni se usa para tu tiempo habitual, así que la próxima vez toca el entrenamiento completo. Quienes levantan pesas y sus entrenadores recortan las series y el esfuerzo del mismo modo cuando planifican una semana más fácil."
+            "value" : "Cuando eliges Hacerlo más ligero, el entrenamiento de ese día conserva más o menos la mitad de sus series efectivas (la mitad, redondeada hacia arriba: 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado al peso más cercano que permite tu equipo, y un escalón más ligero cuando ese sería el peso previsto. Las repeticiones y los calentamientos se quedan. Cuenta como un entrenamiento para tu semana. Nunca baja tus próximos pesos ni se usa para tu tiempo habitual, así que la próxima vez toca el entrenamiento completo. Quienes levantan pesas y sus entrenadores recortan las series y el esfuerzo del mismo modo cuando planifican una semana más fácil."
           }
         }
       }
@@ -58988,12 +59008,12 @@
         }
       }
     },
-    "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment, and a step lighter where 90% would round back to the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks." : {
+    "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la semana de descarga de un mesociclo, cada ejercicio mantiene aproximadamente la mitad de sus series de trabajo (la mitad, redondeando al alza, así que 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado a la baja a tu equipo, y un escalón más ligero cuando el 90% volvería a redondearse al peso previsto. Las repeticiones se mantienen según lo previsto y los calentamientos también. La semana siguiente a una descarga continúa desde la semana anterior a ella. Sigues entrenando con la frecuencia habitual. Levantadores y entrenadores hacen la descarga sobre todo reduciendo el volumen y el esfuerzo sin cambiar la frecuencia. En una encuesta a atletas de fuerza y de físico, una descarga típica duraba aproximadamente una semana cada 5 o 6 semanas."
+            "value" : "En la semana de descarga de un mesociclo, cada ejercicio mantiene aproximadamente la mitad de sus series de trabajo (la mitad, redondeando al alza, así que 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado al peso más cercano que permite tu equipo, y un escalón más ligero cuando ese sería el peso previsto. Las repeticiones se mantienen según lo previsto y los calentamientos también. La semana siguiente a una descarga continúa desde la semana anterior a ella. Sigues entrenando con la frecuencia habitual. Levantadores y entrenadores hacen la descarga sobre todo reduciendo el volumen y el esfuerzo sin cambiar la frecuencia. En una encuesta a atletas de fuerza y de físico, una descarga típica duraba aproximadamente una semana cada 5 o 6 semanas."
           }
         }
       }

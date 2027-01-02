@@ -89,7 +89,7 @@ struct HabitMomentScreen: View {
         case .today, .late, .lighter, .shortNight, .sleepOffer: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
         case .lighterWorkout: lighterWorkout
         case .shorter: HabitShorterMoment(builder: builder, router: router)
-        case .sleepSheet: ShortNightView(night: .mock, onDone: { }, onStop: { })
+        case .sleepSheet: HabitSleepMoment(builder: builder, router: router)
         case .habits: workouts
         case .tubes: tubes
         case .filled: note(.filled(run: 8, spares: 1, nextSpareAt: 12))
@@ -157,6 +157,18 @@ private struct HabitShorterMoment: View {
             await presenter.loadTargets()
             try? await Task.sleep(for: .milliseconds(700))
             presenter.onShorterPressed { }
+        }
+    }
+}
+
+private struct HabitSleepMoment: View {
+    let builder: CoreBuilder
+    let router: AnyRouter
+
+    var body: some View {
+        Color.canvas.ignoresSafeArea().task {
+            try? await Task.sleep(for: .milliseconds(700))
+            CoreRouter(router: router, builder: builder).showShortNightView(night: .mock) { }
         }
     }
 }

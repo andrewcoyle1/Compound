@@ -49,8 +49,8 @@ struct WorkoutTemplateDetailView: View {
             if let about = workout.description, !about.isEmpty {
                 Text(verbatim: about).plateFont(.detail).foregroundStyle(.inkSecondary)
             }
-            if delegate.isLighterToday {
-                Text("Half the sets and 10% less weight. Warm-ups stay.").plateFont(.body).foregroundStyle(.inkSecondary)
+            if let about = presenter.lighterCut?.text {
+                Text(verbatim: about).plateFont(.body).foregroundStyle(.inkSecondary)
             }
             summary(workout)
             PlateGrid {

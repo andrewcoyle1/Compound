@@ -24,7 +24,7 @@ struct AddMealSheets: ViewModifier {
                         presenter.onPhotoUnreadable()
                         return
                     }
-                    await presenter.onPhotoPicked(image)
+                    presenter.onPhotoPicked(image)
                 }
             }
     }

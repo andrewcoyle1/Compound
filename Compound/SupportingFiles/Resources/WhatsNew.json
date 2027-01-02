@@ -38,6 +38,11 @@
           "picture": "symbol:thermometer.sun"
         },
         {
+          "id": "describe-meal-photo",
+          "kind": "small",
+          "title": { "en": "Describe a meal photo before it’s estimated", "es": "Describe la foto de tu comida antes de estimarla" }
+        },
+        {
           "id": "equipment-pictures",
           "kind": "small",
           "title": { "en": "Every bar, bench and machine has its picture", "es": "Cada barra, banco y máquina tiene su imagen" }

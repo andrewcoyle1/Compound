@@ -103,7 +103,7 @@ extension AddMealPresenterTests {
     func testAPhotoTakenClosesTheCamera() async {
         let screen = makeScreen()
         await screen.presenter.openMealCamera()
-        await screen.presenter.onPhotoPicked(UIImage())
+        screen.presenter.onPhotoPicked(UIImage())
 
         #expect(screen.presenter.camera == nil)
         #expect(screen.presenter.check?.photo != nil)

@@ -22,6 +22,8 @@ struct EstimateCheck: Identifiable {
     var note = ""
     /// The note that the foods there are now came from.
     private(set) var askedNote = ""
+    /// Asked once at least. Until then a photo waits for what the user has to say about it.
+    private(set) var isAsked = false
 
     private(set) var openKey: String?
     /// The amount of the one that is open.
@@ -39,11 +41,14 @@ struct EstimateCheck: Identifiable {
         // Another photo replaces the last one. What came from words stays.
         let carried = last.map { $0.photo == nil ? $0.items : $0.carried } ?? []
         self.init(source: .photo(photo), carried: carried)
+        // Taken again, it is most often the same meal.
+        if let last, last.photo != nil { note = last.note }
     }
 
     init(words: String, after last: EstimateCheck?) {
         self.init(source: .words, carried: last?.items ?? [])
         note = words
+        isAsked = true
     }
 
     private init(source: Source, carried: [MealItemModel]) {
@@ -58,6 +63,9 @@ struct EstimateCheck: Identifiable {
         return image
     }
 
+    /// A photo that hasn't been sent yet.
+    var isBeforeEstimate: Bool { !isAsked }
+
     /// Said since the last answer, so there is something new to ask.
     var hasNewNote: Bool {
         let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -66,6 +74,10 @@ struct EstimateCheck: Identifiable {
 
     var guessCount: Int { items.filter { !checked.contains($0.foodKey) }.count }
     var open: MealItemModel? { openKey.flatMap { Tray.onPlate(items, $0) } }
+
+    mutating func ask() {
+        isAsked = true
+    }
 
     /// An answer takes the place of the last one, but for what the user has put right since. A food they took
     /// off comes back only if their note names it.

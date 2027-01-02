@@ -46,12 +46,15 @@ extension AddMealPresenter {
         isPhotoLibraryShown = true
     }
 
-    /// Another photo's foods take the place of the last one's, where those weren't added.
-    func onPhotoPicked(_ image: UIImage) async {
+    /// Shown before it is sent, so that the first estimate knows what the photo can't show. Another photo's
+    /// foods take the place of the last one's, where those weren't added.
+    func onPhotoPicked(_ image: UIImage) {
         closeCamera()
+        photoEstimate.startOver()
         check = EstimateCheck(photo: image, after: check)
         isChecking = true
-        await ask()
+        // Before it is described, so that closing the app doesn't lose it.
+        if interactor.isOffline { keepPhoto() }
     }
 
     // MARK: - Asking
@@ -71,8 +74,8 @@ extension AddMealPresenter {
         interactor.playHaptic(option: .success)
     }
 
-    /// With a note it didn't have before, or again after no answer.
-    func onEstimateAgainPressed() async {
+    /// For the first time, with a note it didn't have before, or again after no answer.
+    func onEstimatePressed() async {
         isWritingNote = false
         await ask()
     }
@@ -82,7 +85,9 @@ extension AddMealPresenter {
     }
 
     private func ask() async {
-        guard let asked = check else { return }
+        // A second tap would use up another of the day's estimates.
+        guard let asked = check, checkEstimate.state != .asking else { return }
+        check?.ask()
         let found = if let photo = asked.photo {
             await photoEstimate.items(in: photo, note: asked.note)
         } else {

@@ -21,7 +21,7 @@ extension AddMealPresenter {
         // Foods for another meal aren't a meal of their own to come back to.
         guard !isPicking, let image = check?.photo else { return }
         do {
-            try keptPhotos.keep(image, mealId: mealLog.mealId, date: mealLog.date)
+            try keptPhotos.keep(image, note: check?.note ?? "", mealId: mealLog.mealId, date: mealLog.date)
             isPhotoKept = true
         } catch {
             interactor.trackEvent(eventName: "AddMealView_KeepPhoto_Fail", parameters: error.eventParameters, type: .severe)
@@ -35,14 +35,23 @@ extension AddMealPresenter {
         isPhotoKept = false
     }
 
-    /// Opened again from the day: read at once where there is a signal.
+    /// What was said about it since it was kept.
+    func keepNote() {
+        if isPhotoKept, guesses.isEmpty { keepPhoto() }
+    }
+
+    /// Opened again from the day: read at once where there is a signal, with what was said about it then.
     func onKeptPhotoOpened(_ kept: KeptMealPhoto) async {
         guard let image = kept.image else {
             onPhotoUnreadable()
             return
         }
+        // Read first: with no signal still, picking the photo keeps it again without one.
+        let note = kept.note
         isPhotoKept = true
-        await onPhotoPicked(image)
+        onPhotoPicked(image)
+        onNoteChanged(note)
+        await onEstimatePressed()
     }
 
     /// Reads it by itself once there is a signal, while it is on the screen.
@@ -50,7 +59,7 @@ extension AddMealPresenter {
         while isWaitingForSignal, !Task.isCancelled {
             guard interactor.isOffline else {
                 // Of its own: the screen stops waiting, and with it this task, as soon as it is asked.
-                Task { await onEstimateAgainPressed() }
+                Task { await onEstimatePressed() }
                 return
             }
             try? await Task.sleep(for: pause)

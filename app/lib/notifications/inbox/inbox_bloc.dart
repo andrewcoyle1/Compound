@@ -235,7 +235,8 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
         ActivityType.like ||
         ActivityType.comment ||
         ActivityType.mention => await _session(notification),
-        ActivityType.challengeComplete => await _challenge(notification),
+        ActivityType.challengeComplete ||
+        ActivityType.challengeAdded => await _challenge(notification),
         ActivityType.share => await _share(notification),
       };
       emit(state.copyWith(destination: destination));

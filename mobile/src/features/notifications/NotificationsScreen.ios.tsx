@@ -148,6 +148,7 @@ function GroupRow({ group, isUnread, onOpened, follower, social }: GroupRowProps
         if (type !== 'like') push({ screen: 'comments', sessionId, authorId: sessionAuthorId });
         return undefined;
       case 'challenge_complete':
+      case 'challenge_added':
         return challengeId ? push({ screen: 'challenge', challengeId }) : undefined;
       case 'share':
         return shareId ? push({ screen: 'sharedItem', shareId }) : undefined;

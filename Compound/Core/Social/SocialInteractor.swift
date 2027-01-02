@@ -15,7 +15,10 @@ protocol SocialInteractor: FollowInteractor, InviteAcceptInteractor, WorkoutSess
     func updatePrivacy(isPrivate: Bool) async throws
     func fetchActivityNotifications() async throws
     func fetchWorkoutSession(id: String, authorId: String) async throws -> WorkoutSessionModel
+    func getUser(userId: String) async throws -> UserModel
+    func fetchShare(id: String) async throws -> ShareModel
     // MARK: - Challenges
+    func fetchChallenge(id: String) async throws -> ChallengeModel
     var challenges: [ChallengeModel] { get }
     func challengeProgress(challengeId: String) -> [String: Int]
     func refreshChallenges() async throws

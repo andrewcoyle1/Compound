@@ -63,6 +63,9 @@ extension WorkoutTrackerPresenter {
         case exerciseSwapped(keptLoggedSets: Bool)
         case supersetChanged(joined: Bool)
         case roundAdded
+        case warmupSheetOpened
+        case warmupsAdded(count: Int)
+        case emptyWarmupAdded
         case holdStarted
         case adjustOpened
         case listOpened
@@ -120,6 +123,9 @@ extension WorkoutTrackerPresenter {
             case .exerciseSwapped:          return "WorkoutTracker_Exercise_Swapped"
             case .supersetChanged:          return "WorkoutTracker_Superset_Changed"
             case .roundAdded:               return "WorkoutTracker_Round_Added"
+            case .warmupSheetOpened:        return "WorkoutTracker_WarmUpSheet_Opened"
+            case .warmupsAdded:             return "WorkoutTracker_WarmUps_Added"
+            case .emptyWarmupAdded:         return "WorkoutTracker_EmptyWarmUp_Added"
             case .holdStarted:              return "WorkoutTracker_Hold_Started"
             case .adjustOpened:             return "WorkoutTracker_Adjust_Opened"
             case .listOpened:               return "WorkoutTracker_List_Opened"
@@ -187,7 +193,7 @@ extension WorkoutTrackerPresenter {
                 ]
             case .finishWorkoutSaveError(let error):
                 return ["error": error.localizedDescription, "is_transient": error.isTransientWriteFailure]
-            case .exercisesAdded(let count):
+            case .exercisesAdded(let count), .warmupsAdded(let count):
                 return ["count": count]
             case .exerciseSwapped(let keptLoggedSets):
                 return ["kept_logged_sets": keptLoggedSets]
@@ -196,7 +202,8 @@ extension WorkoutTrackerPresenter {
             case .restSkipped, .workoutPaused, .workoutResumed, .exerciseSelected, .progressionNoteAcknowledged,
                  .correctionUndo, .minimized, .finishPressed, .discardPressed, .workoutNotesSaved, .exerciseNotesSaved,
                  .mesocycleNoteSaved, .exerciseDeleted, .roundAdded, .workoutSettingsOpened, .gymSettingsOpened,
-                 .holdStarted, .adjustOpened, .listOpened, .fixOpened, .fixSaved, .keypadOpened, .setPutBack, .setMoved, .lastTimeUsed, .rackItemAdded:
+                 .holdStarted, .adjustOpened, .listOpened, .fixOpened, .fixSaved, .keypadOpened, .setPutBack, .setMoved, .lastTimeUsed, .rackItemAdded,
+                 .warmupSheetOpened, .emptyWarmupAdded:
                 return nil
             }
         }

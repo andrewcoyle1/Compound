@@ -30,6 +30,9 @@ struct ActiveWorkoutScreenState: Codable, Equatable {
     var lastSeenSetCompletion: Date?
     /// The timed set being held and when its clock started, so leaving the tracker doesn't stop it.
     var hold: ActiveWorkoutHold?
+    /// The warm-ups the app put there, by exercise id. `nil` until the tracker has noted them, and in a state
+    /// saved by an older build.
+    var autoWarmups: [String: AutoWarmups]?
 
     static let storageKey = "workout.tracker.screenState"
 

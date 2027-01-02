@@ -103,18 +103,19 @@ extension MethodInfo {
     static let warmupSets = MethodInfo(
         id: "training.warmups",
         title: "Warm-Up Sets",
-        summary: "Warm-up sets are lighter sets before your working sets that prepare your muscles and joints. They don't count toward volume or personal records. Compound ramps them up to the working weight with fewer reps as the load rises, so the last warm-up primes the working weight without becoming an extra working set: 8 reps up to half the weight, 5 up to 70%, 3 up to 85% and 2 above. Heavy compound work of 6 reps or fewer gets 3 warm-ups at about 45, 65 and 82%. Work of 7–12 reps gets 2 at 50 and 75%. Lighter work, isolation and core exercises get 1 at 60%. Work at bodyweight or with assistance gets none, as there is no lighter load to ramp through. A warm-up count set in the plan always wins, and its assisted warm-ups get more assistance than the work.",
+        summary: "Warm-up sets are lighter sets before your working sets that prepare your muscles and joints. They don't count toward volume or personal records. Compound ramps them up to the working weight with fewer reps as the load rises, so the last warm-up primes the working weight without becoming an extra working set: 8 reps up to half the weight, 5 up to 70%, 3 up to 85% and 2 above. Heavy compound work of 6 reps or fewer gets 3 warm-ups at about 45, 65 and 82%. Work of 7–12 reps gets 2 at 50 and 75%. Lighter work, isolation and core exercises get 1 at 60%. Work at bodyweight or with assistance gets none, as there is no lighter load to ramp through. A warm-up count set in the plan always wins, and its assisted warm-ups get more assistance than the work. Once every main muscle of an exercise has had a working set earlier in the workout, it is warm: only the heaviest warm-up stays, or the heaviest 2 for 6 reps or fewer, and isolation and core exercises get none. Muscles that only helped don't count. This follows what you really do, until you start or change that exercise's warm-ups.",
         formula: """
         count: isolation/core 1; compound reps ≤ 6 → 3, 7–12 → 2, > 12 → 1, unknown → 2
         loads: 1 → 60%; 2 → 50, 75%; 3 → 45, 65, 82%; 4+ → 45, 60, 75, 85, 90…%
         reps: ≤ 50% → 8, ≤ 70% → 5, ≤ 85% → 3, above → 2
         no plan count: a warm-up rounded up to the working weight is dropped
         no plan count and no load (bodyweight, assistance): no warm-ups
+        main muscles all worked earlier: keep the heaviest 1, reps ≤ 6 → 2, isolation/core → 0
         assisted, planned: assistance × (2 − share)
         """,
-        limitations: "Studies found that a warm-up at higher loads with few reps, such as 6 reps at 40% then 80% of the training load, made the first working sets faster than lighter or no warm-ups. They tested squat and bench press in trained people, not every exercise.",
-        ownChoices: "The exact percentages, reps and counts, and using working reps as a stand-in for how heavy the work is, are Compound's own choices around the 40% and 80% anchors of the studies.",
-        citations: [.ribeiro2020, .ribeiro2021]
+        limitations: "Studies found that a warm-up at higher loads with few reps, such as 6 reps at 40% then 80% of the training load, made the first working sets faster than lighter or no warm-ups. They tested squat and bench press in trained people, not every exercise. No study we found tested warm-ups for a muscle that an earlier exercise had just worked. The nearest one, in 22 trained men, warmed up again between 2 lifts: it helped the squat after the bench press, and made little difference to the bench press after the squat.",
+        ownChoices: "The exact percentages, reps and counts, and using working reps as a stand-in for how heavy the work is, are Compound's own choices around the 40% and 80% anchors of the studies. So is the rule for muscles that are already warm: that one working set is enough, and which warm-ups stay.",
+        citations: [.ribeiro2020, .ribeiro2021, .neves2025]
     )
 
     static let restIntervals = MethodInfo(

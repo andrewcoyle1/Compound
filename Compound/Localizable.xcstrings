@@ -7997,6 +7997,46 @@
         }
       }
     },
+    "Add %lld Warm-Ups" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Warm-Up"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Warm-Ups"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Añadir %lld calentamiento"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Añadir %lld calentamientos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Add a Band" : {
       "localizations" : {
         "es" : {
@@ -8647,12 +8687,32 @@
         }
       }
     },
+    "Adds it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo añade"
+          }
+        }
+      }
+    },
     "Adds it to this gym" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo añade a este gimnasio"
+          }
+        }
+      }
+    },
+    "Adds one with nothing in it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade uno sin datos"
           }
         }
       }
@@ -9113,6 +9173,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los días que te quedaste corto fueron días de entrenamiento. Planifica la cena de esos días."
+          }
+        }
+      }
+    },
+    "already in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ya está"
           }
         }
       }
@@ -10437,6 +10507,16 @@
         }
       }
     },
+    "before %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antes de %@"
+          }
+        }
+      }
+    },
     "Before It Has Learned" : {
       "localizations" : {
         "es" : {
@@ -10887,12 +10967,12 @@
         }
       }
     },
-    "by the weight and how fresh you are" : {
+    "by the weight and what’s already warm" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "según el peso y lo descansado que estés"
+            "value" : "según el peso y lo que ya está caliente"
           }
         }
       }
@@ -12789,6 +12869,16 @@
         }
       }
     },
+    "Done, No Warm-Ups" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo, sin calentamientos"
+          }
+        }
+      }
+    },
     "Don’t Save" : {
       "localizations" : {
         "es" : {
@@ -13295,6 +13385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ambas cifras pueden ser correctas: las etiquetas redondean y la fibra cuenta menos. Se registra lo que tú pongas."
+          }
+        }
+      }
+    },
+    "Empty Warm-Up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calentamiento vacío"
           }
         }
       }
@@ -22795,6 +22895,16 @@
         }
       }
     },
+    "Leaves it out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo deja fuera"
+          }
+        }
+      }
+    },
     "Left after this" : {
       "localizations" : {
         "es" : {
@@ -28071,6 +28181,16 @@
         }
       }
     },
+    "One is enough. Tap another to add it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con uno basta. Toca otro para añadirlo."
+          }
+        }
+      }
+    },
     "One left after all" : {
       "localizations" : {
         "es" : {
@@ -29667,6 +29787,16 @@
         }
       }
     },
+    "Pick the Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir el peso"
+          }
+        }
+      }
+    },
     "Pick what comes next" : {
       "localizations" : {
         "es" : {
@@ -29733,6 +29863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige tus días y un momento que ya ocurre, como volver a casa del trabajo. La app te lo recuerda con esas palabras."
+          }
+        }
+      }
+    },
+    "Pick your first set’s weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el peso de tu primera serie"
           }
         }
       }
@@ -33680,6 +33820,16 @@
         }
       }
     },
+    "So this one has no warm-ups." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que este no lleva calentamientos."
+          }
+        }
+      }
+    },
     "So we don't pick one for you." : {
       "localizations" : {
         "es" : {
@@ -33696,6 +33846,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para que no la escribas dos veces."
+          }
+        }
+      }
+    },
+    "So you get one warm-up here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que aquí solo haces un calentamiento."
+          }
+        }
+      }
+    },
+    "So you get two warm-ups here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así que aquí solo haces dos calentamientos."
           }
         }
       }
@@ -35096,6 +35266,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Qué fuerza!"
+          }
+        }
+      }
+    },
+    "Studies found that a warm-up at higher loads with few reps, such as 6 reps at 40% then 80% of the training load, made the first working sets faster than lighter or no warm-ups. They tested squat and bench press in trained people, not every exercise. No study we found tested warm-ups for a muscle that an earlier exercise had just worked. The nearest one, in 22 trained men, warmed up again between 2 lifts: it helped the squat after the bench press, and made little difference to the bench press after the squat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estudios observaron que un calentamiento con cargas más altas y pocas repeticiones, como 6 repeticiones al 40% y luego al 80% de la carga de entrenamiento, hacía más rápidas las primeras series de trabajo que un calentamiento más ligero o ninguno. Probaron la sentadilla y el press de banca en personas entrenadas, no todos los ejercicios. No encontramos ningún estudio que probara el calentamiento de un músculo que un ejercicio anterior acababa de trabajar. El más cercano, con 22 hombres entrenados, repitió el calentamiento entre 2 ejercicios: ayudó a la sentadilla después del press de banca y apenas cambió el press de banca después de la sentadilla."
           }
         }
       }
@@ -36846,6 +37026,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La estimación tardó demasiado. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "The exact percentages, reps and counts, and using working reps as a stand-in for how heavy the work is, are Compound's own choices around the 40% and 80% anchors of the studies. So is the rule for muscles that are already warm: that one working set is enough, and which warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los porcentajes, las repeticiones y los números exactos, y usar las repeticiones de trabajo como indicador de lo pesado que es el trabajo, son decisiones propias de Compound en torno a las referencias del 40% y el 80% de los estudios. También lo es la regla para los músculos que ya están calientes: que baste una serie efectiva y qué calentamientos se quedan."
           }
         }
       }
@@ -39672,6 +39862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con dos o más por semana, tu natación seguiría avanzando."
+          }
+        }
+      }
+    },
+    "Two are enough. Tap another to add it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con dos basta. Toca otro para añadirlo."
           }
         }
       }
@@ -69065,16 +69265,6 @@
         }
       }
     },
-    "Studies found that a warm-up at higher loads with few reps, such as 6 reps at 40% then 80% of the training load, made the first working sets faster than lighter or no warm-ups. They tested squat and bench press in trained people, not every exercise." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los estudios observaron que un calentamiento con cargas más altas y pocas repeticiones, como 6 repeticiones al 40% y luego al 80% de la carga de entrenamiento, hacía más rápidas las primeras series de trabajo que un calentamiento más ligero o ninguno. Probaron la sentadilla y el press de banca en personas entrenadas, no todos los ejercicios."
-          }
-        }
-      }
-    },
     "Submit Foods to the Public Database?" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -69954,16 +70144,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El NAF exacto de cada respuesta es una elección de Compound dentro de los rangos publicados. El mínimo de 1000 kcal es una salvaguarda, no una cifra fisiológica. Los datos que faltan se toman como 70 kg, 175 cm y 30 años, y si falta el sexo se usa el punto medio entre las ecuaciones masculina y femenina."
-          }
-        }
-      }
-    },
-    "The exact percentages, reps and counts, and using working reps as a stand-in for how heavy the work is, are Compound's own choices around the 40% and 80% anchors of the studies." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los porcentajes, las repeticiones y los números exactos, y usar las repeticiones de trabajo como indicador de lo pesado que es el trabajo, son decisiones propias de Compound en torno a las referencias del 40% y el 80% de los estudios."
           }
         }
       }
@@ -73654,6 +73834,16 @@
         }
       }
     },
+    "Warm Up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calentamiento"
+          }
+        }
+      }
+    },
     "Warm-up" : {
       "localizations" : {
         "es" : {
@@ -73704,12 +73894,12 @@
         }
       }
     },
-    "Warm-up sets are lighter sets before your working sets that prepare your muscles and joints. They don't count toward volume or personal records. Compound ramps them up to the working weight with fewer reps as the load rises, so the last warm-up primes the working weight without becoming an extra working set: 8 reps up to half the weight, 5 up to 70%, 3 up to 85% and 2 above. Heavy compound work of 6 reps or fewer gets 3 warm-ups at about 45, 65 and 82%. Work of 7–12 reps gets 2 at 50 and 75%. Lighter work, isolation and core exercises get 1 at 60%. Work at bodyweight or with assistance gets none, as there is no lighter load to ramp through. A warm-up count set in the plan always wins, and its assisted warm-ups get more assistance than the work." : {
+    "Warm-up sets are lighter sets before your working sets that prepare your muscles and joints. They don't count toward volume or personal records. Compound ramps them up to the working weight with fewer reps as the load rises, so the last warm-up primes the working weight without becoming an extra working set: 8 reps up to half the weight, 5 up to 70%, 3 up to 85% and 2 above. Heavy compound work of 6 reps or fewer gets 3 warm-ups at about 45, 65 and 82%. Work of 7–12 reps gets 2 at 50 and 75%. Lighter work, isolation and core exercises get 1 at 60%. Work at bodyweight or with assistance gets none, as there is no lighter load to ramp through. A warm-up count set in the plan always wins, and its assisted warm-ups get more assistance than the work. Once every main muscle of an exercise has had a working set earlier in the workout, it is warm: only the heaviest warm-up stays, or the heaviest 2 for 6 reps or fewer, and isolation and core exercises get none. Muscles that only helped don't count. This follows what you really do, until you start or change that exercise's warm-ups." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las series de calentamiento son series más ligeras antes de tus series de trabajo que preparan tus músculos y articulaciones. No cuentan para el volumen ni para los récords personales. Compound las sube progresivamente hasta el peso de trabajo con menos repeticiones a medida que aumenta la carga, de modo que el último calentamiento prepara el peso de trabajo sin convertirse en una serie de trabajo más: 8 repeticiones hasta la mitad del peso, 5 hasta el 70%, 3 hasta el 85% y 2 por encima. El trabajo pesado en compuestos de 6 repeticiones o menos lleva 3 calentamientos a aproximadamente el 45, el 65 y el 82%. El trabajo de 7–12 repeticiones lleva 2, al 50 y al 75%. El trabajo más ligero, el aislamiento y los ejercicios de core llevan 1 al 60%. El trabajo con peso corporal o con asistencia no lleva ninguno, porque no hay una carga más ligera por la que subir. Un número de calentamientos fijado en el plan siempre tiene prioridad, y sus calentamientos asistidos llevan más asistencia que el trabajo."
+            "value" : "Las series de calentamiento son series más ligeras antes de tus series de trabajo que preparan tus músculos y articulaciones. No cuentan para el volumen ni para los récords personales. Compound las sube progresivamente hasta el peso de trabajo con menos repeticiones a medida que aumenta la carga, de modo que el último calentamiento prepara el peso de trabajo sin convertirse en una serie de trabajo más: 8 repeticiones hasta la mitad del peso, 5 hasta el 70%, 3 hasta el 85% y 2 por encima. El trabajo pesado en compuestos de 6 repeticiones o menos lleva 3 calentamientos a aproximadamente el 45, el 65 y el 82%. El trabajo de 7–12 repeticiones lleva 2, al 50 y al 75%. El trabajo más ligero, el aislamiento y los ejercicios de core llevan 1 al 60%. El trabajo con peso corporal o con asistencia no lleva ninguno, porque no hay una carga más ligera por la que subir. Un número de calentamientos fijado en el plan siempre tiene prioridad, y sus calentamientos asistidos llevan más asistencia que el trabajo. Cuando todos los músculos principales de un ejercicio ya han hecho una serie efectiva antes en el entrenamiento, están calientes: solo queda el calentamiento más pesado, o los 2 más pesados con 6 repeticiones o menos, y los ejercicios de aislamiento y de core no llevan ninguno. Los músculos que solo ayudaron no cuentan. Esto sigue lo que haces de verdad, hasta que empiezas o cambias los calentamientos de ese ejercicio."
           }
         }
       }
@@ -73720,6 +73910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calentamientos"
+          }
+        }
+      }
+    },
+    "Warm-ups are worked out from it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los calentamientos se calculan a partir de él."
           }
         }
       }
@@ -75090,6 +75290,16 @@
         }
       }
     },
+    "You don’t need any here. Tap one to add it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hace falta ninguno. Toca uno para añadirlo."
+          }
+        }
+      }
+    },
     "You finished %@" : {
       "localizations" : {
         "es" : {
@@ -76165,6 +76375,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "You’ve warmed up your %@ with %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You’ve warmed up your %1$@ with %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya calentaste %1$@ con %2$@"
           }
         }
       }

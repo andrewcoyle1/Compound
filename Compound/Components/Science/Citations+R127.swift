@@ -2,7 +2,7 @@
 //  Citations+R127.swift
 //  Compound
 //
-//  The third part of the catalogue in `Citations.swift` (R127 on): the training plan, and sleep. Split only to keep
+//  The third part of the catalogue in `Citations.swift` (R127 on): the training plan, sleep and warm-ups. Split only to keep
 //  each file under SwiftLint's length limit.
 //
 
@@ -148,5 +148,12 @@ extension Citation {
         reportNumber: 146,
         reference: "Craven J, McCartney D, Desbrow B, Sabapathy S, Bellinger P, Roberts L, Irwin C (2022). Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 52(11):2669–2690.",
         doi: "10.1007/s40279-022-01706-y"
+    )
+
+    /// R147
+    static let neves2025 = Citation(
+        reportNumber: 147,
+        reference: "Neves PP, Marques DL, Neiva HP, Marinho DA, Ferraz R, Marques MC, Alves AR (2025). Impact of re-warm-up during resistance training: analysis of mechanical and physiological variables. Sports 13(5):142.",
+        doi: "10.3390/sports13050142"
     )
 }

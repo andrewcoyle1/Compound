@@ -19,6 +19,8 @@ struct TrackerStage: Equatable {
     /// All the exercises, in place of the one being done.
     var isListOpen = false
     var sheet: Sheet?
+    /// What the warm-up sheet has so far.
+    var warmup: WarmupDraft?
     /// What a figure's keypad has so far.
     var typing: Typing?
     /// Timed sets whose time is typed or turned to rather than held against the clock.
@@ -45,6 +47,8 @@ struct TrackerStage: Equatable {
     enum Sheet: Identifiable, Equatable {
         /// "+": a set of any kind.
         case add
+        /// The warm-ups to choose from.
+        case warmUp
         /// "…": the exercise's and the workout's other actions.
         case more
         /// Sets are left: finish now?
@@ -59,6 +63,7 @@ struct TrackerStage: Equatable {
         var id: String {
             switch self {
             case .add: "add"
+            case .warmUp: "warmUp"
             case .more: "more"
             case .finish: "finish"
             case .stillTraining: "stillTraining"

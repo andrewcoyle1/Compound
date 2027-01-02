@@ -27,6 +27,17 @@
           "picture": "symbol:dumbbell"
         },
         {
+          "id": "smarter-warm-ups",
+          "kind": "big",
+          "short": { "en": "Smarter warm-ups", "es": "Calentamientos más inteligentes" },
+          "title": { "en": "Warm-ups that know what’s warm", "es": "Calentamientos que saben qué está caliente" },
+          "detail": {
+            "en": "Fewer once a muscle is worked. Tap +, then Warm-Up, to pick and change them.",
+            "es": "Menos si el músculo ya trabajó. Toca + y Calentamiento para elegirlos."
+          },
+          "picture": "symbol:thermometer.sun"
+        },
+        {
           "id": "equipment-pictures",
           "kind": "small",
           "title": { "en": "Every bar, bench and machine has its picture", "es": "Cada barra, banco y máquina tiene su imagen" }

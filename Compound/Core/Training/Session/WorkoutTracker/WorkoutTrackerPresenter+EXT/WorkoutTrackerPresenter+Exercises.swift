@@ -103,12 +103,14 @@ extension WorkoutTrackerPresenter {
             cardExerciseId = nil
             syncCurrentExerciseIndexToFirstIncomplete(in: exercises)
         }
+        refreshAutoWarmups()
     }
 
     func setSupersetGroupId(_ groupId: String?, forExerciseId exerciseId: String) {
         guard var exercise = workoutSession.exercises.first(where: { $0.id == exerciseId }) else { return }
         exercise.supersetGroupId = groupId
         replaceExercise(exercise)
+        refreshAutoWarmups()
         interactor.playHaptic(option: .selection)
         interactor.trackEvent(event: Event.supersetChanged(joined: groupId != nil))
     }
@@ -132,6 +134,7 @@ extension WorkoutTrackerPresenter {
             if ids.contains(exercise.id) { exercise.supersetGroupId = nil }
             return exercise
         })
+        refreshAutoWarmups()
         interactor.playHaptic(option: .selection)
         interactor.trackEvent(event: Event.supersetChanged(joined: false))
     }
@@ -183,6 +186,7 @@ extension WorkoutTrackerPresenter {
         if wasOnCard, let next = workoutSession.exercises.first(where: { !ids.contains($0.id) && !isComplete($0) }) {
             cardExerciseId = next.id
             currentExerciseIndex = workoutSession.exercises.firstIndex { $0.id == next.id } ?? currentExerciseIndex
+            refreshAutoWarmups()
         }
         interactor.playHaptic(option: .selection)
         interactor.trackEvent(event: Event.exerciseMoved(later: true))
@@ -241,6 +245,7 @@ extension WorkoutTrackerPresenter {
             cardExerciseId = card
             currentExerciseIndex = cardIndex
         }
+        refreshAutoWarmups()
     }
 
     func applyReorderedExercises(_ updated: [WorkoutExerciseModel]) {
@@ -289,9 +294,12 @@ extension WorkoutTrackerPresenter {
         }
         for position in exercises.indices { exercises[position].index = position + 1 }
 
+        // The replacement has no warm-ups of the app's, and may have kept the id.
+        autoWarmups?[exerciseId] = nil
         workoutSession.updateExercises(exercises)
         cardExerciseId = swap.replacement.id
         currentExerciseIndex = exercises.firstIndex { $0.id == swap.replacement.id } ?? currentExerciseIndex
+        refreshAutoWarmups()
         loadPreviousWorkoutSession()
         loadProgressionSuggestions()
         interactor.playHaptic(option: .success)

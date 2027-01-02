@@ -22,6 +22,7 @@ extension WorkoutTrackerPresenter {
         guard let index = workoutSession.exercises.firstIndex(where: { $0.id == exerciseId }) else { return }
         cardExerciseId = exerciseId
         currentExerciseIndex = index
+        refreshAutoWarmups()
         interactor.playHaptic(option: .selection)
         interactor.trackEvent(event: Event.exerciseSelected)
         refreshLiveActivity()
@@ -48,6 +49,7 @@ extension WorkoutTrackerPresenter {
         cardExerciseId = exerciseId
         currentExerciseIndex = index
         persistFocus(exerciseId)
+        refreshAutoWarmups()
         interactor.trackEvent(event: Event.focusMoved(reason: reason))
         refreshLiveActivity()
     }

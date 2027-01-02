@@ -106,6 +106,11 @@ class WorkoutTrackerPresenter {
         didSet { saveScreenState() }
     }
 
+    /// The warm-ups the app put there, by exercise id; `nil` until they are noted. See `+Warmups`.
+    var autoWarmups: [String: AutoWarmups]? {
+        didSet { saveScreenState() }
+    }
+
     // Prevents handleWorkoutSessionChange from double-processing when updateSet() is the caller
     var isProcessingUpdateSet = false
 
@@ -160,6 +165,7 @@ class WorkoutTrackerPresenter {
         self.acknowledgedProgressionNotes = screenState.acknowledgedNoteTemplateIds
         self.progressionBaseline = screenState.progressionBaseline
         self.hold = screenState.hold
+        self.autoWarmups = screenState.autoWarmups
         if progressionBaseline.isEmpty {
             // Before anything the user does, so an edited set can be told from a filled-in one.
             captureProgressionBaseline()
@@ -186,7 +192,7 @@ class WorkoutTrackerPresenter {
             cardExerciseId = workoutSession.exercises.first?.id
         }
         restoreFocus(from: screenState)
-
+        captureAutoWarmups()
     }
     
     func saveScreenState() {
@@ -196,7 +202,8 @@ class WorkoutTrackerPresenter {
             progressionBaseline: progressionBaseline,
             customRestSeconds: customRestSeconds,
             lastSeenSetCompletion: lastSeenSetCompletion,
-            hold: hold
+            hold: hold,
+            autoWarmups: autoWarmups
         ))
     }
     

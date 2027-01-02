@@ -18,6 +18,9 @@ extension WorkoutSessionModel {
     ///
     /// Work at body weight or with assistance gets none unless the plan asks for them: there is
     /// no lighter load to ramp through. A plan's assisted warm-ups get more help, not less.
+    ///
+    /// `isWarm` says that earlier exercises have warmed the muscles (`WarmMuscles`): only the heaviest
+    /// stay, unless the plan says how many.
     @MainActor
     static func generateWarmupSets(
         trackingMode: TrackingMode,
@@ -29,7 +32,8 @@ extension WorkoutSessionModel {
         gymProfile: GymProfileModel? = nil,
         weightUnit: ExerciseWeightUnit? = nil,
         resistanceEquipment: [EquipmentRef]? = nil,
-        count: Int? = nil
+        count: Int? = nil,
+        isWarm: Bool = false
     ) -> [WorkoutSetModel] {
         
         // Only generate warmup sets for weight-based tracking modes
@@ -64,7 +68,14 @@ extension WorkoutSessionModel {
         // A plan's count is the user's choice and is kept whole. Without one, a warm-up the
         // equipment rounds up to the working weight, or onto the warm-up before it, is dropped:
         // on an empty bar every ramp is the bar.
-        guard count == nil, let workingWeightKg, workingWeightKg > 0 else { return warmupSets }
+        guard count == nil else { return warmupSets }
+        let ramp = climbing(warmupSets, to: workingWeightKg)
+        return isWarm ? WarmMuscles.keepingHeaviest(of: ramp, workingReps: targetReps, type: exercise?.type) : ramp
+    }
+
+    /// Those that get heavier each time and stay under the working weight; all of them when it isn't known.
+    private static func climbing(_ warmupSets: [WorkoutSetModel], to workingWeightKg: Double?) -> [WorkoutSetModel] {
+        guard let workingWeightKg, workingWeightKg > 0 else { return warmupSets }
         var kept: [WorkoutSetModel] = []
         for set in warmupSets {
             guard let weight = set.weightKg, weight > 0, weight < workingWeightKg,

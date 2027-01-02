@@ -28,6 +28,12 @@ struct StageRuler: Identifiable, Equatable {
         metric == .time ? Format.duration(value) : value.formatted(.number.precision(.fractionLength(0...2)))
     }
 
+    /// So many marks up or down. With nothing yet, the first step picks last time's, or the lightest there is.
+    func stepped(by marks: Int) -> Double {
+        guard let value else { return lastTime ?? scale.range.lowerBound }
+        return scale.value(at: scale.mark(for: value) + marks)
+    }
+
     /// How far apart the marks are: a weight or a rep is worth a wide one.
     var gap: CGFloat {
         switch metric {

@@ -36,6 +36,7 @@ extension WorkoutTrackerPresenter {
         workoutSession.updateExercises(updatedExercises)
         isProcessingUpdateSet = false
 
+        if exerciseBefore.sets[setIndex].completedAt != updatedSet.completedAt { refreshAutoWarmups() }
         if isLogged { moveFocus(afterLogging: updatedSet.id) }
 
         // A logged set is the one change worth not waiting for.
@@ -62,6 +63,7 @@ extension WorkoutTrackerPresenter {
            let set = exercise.sets.first(where: { $0.id == setId }) {
             applyLiveProgression(after: set, in: exercise.id)
         }
+        refreshAutoWarmups()
 
         refreshLiveActivity()
     }

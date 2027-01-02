@@ -40,6 +40,20 @@ struct WeightTrendCalculatorTests {
         abs(lhs - rhs) < tolerance
     }
 
+    /// In Chile the clocks go forward at midnight, so that day starts at one. It is still one day after the last.
+    @Test("Test A Day Without A Midnight Is Still One Day")
+    func testADayWithoutAMidnightIsStillOneDay() throws {
+        var santiago = Calendar(identifier: .gregorian)
+        santiago.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+        let values = [80.0, 80.4, 79.9, 79.7, 80.1, 79.5, 79.2]
+        let first = try #require(santiago.date(from: DateComponents(year: 2026, month: 9, day: 3, hour: 8)))
+        let data = try values.enumerated().map { index, value in
+            (date: try #require(santiago.date(byAdding: .day, value: index, to: first)), value: value)
+        }
+        let shown = WeightTrendCalculator.trend(data: data, calendar: santiago).map(\.value)
+        #expect(shown == trend(series(values)))
+    }
+
     // MARK: - Shape
 
     @Test("Test No Readings Give No Trend")

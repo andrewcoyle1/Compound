@@ -411,8 +411,9 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
     }
 
     /// Whether it is a finished workout that counts for `day`: the day it began, also when it ended past midnight.
-    func wasTrained(on day: Date, calendar: Calendar = .current) -> Bool {
-        isFinishedWorkout && calendar.isDate(dateCreated, inSameDayAs: day)
+    /// The day is a range (`Calendar.dayRange(of:)`) so that going through a whole log works it out only once.
+    func wasTrained(in day: Range<Date>) -> Bool {
+        isFinishedWorkout && day.contains(dateCreated)
     }
 
     /// The unit the author lifted in, for what followers read of the session: the unit most of

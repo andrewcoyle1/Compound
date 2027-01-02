@@ -59,7 +59,7 @@ enum Symbol {
     static let ride = "figure.outdoor.cycle"
     /// A training plan for a race, and the race in it.
     static let racePlan = "point.topleft.down.to.point.bottomright.curvepath"
-    static let race = "flag.2.crossed"
+    static let race = "flag.pattern.checkered"
     /// The biggest week of a plan.
     static let peak = "mountain.2"
     /// Something a physiotherapist or a doctor should look at.

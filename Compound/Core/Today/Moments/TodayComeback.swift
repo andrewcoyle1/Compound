@@ -29,10 +29,12 @@ struct TodayComeback: Equatable {
     /// Nil before the first workout, and while the last one is recent.
     static func make(workoutTimes: [Date], now: Date, calendar: Calendar = .current) -> TodayComeback? {
         let today = calendar.startOfDay(for: now)
-        let trained = Set(workoutTimes.filter { $0 <= now }.map { calendar.startOfDay(for: $0) })
-        guard let last = trained.max(),
-              let since = calendar.dateComponents([.day], from: last, to: today).day,
+        guard let latest = workoutTimes.filter({ $0 <= now }).max() else { return nil }
+        let last = calendar.startOfDay(for: latest)
+        guard let since = calendar.dateComponents([.day], from: last, to: today).day,
               since - 1 >= leastDaysOff else { return nil }
+        let first = calendar.date(byAdding: .day, value: 1 - daysShown, to: today) ?? today
+        let trained = Set(workoutTimes.filter { $0 >= first && $0 <= now }.map { calendar.startOfDay(for: $0) })
         let days = (0..<daysShown).map { index in
             let day = calendar.date(byAdding: .day, value: index - daysShown + 1, to: today) ?? today
             return Day(id: index, hasTrained: trained.contains(calendar.startOfDay(for: day)))

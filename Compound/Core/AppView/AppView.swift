@@ -102,7 +102,7 @@ struct AppView<Content: View, Permission: View>: View {
         let isAsking = presenter.isAskingToKeepData
         return ZStack {
             Color.canvas.ignoresSafeArea()
-            if presenter.hasShownApp {
+            if presenter.showsApp {
                 content().accessibilityHidden(isAsking)
             }
             if isAsking {

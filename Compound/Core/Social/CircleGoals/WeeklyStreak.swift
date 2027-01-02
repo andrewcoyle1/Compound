@@ -174,14 +174,17 @@ func recordWeeklyStreak(_ streak: WeeklyStreak, users: UserManager) async throws
 }
 
 extension CoreInteractor {
-    /// The signed-in user's streak, from their own sessions and their weekly goal.
+    /// The signed-in user's streak, from their own sessions and their weekly goal. It goes through every
+    /// session there is, and one card asks for it several times, so it is kept (`Remembered`).
     var weeklyStreak: WeeklyStreak {
-        WeeklyStreak.make(
-            sessions: workoutSessions,
-            userId: currentUser?.userId ?? "",
-            goal: currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
-            breaks: trainingBreaks
-        )
+        remembered.streak.value(on: Date()) {
+            WeeklyStreak.make(
+                sessions: workoutSessions,
+                userId: currentUser?.userId ?? "",
+                goal: currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
+                breaks: trainingBreaks
+            )
+        }
     }
 
     /// Best-effort: a failed write leaves the reminder working from the last figures.

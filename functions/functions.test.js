@@ -333,6 +333,49 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.equal((await read("ai_usage/u")).counts.imageGenerate, 10);
     });
 
+    describe("free meal estimates", () => {
+        // 1 Jan, 03:00 UTC: still New Year's Eve in New York.
+        const nowMs = Date.UTC(2027, 0, 1, 3);
+        let withMealEstimate;
+        let asked;
+        before(async () => { ({ withMealEstimate } = await import("./ai-limits.js")); });
+        beforeEach(() => { asked = 0; });
+        const estimate = ({ subscriber = false, make = async () => "foods", name = "mealDescribe" } = {}) =>
+            withMealEstimate(db, "u", name, { nowMs, isSubscriber: async () => { asked += 1; return subscriber; } }, make);
+        const used = (count) => ({ "ai_usage/u": { day: "2027-01-01", counts: { mealDescribe: count }, recent: [], estimates: { day: "2026-12-31", count } } });
+        const newYork = { "users/u/private/settings": { timezone: "America/New_York" } };
+
+        test("the fourth of the user's own day is refused before anything is generated", async () => {
+            await seed({ ...newYork, ...used(2) });
+            assert.equal(await estimate({ name: "foodAnalyze" }), "foods");
+            assert.equal(asked, 0, "RevenueCat isn't asked while there are free ones");
+            let made = false;
+            await assert.rejects(estimate({ make: async () => { made = true; } }), (e) => e.code === "resource-exhausted" && e.details?.reason === "free" && e.details?.limit === 3);
+            assert.equal(made, false);
+            assert.deepEqual((await read("ai_usage/u")).estimates, { day: "2026-12-31", count: 3 });
+        });
+
+        test("a subscriber goes on past the free ones", async () => {
+            await seed({ ...newYork, ...used(3) });
+            assert.equal(await estimate({ subscriber: true }), "foods");
+            assert.equal(asked, 1);
+        });
+
+        test("no time zone saved is a UTC day", async () => {
+            await seed(used(3));
+            assert.equal(await estimate(), "foods");
+            assert.deepEqual((await read("ai_usage/u")).estimates, { day: "2027-01-01", count: 1 });
+        });
+
+        test("one that fails is given back, but not to the function's own count", async () => {
+            await seed({ ...newYork, ...used(2) });
+            await assert.rejects(estimate({ make: async () => { throw new Error("model down"); } }), /model down/);
+            const usage = await read("ai_usage/u");
+            assert.equal(usage.estimates.count, 2);
+            assert.equal(usage.counts.mealDescribe, 3);
+        });
+    });
+
     describe("onUsernameChanged", () => {
         test("a changed username releases the old reservation", async () => {
             await seed({ "users/u": { username: "old" }, "usernames/old": { user_id: "u" }, "usernames/new": { user_id: "u" } });

@@ -17,6 +17,7 @@ enum CoreInteractorError: Error {
 
 @MainActor
 struct CoreInteractor: GlobalInteractor {
+    let keptLogs: KeptLogs
     let authManager: AuthManager
     let userManager: UserManager
     let abTestManager: ABTestManager
@@ -81,6 +82,7 @@ struct CoreInteractor: GlobalInteractor {
     // swiftlint:disable:next function_body_length
     init(container: DependencyContainer) {
         // Safe: Dependencies registers every one of these for every BuildConfiguration.
+        self.keptLogs = container.resolve(KeptLogs.self)!
         self.authManager = container.resolve(AuthManager.self)!
         self.userManager = container.resolve(UserManager.self)!
         self.abTestManager = container.resolve(ABTestManager.self)!
@@ -141,6 +143,11 @@ struct CoreInteractor: GlobalInteractor {
     }
 
     // MARK: Shared
+
+    func openKeptLogs() async {
+        await keptLogs.open()
+        LaunchClock.mark(.opened)
+    }
     
     // One concurrent fan-out over every manager's sign-in. `async let` bindings have to be awaited
     // in the scope that declares them, so splitting this in two would mean either serialising the
@@ -201,13 +208,14 @@ struct CoreInteractor: GlobalInteractor {
         await mealLogSignIn
         await bodyMeasurementsSignIn
         await trainingPlanSignIn
+        LaunchClock.mark(.listening)
 
         // Seed system content after all sync engines have started listening,
         // so local persistence is loaded and allExercises is populated before
         // workout templates try to resolve exercises by ID.
-        try? exerciseModelManager.seedExercisesIfNeeded()
-        try? workoutTemplateManager.seedWorkoutTemplatesIfNeeded(exercises: exerciseModelManager.allExercises)
-        try? mesocycleManager.seedMesocyclesIfNeeded(workouts: workoutTemplateManager.systemWorkoutTemplates)
+        try? await exerciseModelManager.seedExercisesIfNeeded()
+        try? await workoutTemplateManager.seedWorkoutTemplatesIfNeeded(exercises: exerciseModelManager.allExercises)
+        try? await mesocycleManager.seedMesocyclesIfNeeded(workouts: workoutTemplateManager.systemWorkoutTemplates)
         await migrateActiveMesocycleToMacrocycleIfNeeded()
         Task { await stampMachineBaseOnPastSessions() }
         // After the sessions and exercises: the upload queue is sent from them. Not awaited, so a
@@ -237,6 +245,7 @@ struct CoreInteractor: GlobalInteractor {
         logManager.addUserProperties(dict: Utilities.offDeviceEventParameters, isHighPriority: false)
 
         activityNotificationManager.startListening(userId: user.uid)
+        LaunchClock.mark(.signedIn)
     }
 
     func signOut() async throws {

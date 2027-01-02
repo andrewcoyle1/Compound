@@ -28,6 +28,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     #endif
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        LaunchClock.mark(.handedOver)
         // Before any manager reads the rest or the started HealthKit session.
         if let legacy = UserDefaults(suiteName: SharedWorkoutStorage.legacyAppGroupIdentifier),
            let current = SharedWorkoutStorage.sharedDefaults {
@@ -50,16 +51,19 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
         
         config.configure()
+        LaunchClock.mark(.firebase)
         
         // Must be called AFTER configuring Firebase
         setNotificationDelegates()
 
         let dependencies = Dependencies(config: config)
         self.dependencies = dependencies
+        LaunchClock.mark(.managers)
         self.builder = CoreBuilder(interactor: CoreInteractor(container: dependencies.container))
         followDataPermission(application: application, container: dependencies.container)
         seedPushPayloadFromLaunchArguments()
         registerAppIntents()
+        LaunchClock.mark(.ready)
         return true
     }
 
@@ -106,6 +110,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             macrocycleManager: container.resolve(MacrocycleManager.self),
             stravaManager: container.resolve(StravaManager.self),
             logManager: container.resolve(LogManager.self)!,
+            openLogs: { [weak self] in await self?.builder.interactor.openKeptLogs() },
             willFinish: { [weak self] session in
                 await self?.builder.interactor.refreshTrainingReminders(with: session)
                 self?.builder.interactor.putOnGroupBars(session)

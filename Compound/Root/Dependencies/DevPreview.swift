@@ -67,6 +67,7 @@ class DevPreview {
 
     /// Those with nothing a preview needs to hold on to.
     private func registerWithoutState(in container: DependencyContainer) {
+        container.register(KeptLogs.self, service: KeptLogs())
         container.register(PhoneCopyManager.self, service: PhoneCopyManager(service: MockPhoneCopyService()))
         container.register(ShareManager.self, service: ShareManager(service: MockShareService()))
         // MARK: - Challenges

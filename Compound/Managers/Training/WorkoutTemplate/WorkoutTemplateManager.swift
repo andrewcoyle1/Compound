@@ -12,7 +12,7 @@ import SwiftUI
 class WorkoutTemplateManager {
 
     private let userWorkoutTemplateSyncEngine: CollectionSyncEngine<WorkoutTemplateModel>
-    private let systemWorkoutTemplatePersistence: any LocalCollectionPersistence<WorkoutTemplateModel>
+    private let builtIn: BuiltInLibrary<WorkoutTemplateModel>
 
     /// Injectable only so a test can point the seeding flags at storage of its own; the app
     /// always uses `.standard`, which is where the developer menu reads and clears the same keys.
@@ -30,7 +30,7 @@ class WorkoutTemplateManager {
     }
 
     var systemWorkoutTemplates: [WorkoutTemplateModel] {
-        (try? systemWorkoutTemplatePersistence.getCollection(managerKey: Keys.systemWorkoutTemplateManagerKey)) ?? []
+        builtIn.items
     }
 
     var userWorkoutTemplates: [WorkoutTemplateModel] {
@@ -47,7 +47,7 @@ class WorkoutTemplateManager {
         userDefaults: UserDefaults = .standard
     ) {
         self.userWorkoutTemplateSyncEngine = userWorkoutTemplateSyncEngine
-        self.systemWorkoutTemplatePersistence = systemWorkoutTemplatePersistence
+        self.builtIn = BuiltInLibrary(persistence: systemWorkoutTemplatePersistence, managerKey: Keys.systemWorkoutTemplateManagerKey)
         self.userDefaults = userDefaults
     }
 
@@ -61,7 +61,7 @@ class WorkoutTemplateManager {
 
     // MARK: - System Workout Template Seeding
 
-    func seedWorkoutTemplatesIfNeeded(exercises: [ExerciseModel]) throws {
+    func seedWorkoutTemplatesIfNeeded(exercises: [ExerciseModel]) async throws {
         guard !hasSeeded || seedingVersion < Self.currentSeedingVersion else { return }
 
         // Prebuilt workouts are resolved against the exercise library, and loadPrebuiltWorkouts
@@ -75,17 +75,15 @@ class WorkoutTemplateManager {
         let workouts = try loadPrebuiltWorkouts(exercises: exercises)
         guard !workouts.isEmpty else { return }
 
-        // Always clear before inserting — prevents accumulation from past version bumps
-        try deleteExistingSystemWorkoutTemplates()
-        try seedWorkouts(workouts)
+        try await builtIn.replace(with: workouts)
         userDefaults.set(true, forKey: Self.hasSeededKey)
         userDefaults.set(Self.currentSeedingVersion, forKey: Self.seedingVersionKey)
     }
 
-    func resetAndReseedWorkoutTemplates(exercises: [ExerciseModel]) throws {
+    func resetAndReseedWorkoutTemplates(exercises: [ExerciseModel]) async throws {
         userDefaults.removeObject(forKey: Self.hasSeededKey)
         userDefaults.removeObject(forKey: Self.seedingVersionKey)
-        try seedWorkoutTemplatesIfNeeded(exercises: exercises)
+        try await seedWorkoutTemplatesIfNeeded(exercises: exercises)
     }
 
     private func loadPrebuiltWorkouts(exercises: [ExerciseModel]) throws -> [WorkoutTemplateModel] {
@@ -95,18 +93,6 @@ class WorkoutTemplateManager {
         let data = try Data(contentsOf: url)
         let container = try JSONDecoder().decode(PrebuiltWorkoutsContainer.self, from: data)
         return container.workouts.compactMap { $0.toModel(exercises: exercises) }
-    }
-
-    private func seedWorkouts(_ workouts: [WorkoutTemplateModel]) throws {
-        for workout in workouts {
-            try systemWorkoutTemplatePersistence.saveDocument(managerKey: Keys.systemWorkoutTemplateManagerKey, workout)
-        }
-    }
-
-    private func deleteExistingSystemWorkoutTemplates() throws {
-        for template in systemWorkoutTemplates {
-            try systemWorkoutTemplatePersistence.deleteDocument(managerKey: Keys.systemWorkoutTemplateManagerKey, id: template.id)
-        }
     }
 
     // MARK: - User Workout Templates
@@ -204,7 +190,7 @@ extension CoreInteractor {
         try await workoutTemplateManager.deleteWorkoutTemplate(id: id)
     }
 
-    func seedWorkoutTemplatesIfNeeded() throws {
-        try workoutTemplateManager.seedWorkoutTemplatesIfNeeded(exercises: exerciseModelManager.allExercises)
+    func seedWorkoutTemplatesIfNeeded() async throws {
+        try await workoutTemplateManager.seedWorkoutTemplatesIfNeeded(exercises: exerciseModelManager.allExercises)
     }
 }

@@ -128,8 +128,11 @@ extension CoreInteractor {
 
     /// Whether the user's trend weight has got to an active goal's target (`WeightGoal.isReached`).
     var isCurrentGoalReached: Bool {
-        guard let goal = currentGoal, goal.status == .active else { return false }
-        return goal.isReached(weighIns: bodyMeasurements)
+        // The trend is run over every weigh-in there is, and Today asks several times a drawing.
+        remembered.isGoalReached.value(on: Date()) {
+            guard let goal = currentGoal, goal.status == .active else { return false }
+            return goal.isReached(weighIns: bodyMeasurements)
+        }
     }
 
     func saveGoal(_ goal: WeightGoal) async throws {

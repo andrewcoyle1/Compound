@@ -41,7 +41,10 @@ struct TrainingHabitAgenda {
         self.now = now
         let today = calendar.startOfDay(for: now)
         self.today = today
-        let days = workouts.filter { $0 <= now }.map { calendar.startOfDay(for: $0) }
+        let past = workouts.filter { $0 <= now }
+        // Nothing before the week of the last workout is ever asked about, and the log only grows.
+        let from = past.max().map { calendar.weekRange(of: $0).lowerBound } ?? today
+        let days = past.filter { $0 >= from }.map { calendar.startOfDay(for: $0) }
         sessionsPerDay = Dictionary(days.map { ($0, 1) }, uniquingKeysWith: +)
         let changed = memory.changedOn.map { calendar.startOfDay(for: $0) }
         if let last = days.max() {

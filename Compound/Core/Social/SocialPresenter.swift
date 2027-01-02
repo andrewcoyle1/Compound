@@ -48,9 +48,10 @@ class SocialPresenter {
         let followed = interactor.followingUsers.filter { !reader.hasBlocked($0.userId) && $0.userId != reader.userId }
         guard !followed.isEmpty else { return [] }
 
+        let today = Calendar.current.dayRange(of: Date())
         let trainedIds = Set(
             (interactor.workoutSessions + interactor.followingWorkoutSessions)
-                .filter { $0.wasTrained(on: Date()) }
+                .filter { $0.wasTrained(in: today) }
                 .map(\.authorId)
         )
         return ([reader] + followed)

@@ -1269,26 +1269,37 @@ export function commentNotificationPaths(id, comment, parentAuthorId) {
 export const isPlainId = (id) => typeof id === "string" && /^(?!__)[\w-]{1,128}$/.test(id);
 
 // ---------------------------------------------------------------------------
-// AI limits: ai_usage/{uid} = { day, counts: { [function]: n }, recent: [epoch ms] }
+// AI limits: ai_usage/{uid} = { day, counts: { [function]: n }, recent: [epoch ms], estimates: { day, count } }
 // ---------------------------------------------------------------------------
 
 // Calls each person may make in a UTC day: far more than a day of logging needs, and a ceiling on
 // what one account can cost.
 export const AI_DAILY_LIMITS = { foodAnalyze: 60, mealDescribe: 100, nutritionLabelAnalyze: 60, imageGenerate: 10 };
+// Meal estimates, from words or a photo together, that someone who doesn't subscribe gets in a day of their own
+// (owner, 2 Jan 2027: "3 per day for now"). Reading a label isn't one.
+export const FREE_DAILY_ESTIMATES = 3;
 export const AI_BURST_LIMIT = 10;
 const AI_BURST_WINDOW_MS = 60_000;
 
 // The longest input each takes: characters of text, or of base64 for the photo (about 7.5 MB).
 export const AI_INPUT_LIMITS = { imageBase64: 10_000_000, description: 2_000, note: 500, labelText: 10_000, prompt: 1_000 };
 
-export function planAiUsage(usage, name, nowMs) {
+// `estimate` is given for a meal estimate alone: { today, subscriber }, `today` being the user's date. That
+// comes from a time zone they can set, so it only moves forward: going back a day keeps the later day's count.
+export function planAiUsage(usage, name, nowMs, estimate) {
     const day = new Date(nowMs).toISOString().slice(0, 10);
     const counts = usage?.day === day ? (usage.counts ?? {}) : {};
     const recent = (usage?.recent ?? []).filter((ms) => nowMs - ms < AI_BURST_WINDOW_MS);
     const used = counts[name] ?? 0;
     if (used >= AI_DAILY_LIMITS[name]) return { allowed: false, reason: "quota", limit: AI_DAILY_LIMITS[name] };
     if (recent.length >= AI_BURST_LIMIT) return { allowed: false, reason: "burst", limit: AI_BURST_LIMIT };
-    return { allowed: true, next: { day, counts: { ...counts, [name]: used + 1 }, recent: [...recent, nowMs] } };
+    const next = { day, counts: { ...counts, [name]: used + 1 }, recent: [...recent, nowMs] };
+    const before = usage?.estimates;
+    if (!estimate) return { allowed: true, next: before ? { ...next, estimates: before } : next };
+    const estimateDay = before?.day > estimate.today ? before.day : estimate.today;
+    const estimates = before?.day === estimateDay ? before.count : 0;
+    if (!estimate.subscriber && estimates >= FREE_DAILY_ESTIMATES) return { allowed: false, reason: "free", limit: FREE_DAILY_ESTIMATES };
+    return { allowed: true, next: { ...next, estimates: { day: estimateDay, count: estimates + 1 } } };
 }
 
 // The text a callable was sent under `key`, refused when it is missing, blank or too long.

@@ -637,7 +637,10 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it
   in `server_state/account_privacy`.
-- The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).
+- The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`). Someone who doesn't
+  subscribe gets three meal estimates a day, words and photos together (`FREE_DAILY_ESTIMATES`, owner, 2 Jan 2027), in
+  their own time zone; `withMealEstimate` (`functions/ai-limits.js`) asks RevenueCat only once those are used, and gives
+  back one that failed. Labels don't count, and `compound-development` has no cap.
 - Reports hide a workout only when three accounts that `isTrustedReporter` accepts agree.
 - Analytics go through `PrivateLogService`, which sends only the parameters on its list: a new one stays on the phone
   until it is added there, and nothing about the person or what they log may be. `StatisticsLogService` starts

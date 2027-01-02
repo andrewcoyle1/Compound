@@ -38,8 +38,9 @@ extension TodayPresenter {
 
     /// Today's own finished workout, the newest if there are several.
     var sessionFinishedToday: WorkoutSessionModel? {
-        interactor.workoutSessions
-            .filter { $0.authorId == interactor.userId && $0.wasTrained(on: now()) }
+        let today = Calendar.current.dayRange(of: now())
+        return interactor.workoutSessions
+            .filter { $0.authorId == interactor.userId && $0.wasTrained(in: today) }
             .max { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
     }
 
@@ -65,15 +66,16 @@ extension TodayPresenter {
     /// The active goal's weekly change, negative when losing; `nil` when maintaining, once it is reached,
     /// or with no goal.
     private var goalWeeklyChangeKg: Double? {
-        guard let goal = interactor.currentGoal, goal.status == .active, !goal.isReached(weighIns: interactor.bodyMeasurements) else { return nil }
+        guard let goal = interactor.currentGoal, goal.status == .active, !interactor.isCurrentGoalReached else { return nil }
         if goal.isLosing { return -abs(goal.weeklyChangeKg) }
         if goal.isGaining { return abs(goal.weeklyChangeKg) }
         return nil
     }
 
     var stepsToday: Int {
-        interactor.stepsHistory
-            .filter { $0.deletedAt == nil && Calendar.current.isDateInToday($0.date) }
+        let today = Calendar.current.dayRange(of: Date())
+        return interactor.stepsHistory
+            .filter { today.contains($0.date) && $0.deletedAt == nil }
             .reduce(0) { $0 + $1.number }
     }
 

@@ -68,11 +68,11 @@ struct WorkoutTemplateSeedingTests {
     // MARK: - First run
 
     @Test("Test The First Run Seeds The Shipped Workouts")
-    func testTheFirstRunSeedsTheShippedWorkouts() throws {
+    func testTheFirstRunSeedsTheShippedWorkouts() async throws {
         let (manager, _) = makeManager()
         #expect(manager.systemWorkoutTemplates.isEmpty)
 
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
 
         let pushDay = manager.systemWorkoutTemplates.first(where: { $0.id == "workout-push-1" })
         #expect(pushDay?.name == "Push Day A")
@@ -85,10 +85,10 @@ struct WorkoutTemplateSeedingTests {
     /// A prebuilt workout whose exercises are all missing is dropped rather than seeded empty —
     /// an exercise-less workout would show in the library as a rest day.
     @Test("Test A Workout Whose Exercises Are Missing Is Not Seeded")
-    func testAWorkoutWhoseExercisesAreMissingIsNotSeeded() throws {
+    func testAWorkoutWhoseExercisesAreMissingIsNotSeeded() async throws {
         let (manager, _) = makeManager()
 
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
 
         #expect(!manager.systemWorkoutTemplates.map(\.id).contains("workout-pull-1"))
         #expect(manager.systemWorkoutTemplates.allSatisfy { !$0.exercises.isEmpty })
@@ -97,42 +97,42 @@ struct WorkoutTemplateSeedingTests {
     // MARK: - The flags
 
     @Test("Test A Second Run Does Not Seed Again")
-    func testASecondRunDoesNotSeedAgain() throws {
+    func testASecondRunDoesNotSeedAgain() async throws {
         let (manager, _) = makeManager()
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
         let seeded = manager.systemWorkoutTemplates.map(\.id).sorted()
         #expect(!seeded.isEmpty)
 
         // A second call with nothing to build from: had the guard not held, the library would be
         // cleared and rebuilt as empty.
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: [])
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: [])
 
         #expect(manager.systemWorkoutTemplates.map(\.id).sorted() == seeded)
     }
 
     @Test("Test An Older Seeding Version Is Reseeded")
-    func testAnOlderSeedingVersionIsReseeded() throws {
+    func testAnOlderSeedingVersionIsReseeded() async throws {
         let (manager, defaults) = makeManager()
         // The state left by an install that seeded under an earlier version of the shipped file.
         defaults.set(true, forKey: "hasSeededPrebuiltWorkouts")
         defaults.set(1, forKey: "prebuiltWorkoutsSeedingVersion")
         #expect(manager.systemWorkoutTemplates.isEmpty)
 
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
 
         #expect(!manager.systemWorkoutTemplates.isEmpty)
         #expect(manager.seedingVersion > 1)
     }
 
     @Test("Test Reseeding Replaces The Library Rather Than Adding To It")
-    func testReseedingReplacesTheLibrary() throws {
+    func testReseedingReplacesTheLibrary() async throws {
         let (manager, _) = makeManager()
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
         #expect(manager.systemWorkoutTemplates.map(\.id).contains("workout-push-1"))
 
         // The developer menu's reset, and what a version bump does: clear, then insert. Seeding
         // from a different set of exercises must not leave the previous set behind.
-        try manager.resetAndReseedWorkoutTemplates(exercises: pullExercises)
+        try await manager.resetAndReseedWorkoutTemplates(exercises: pullExercises)
 
         #expect(manager.systemWorkoutTemplates.map(\.id).contains("workout-pull-1"))
         #expect(!manager.systemWorkoutTemplates.map(\.id).contains("workout-push-1"))
@@ -142,30 +142,30 @@ struct WorkoutTemplateSeedingTests {
     /// and a call made before it is holds no exercises at all. Marking the library seeded on that
     /// call would leave the install with no prebuilt workouts until the next version bump.
     @Test("Test Seeding With No Exercises Does Not Mark The Library As Seeded")
-    func testSeedingWithNoExercisesDoesNotMarkTheLibraryAsSeeded() throws {
+    func testSeedingWithNoExercisesDoesNotMarkTheLibraryAsSeeded() async throws {
         let (manager, _) = makeManager()
 
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: [])
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: [])
 
         #expect(manager.systemWorkoutTemplates.isEmpty)
         #expect(!manager.hasSeeded)
 
         // …and the next call, once the exercises are there, still seeds.
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
         #expect(!manager.systemWorkoutTemplates.isEmpty)
     }
 
     /// The same call at a version bump is worse: it clears the library it is about to fail to
     /// rebuild.
     @Test("Test Seeding With No Exercises Does Not Clear What Was Already Seeded")
-    func testSeedingWithNoExercisesDoesNotClearWhatWasAlreadySeeded() throws {
+    func testSeedingWithNoExercisesDoesNotClearWhatWasAlreadySeeded() async throws {
         let (manager, defaults) = makeManager()
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: pushExercises)
         let seeded = manager.systemWorkoutTemplates.map(\.id).sorted()
         // Reopen the gate the way a shipped version bump does.
         defaults.set(1, forKey: "prebuiltWorkoutsSeedingVersion")
 
-        try manager.seedWorkoutTemplatesIfNeeded(exercises: [])
+        try await manager.seedWorkoutTemplatesIfNeeded(exercises: [])
 
         #expect(manager.systemWorkoutTemplates.map(\.id).sorted() == seeded)
     }

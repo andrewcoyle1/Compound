@@ -144,9 +144,13 @@ enum WeightTrendCalculator {
     }
 
     private static func dayIndexes(of dates: [Date], calendar: Calendar) -> [Int] {
-        guard let first = dates.first else { return [] }
-        let firstDay = calendar.startOfDay(for: first)
-        return dates.map { calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: $0)).day ?? 0 }
+        // By the clock on the wall, as `maths/` counts from one day key to another. Asking the calendar for the
+        // days between took most of the time of a long history's trend.
+        let days = dates.map { date in
+            let local = date.timeIntervalSince1970 + Double(calendar.timeZone.secondsFromGMT(for: date))
+            return Int((local / 86_400).rounded(.down))
+        }
+        return days.map { $0 - (days.first ?? 0) }
     }
 
     private static func filter(values: [Double], dayIndex: [Int]) -> Pass {

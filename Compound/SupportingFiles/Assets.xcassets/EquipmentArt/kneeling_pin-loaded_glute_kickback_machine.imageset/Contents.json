@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "kneeling_pin-loaded_glute_kickback_machine-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "kneeling_pin-loaded_glute_kickback_machine-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

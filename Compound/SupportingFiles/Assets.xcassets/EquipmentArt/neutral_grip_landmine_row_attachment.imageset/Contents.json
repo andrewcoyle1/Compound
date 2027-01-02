@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "neutral_grip_landmine_row_attachment-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "neutral_grip_landmine_row_attachment-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

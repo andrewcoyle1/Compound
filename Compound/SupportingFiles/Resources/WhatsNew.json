@@ -25,6 +25,11 @@
             "es": "Todos tus discos, tus últimas 13 semanas y una página con lo que ven tus amigos."
           },
           "picture": "symbol:dumbbell"
+        },
+        {
+          "id": "equipment-pictures",
+          "kind": "small",
+          "title": { "en": "Every bar, bench and machine has its picture", "es": "Cada barra, banco y máquina tiene su imagen" }
         }
       ]
     },

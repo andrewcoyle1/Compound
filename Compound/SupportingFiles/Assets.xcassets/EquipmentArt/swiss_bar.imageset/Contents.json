@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "swiss_bar-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "swiss_bar-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

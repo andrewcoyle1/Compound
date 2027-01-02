@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "pin-loaded_chest_fly_machine_with_arm_pads-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "pin-loaded_chest_fly_machine_with_arm_pads-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

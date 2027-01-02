@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "power_rack-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "power_rack-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

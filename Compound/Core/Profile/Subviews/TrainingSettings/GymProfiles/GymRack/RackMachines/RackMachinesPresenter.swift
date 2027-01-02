@@ -38,7 +38,7 @@ class RackMachinesPresenter {
 
     private var gym: GymProfileModel { delegate.host.gymProfile }
 
-    /// Every machine the catalogue has. Those the gym lacks come first, then those with a picture.
+    /// Every machine the catalogue has. Those the gym lacks come first, then those the library has an exercise for.
     /// A search puts the best match first, and also finds a machine by an exercise done on it or a muscle it trains.
     var choices: [MachineChoice] {
         let machines = choices(CableMachine.catalogue, in: gym.cableMachines)
@@ -47,7 +47,7 @@ class RackMachinesPresenter {
         let listed = machines
             .sorted { first, second in
                 if first.isHere != second.isHere { return second.isHere }
-                if (first.imageName == nil) != (second.imageName == nil) { return first.imageName != nil }
+                if art.isUsed(first.ref) != art.isUsed(second.ref) { return art.isUsed(first.ref) }
                 return first.name.localizedCaseInsensitiveCompare(second.name) == .orderedAscending
             }
         return FuzzySearch.narrow(listed, to: searchText) { machine in
@@ -59,7 +59,7 @@ class RackMachinesPresenter {
     private func choices<Machine: CustomizableMachine>(_ catalogue: [Machine], in owned: [Machine]) -> [MachineChoice] {
         let here = Set(owned.filter(\.isActive).map(\.typeId))
         return catalogue.map {
-            MachineChoice(ref: $0.equipmentRef, name: $0.name, imageName: $0.imageName ?? art.image(for: $0.equipmentRef), isHere: here.contains($0.id))
+            MachineChoice(ref: $0.equipmentRef, name: $0.name, imageName: $0.picture ?? art.image(for: $0.equipmentRef), isHere: here.contains($0.id))
         }
     }
 

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "nordic_hamstring_curl_bench-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "nordic_hamstring_curl_bench-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "seated_pin-loaded_hip_abduction_machine-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "seated_pin-loaded_hip_abduction_machine-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

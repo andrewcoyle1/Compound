@@ -112,11 +112,7 @@ enum DeepLink: Equatable {
             return
         }
         if host == "workout" {
-            switch firstPath {
-            case "start": self = .startWorkout
-            case "short": self = .startShortWorkout
-            default: self = .workout
-            }
+            self = Self.workout(firstPath)
             return
         }
         if host == "log" {
@@ -127,6 +123,14 @@ enum DeepLink: Equatable {
         guard host == "tab" else { return nil }
         guard let name = firstPath ?? queryName, let tab = Tab(name: name) else { return nil }
         self = .tab(tab)
+    }
+
+    private static func workout(_ path: String?) -> DeepLink {
+        switch path {
+        case "start": .startWorkout
+        case "short": .startShortWorkout
+        default: .workout
+        }
     }
 
     private static func log(_ path: [String]) -> DeepLink? {

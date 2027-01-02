@@ -70,11 +70,7 @@ class TabBarPresenter {
             selectedTab = .social
             deepLink.post()
         case .join:
-            interactor.trackEvent(
-                eventName: "TabBarView_DeepLink_Join",
-                parameters: nil,
-                type: .analytic
-            )
+            interactor.trackEvent(eventName: "TabBarView_DeepLink_Join", parameters: nil, type: .analytic)
             // Social accepts the invite and opens the inviter's profile.
             selectedTab = .social
             deepLink.post()
@@ -93,18 +89,22 @@ class TabBarPresenter {
             )
             startTodaysWorkout(isShort: deepLink == .startShortWorkout)
         case .logWeight:
-            interactor.trackEvent(eventName: "TabBarView_DeepLink_LogWeight", parameters: nil, type: .analytic)
-            selectedTab = .today
-            router.showLogWeightView()
+            logWeight()
         case .logMeal(let entry):
-            interactor.trackEvent(eventName: "TabBarView_DeepLink_LogMeal", parameters: nil, type: .analytic)
-            selectedTab = .today
             logMeal(opensOn: entry)
         }
     }
 
+    private func logWeight() {
+        interactor.trackEvent(eventName: "TabBarView_DeepLink_LogWeight", parameters: nil, type: .analytic)
+        selectedTab = .today
+        router.showLogWeightView()
+    }
+
     /// A meal already begun is offered first, as on Today.
     private func logMeal(opensOn entry: DeepLink.MealEntry?) {
+        interactor.trackEvent(eventName: "TabBarView_DeepLink_LogMeal", parameters: nil, type: .analytic)
+        selectedTab = .today
         guard let userId = interactor.userId else { return }
         let start: AddMealStart? = switch entry {
         case .photo: .photo
@@ -113,9 +113,9 @@ class TabBarPresenter {
         case nil: nil
         }
         let now = Date()
-        let new = AddMealDelegate(mealLog: MealLogModel(authorId: userId, dayKey: now.dayKey, date: now, items: []), opensOn: start)
+        let new = MealLogModel(authorId: userId, dayKey: now.dayKey, date: now, items: [])
         guard let draft = interactor.draftMeal else {
-            router.showAddMealView(delegate: new)
+            router.showAddMealView(delegate: AddMealDelegate(mealLog: new, opensOn: start))
             return
         }
         router.showDraftMealDialog(
@@ -126,7 +126,7 @@ class TabBarPresenter {
                 Task { @MainActor in
                     // Its draft is written over by the new meal's if it can't be deleted.
                     try? self?.interactor.deleteDraftMeal()
-                    self?.router.showAddMealView(delegate: new)
+                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: new, opensOn: start))
                 }
             }
         )

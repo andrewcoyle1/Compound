@@ -33,10 +33,10 @@ struct WhatsNextConfiguration: WidgetConfigurationIntent {
     var left: Bool
 
     var tiles: Set<DaySnapshot.Tile> {
-        let on: [(DaySnapshot.Tile, Bool)] = [
+        let switches: [(DaySnapshot.Tile, Bool)] = [
             (.weighIn, weighIn), (.breakfast, breakfast), (.lunch, lunch), (.dinner, dinner), (.left, left)
         ]
-        return Set(on.filter(\.1).map(\.0))
+        return Set(switches.filter(\.1).map(\.0))
     }
 }
 

@@ -187,7 +187,7 @@ export function weekWorkouts(weeks: readonly PlanWeek[], index: number, settings
   const tested = new Set<PlanSport>();
   const names = HARD_BY_PHASE[week.phase];
   const name = names[week.number % names.length]!;
-  const zone = name === 'racePace' ? PLAN_WORKOUTS.raceZone[week.toward] : PLAN_WORKOUTS.zone[name];
+  const zone = name === 'racePace' ? PLAN_WORKOUTS.raceZone[week.toward!] : PLAN_WORKOUTS.zone[name];
   const isTest = (s: PlanSession, kind: PlanSport) => isTestWeek && !s.isFixed && !tested.has(kind) && s.minutes >= T[kind].least;
 
   const workouts = week.sessions.map((s): Workout | null => {

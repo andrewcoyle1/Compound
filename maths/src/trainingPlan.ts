@@ -74,7 +74,23 @@ export interface PlanSettings {
   recovery: readonly number[];
   leftOver: number;
   liftMinutes: number;
+  /** A plan without a race. */
+  ongoing: OngoingSettings;
   distances: Record<RaceDistance, DistanceSettings>;
+}
+
+/** All of it is Compound's own choice. */
+export interface OngoingSettings {
+  /** How many weeks are written. Then the person is asked again. */
+  weeks: number;
+  /** The weeks before the harder ones start. */
+  baseWeeks: number;
+  /** Weekly hours grow by about this share of a usual week, each week that grows. */
+  growth: number;
+  /** The biggest week is reached after at least this many weeks that grow. */
+  leastSteps: number;
+  /** The long session's share of the week when there is one sport. */
+  aloneLongShare: number;
 }
 
 type DistanceOwn = Pick<DistanceSettings, 'longest' | 'enough' | 'leastWeeks' | 'specificWeeks' | 'longTaper' | 'recoveryWeeks'>;
@@ -124,6 +140,7 @@ export const TRAINING_PLAN: PlanSettings = {
   recovery: [0.4, 0.6, 0.75, 0.9],
   leftOver: 60,
   liftMinutes: 50,
+  ongoing: { weeks: 52, baseWeeks: 8, growth: 0.05, leastSteps: 8, aloneLongShare: 0.4 },
   distances: {
     sprint: triathlon({ longest: { ride: 90, run: 60 }, enough: { ride: 45, run: 30 }, leastWeeks: 6, specificWeeks: 4, longTaper: false, recoveryWeeks: 1 }),
     olympic: triathlon({ longest: { ride: 150, run: 90 }, enough: { ride: 90, run: 60 }, leastWeeks: 8, specificWeeks: 6, longTaper: false, recoveryWeeks: 1 }),
@@ -272,6 +289,8 @@ export interface TrainingPlanInput {
   fixed?: readonly FixedSession[];
   /** A plan for a running race keeps some riding and swimming. */
   crossTrain?: boolean;
+  /** The sports of a plan without a race: one, two or all three. It is used only when there are no races. */
+  sports?: readonly PlanSport[];
 }
 
 export interface PlanSession {
@@ -297,8 +316,8 @@ export interface PlanWeek {
   number: number;
   monday: string;
   phase: PlanPhase;
-  /** The distance of the race the week builds to. After a race, the next one's. */
-  toward: RaceDistance;
+  /** The distance of the race the week builds to. After a race, the next one's. Left out without a race. */
+  toward?: RaceDistance;
   isEasier: boolean;
   /** Swimming, riding and running. Lifting and races are left out. */
   minutes: number;
@@ -327,7 +346,8 @@ export interface TrainingPlan {
 export type TrainingSeasonInput = Omit<TrainingPlanInput, 'raceDay' | 'distance'> & { races: readonly SeasonRace[] };
 
 export interface SeasonBlock {
-  race: SeasonRace;
+  /** Left out of a plan without a race, which is one block. */
+  race?: SeasonRace;
   /** The number of the block's first week. */
   firstWeek: number;
   warnings: PlanWarning[];
@@ -336,7 +356,7 @@ export interface SeasonBlock {
 export type SeasonWarning = 'raceTooSoon' | 'raceOutsidePlan';
 
 export interface TrainingSeason {
-  /** Every week from the start to the last main race, recovery weeks included. */
+  /** Every week from the start to the last main race, recovery weeks included. Without a race, a year of them. */
   weeks: PlanWeek[];
   /** One for each main race, in order. A block with `raceTooSoon` has no weeks. */
   blocks: SeasonBlock[];
@@ -360,19 +380,25 @@ const total = (a: Amounts) => a.swim + a.ride + a.run;
 
 /** A plan for one race, worked out from what someone does now. The same answers and settings always give the same plan. */
 export function trainingPlan(input: TrainingPlanInput, settings: PlanSettings = TRAINING_PLAN): TrainingPlan {
-  return new Planner(input, settings).plan();
+  return new Planner(input, settings, settings.distances[input.distance], { day: input.raceDay, distance: input.distance }).plan();
 }
 
 /**
  * One plan for every race of a season. Each main race has its own build, with easy weeks after it, and the next
- * build starts from what the last one reached. Other races are fitted into the weeks they fall in.
+ * build starts from what the last one reached. Other races are fitted into the weeks they fall in. With no race at all
+ * it is a year of `sports`, or nothing where there are none.
  */
 export function trainingSeason(input: TrainingSeasonInput, settings: PlanSettings = TRAINING_PLAN): TrainingSeason {
   const { races: given, ...answers } = input;
   const races = [...given].sort((a, b) => a.day.localeCompare(b.day));
   const last = races.at(-1);
   const legDay = bestLegDay(input, settings);
-  if (!last) return { weeks: [], blocks: [], warnings: [], legDay };
+  if (!last) {
+    const sports = input.sports ?? [];
+    if (sports.length === 0) return { weeks: [], blocks: [], warnings: [], legDay };
+    const plan = new Planner(answers, settings, ongoingSettings(sports, settings)).ongoing();
+    return { weeks: plan.weeks, blocks: [{ firstWeek: 1, warnings: plan.warnings }], warnings: [], legDay };
+  }
   const mains = mainRaces(races);
   const crossTrain = keepsCrossTraining(input, settings);
 
@@ -382,7 +408,7 @@ export function trainingSeason(input: TrainingSeasonInput, settings: PlanSetting
   let from = input.from;
   let carried: Partial<TrainingPlanInput> = {};
   mains.forEach((race, i) => {
-    const planner = new Planner({ ...answers, ...carried, from, raceDay: race.day, distance: race.distance, crossTrain }, settings);
+    const planner = new Planner({ ...answers, ...carried, from, crossTrain }, settings, settings.distances[race.distance], race);
     const plan = planner.plan();
     blocks.push({ race, firstWeek: weeks.length + 1, warnings: plan.warnings });
     if (plan.weeks.length === 0) {
@@ -394,7 +420,7 @@ export function trainingSeason(input: TrainingSeasonInput, settings: PlanSetting
     const next = mains[i + 1];
     if (!next) return;
     carried = carriedOn(input, plan.weeks, settings, settings.distances[race.distance].bricks);
-    const after = new Planner({ ...answers, ...carried, from, raceDay: next.day, distance: next.distance, crossTrain }, settings);
+    const after = new Planner({ ...answers, ...carried, from, crossTrain }, settings, settings.distances[next.distance], next);
     for (let k = 0; k < settings.distances[race.distance].recoveryWeeks && addDays(from, 6) < next.day; k++) {
       weeks.push(after.easyWeek(from, settings.recovery[Math.min(k, settings.recovery.length - 1)]!));
       from = addDays(from, 7);
@@ -422,6 +448,28 @@ export function keepsCrossTraining(input: Pick<TrainingSeasonInput, 'races' | 'c
   return input.crossTrain ?? mainRaces(input.races).some((r) => settings.distances[r.distance].bricks);
 }
 
+/**
+ * What a plan without a race has in place of a distance's settings: an Olympic triathlon's split and longest sessions,
+ * with the time of a sport it doesn't have shared among the others. Running alone has a half marathon's longest run, and
+ * riding alone a 70.3's longest ride.
+ */
+function ongoingSettings(sports: readonly PlanSport[], P: PlanSettings): DistanceSettings {
+  const isAlone = unique2(sports).length === 1;
+  const D = P.distances[!isAlone ? 'olympic' : sports[0] === 'run' ? 'halfMarathon' : 'half'];
+  const all = SPORTS.reduce((sum, sport) => sum + (sports.includes(sport) ? D.share[sport] : 0), 0);
+  const part = (sport: PlanSport) => (sports.includes(sport) ? D.share[sport] / all : 0);
+  return {
+    ...D,
+    share: { swim: part('swim'), ride: part('ride'), run: part('run') },
+    crossShare: null,
+    longShare: isAlone ? { ride: P.ongoing.aloneLongShare, run: P.ongoing.aloneLongShare } : D.longShare,
+    enough: { ride: 0, run: 0 },
+    bricks: false,
+    hardFirst: sports.includes('ride') ? 'ride' : 'run',
+  };
+}
+
+const SPORTS = ['swim', 'ride', 'run'] as const;
 const unique2 = <T>(items: readonly T[]) => [...new Set(items)];
 
 /** Where the next plan of a season starts: a share of the biggest week of the one before. */
@@ -489,25 +537,35 @@ const RUNNING_RACE_WEEK: typeof RACE_WEEK = [
   { before: 1, kind: 'run', share: 0.07 },
 ];
 
+type Answers = Omit<TrainingPlanInput, 'raceDay' | 'distance'>;
+type Race = Pick<SeasonRace, 'day' | 'distance'>;
+
 class Planner {
-  private readonly input: TrainingPlanInput;
+  private readonly input: Answers;
+  private readonly race: Race | undefined;
   private readonly P: PlanSettings;
   private readonly D: DistanceSettings;
   private readonly share: Record<PlanSport, number>;
   private readonly legDay: number | null;
 
-  constructor(input: TrainingPlanInput, settings: PlanSettings) {
+  constructor(input: Answers, settings: PlanSettings, distance: DistanceSettings, race?: Race) {
     this.input = input;
     this.P = settings;
-    this.D = settings.distances[input.distance];
+    this.D = distance;
+    this.race = race;
     this.share = withWeakSport((input.crossTrain && this.D.crossShare) || this.D.share, input.weakSport ?? null, settings.weakShift);
     this.legDay = bestLegDay(input, settings);
   }
 
+  /** The first Monday from the day it starts. */
+  private get start(): string {
+    return addDays(this.input.from, (8 - isoWeekday(this.input.from)) % 7);
+  }
+
+  /** Every week to the race. */
   plan(): TrainingPlan {
-    const { input, P, D, legDay } = this;
-    const start = addDays(input.from, (8 - isoWeekday(input.from)) % 7);
-    const count = Math.floor(daysBetween(start, input.raceDay) / 7) + 1;
+    const { input, P, D, legDay, start } = this;
+    const count = Math.floor(daysBetween(start, this.race!.day) / 7) + 1;
     if (count < D.leastWeeks) return { weeks: [], warnings: [], legDay };
 
     const taper = D.longTaper && count >= P.longTaperFrom ? P.longTaper : P.shortTaper;
@@ -528,7 +586,7 @@ class Planner {
       let amounts = mix(now, peak, step);
       let most = this.fits(now);
       if (isEasier(n)) amounts = scale(amounts, P.easier, P.easierLongRun);
-      const limit = Math.floor(Math.max(...runs.slice(-P.longRunWeeks)) * P.longRunStep + 1e-9);
+      const limit = this.longRunLimit(runs);
       if (n > lastFull) {
         // The taper is a share of the biggest week as it was reached, which a slow start can leave short of the aim.
         const left = taper[n - lastFull - 1]!;
@@ -540,7 +598,44 @@ class Planner {
       weeks.push(this.week({ n, count, phase: phase(n), isEasier: isEasier(n), monday: addDays(start, 7 * (n - 1)), most }, amounts));
     }
     this.endWithRace(weeks, addDays(start, 7 * (count - 1)), total(peak), Math.max(...runs));
-    return { weeks, warnings: this.warnings(weeks, full.length), legDay };
+    return { weeks, warnings: this.warnings(weeks, full.length - 2), legDay };
+  }
+
+  /**
+   * The weeks of a plan without a race. They grow to the biggest week and stay there, with an easier one every few
+   * weeks. Someone who gives no more than a usual week stays where they are, long sessions and all.
+   */
+  ongoing(): TrainingPlan {
+    const { input, P, legDay, start } = this;
+    const O = P.ongoing;
+    const isEasier = (n: number) => (n === 1 && input.afterBreak) || n % P.easierEvery === 0;
+    const now = this.now();
+    const wanted = Math.ceil((this.fits(now) - total(now)) / (O.growth * total(now)) - 1e-9);
+    // Someone who wants many times what they do now still gets there within the year, and is told that it is fast.
+    const steps = Math.min(Math.max(wanted, O.leastSteps), Math.floor(O.weeks / 2));
+    const peak = input.mostMinutes > this.usual ? this.peak(now, steps) : now;
+
+    const runs: number[] = [Math.max(input.longest.run, P.shortest)];
+    const weeks: PlanWeek[] = [];
+    let full = 0;
+    for (let n = 1; n <= O.weeks; n++) {
+      if (!isEasier(n)) full += 1;
+      // The first two full weeks are the same, as in a plan for a race.
+      let amounts = mix(now, peak, Math.min(1, Math.max(0, full - 2) / steps));
+      if (isEasier(n)) amounts = scale(amounts, P.easier, P.easierLongRun);
+      if (this.has('run')) {
+        amounts.longRun = Math.min(Math.max(five(amounts.longRun), P.shortest), this.longRunLimit(runs));
+        runs.push(amounts.longRun);
+      }
+      const phase = n > O.baseWeeks ? 'build' : 'base';
+      weeks.push(this.week({ n, count: O.weeks, phase, isEasier: isEasier(n), monday: addDays(start, 7 * (n - 1)), most: this.fits(now) }, amounts));
+    }
+    return { weeks, warnings: this.warnings(weeks, steps), legDay };
+  }
+
+  /** The longest run the last few weeks allow. */
+  private longRunLimit(runs: readonly number[]): number {
+    return Math.floor(Math.max(...runs.slice(-this.P.longRunWeeks)) * this.P.longRunStep + 1e-9);
   }
 
   /** A week after a race: a share of where the plan starts, all of it easy. */
@@ -554,6 +649,12 @@ class Planner {
     return this.share[sport] > 0;
   }
 
+  /** Minutes in a usual week, by whichever answer says it best. */
+  private get usual(): number {
+    const by = this.input.usualBySport;
+    return by ? by.swim + by.ride + by.run : this.input.usualMinutes;
+  }
+
   /** The swims a week has room for: one on each day with a pool or a swim that is fixed. */
   private pools(): number {
     const fixed = (this.input.fixed ?? []).filter((f) => f.kind === 'swim').map((f) => f.day);
@@ -563,7 +664,7 @@ class Planner {
   private now(): Amounts {
     const { input, P, D, share } = this;
     const by = input.usualBySport;
-    const all = Math.max(by ? by.swim + by.ride + by.run : input.usualMinutes, 3 * P.shortest);
+    const all = Math.max(this.usual, 3 * P.shortest);
     const pools = this.pools();
     const long = (sport: 'ride' | 'run') => {
       const room = by ? by[sport] : all * (D.longShare[sport] + P.longShareStartExtra);
@@ -681,7 +782,7 @@ class Planner {
       days.put({ kind: 'lift', effort, minutes: P.liftMinutes, isLong: false, isBrick: false, isFixed: false }, day);
     }
     if (this.has('ride')) days.put({ ...easy('ride', longRide), isLong: true }, input.longRideDay);
-    days.put({ ...easy('run', a.longRun), isLong: true }, input.longRunDay);
+    if (this.has('run')) days.put({ ...easy('run', a.longRun), isLong: true }, input.longRunDay);
     if (hasBrick) days.put({ ...easy('run', brick), isBrick: true }, input.longRideDay);
     for (const f of fixed) days.put(f.session, f.day);
     for (const swim of swims) days.place(swim, pools);
@@ -689,16 +790,21 @@ class Planner {
     for (const session of [...rides, ...runs].sort((x, y) => Number(y.effort === 'hard') - Number(x.effort === 'hard'))) {
       days.place(session);
     }
-    return { number: week.n, monday: week.monday, phase: week.phase, toward: input.distance, isEasier: week.isEasier, minutes: all, sessions: days.sorted(), races: [] };
+    return { number: week.n, monday: week.monday, phase: week.phase, ...this.toward, isEasier: week.isEasier, minutes: all, sessions: days.sorted(), races: [] };
+  }
+
+  private get toward(): Pick<PlanWeek, 'toward'> {
+    return this.race ? { toward: this.race.distance } : {};
   }
 
   /** Adds race week. Before a midweek race its first days fall in the week before, and take their place there. */
   private endWithRace(weeks: PlanWeek[], monday: string, biggest: number, longestRun: number): void {
     const { input, P } = this;
+    const { day: raceDay, distance } = this.race!;
     const last = (this.has('ride') ? RACE_WEEK : RUNNING_RACE_WEEK)
       .map(
         (s): PlanSession => ({
-          day: addDays(input.raceDay, -s.before),
+          day: addDays(raceDay, -s.before),
           kind: s.kind,
           effort: 'easy',
           minutes: Math.min(five(biggest * s.share), s.kind === 'run' ? longestRun : Infinity),
@@ -709,27 +815,27 @@ class Planner {
       )
       .filter((s) => s.minutes >= P.shortest / 2 && (s.kind !== 'swim' || (this.has('swim') && input.poolDays.length > 0)));
     const before = weeks.pop()!;
-    const firstDay = addDays(input.raceDay, -RACE_WEEK[0]!.before);
+    const firstDay = addDays(raceDay, -RACE_WEEK[0]!.before);
     const kept = before.sessions.filter((s) => s.day < firstDay);
     weeks.push(withSessions(before, [...kept, ...last.filter((s) => s.day < monday)]));
-    const race: PlanWeek = { number: before.number + 1, monday, phase: 'taper', toward: input.distance, isEasier: false, minutes: 0, sessions: [], races: [] };
-    weeks.push({ ...withSessions(race, last.filter((s) => s.day >= monday)), races: [{ day: input.raceDay, distance: input.distance, priority: 'A' }] });
+    const race: PlanWeek = { number: before.number + 1, monday, phase: 'taper', toward: distance, isEasier: false, minutes: 0, sessions: [], races: [] };
+    weeks.push({ ...withSessions(race, last.filter((s) => s.day >= monday)), races: [{ day: raceDay, distance, priority: 'A' }] });
   }
 
-  private warnings(weeks: readonly PlanWeek[], full: number): PlanWarning[] {
+  /** What the answers leave short. `steps` is how many weeks grow. */
+  private warnings(weeks: readonly PlanWeek[], steps: number): PlanWarning[] {
     const { input, P, D, legDay } = this;
     const longest = (kind: PlanSport) =>
       Math.max(...weeks.flatMap((w) => w.sessions.filter((s) => s.kind === kind && s.isLong).map((s) => s.minutes)));
-    const by = input.usualBySport;
-    const usual = Math.max(by ? by.swim + by.ride + by.run : input.usualMinutes, 3 * P.shortest);
+    const usual = Math.max(this.usual, 3 * P.shortest);
     const found: [PlanWarning, boolean][] = [
-      ['longRunStaysShort', longest('run') < D.enough.run],
+      ['longRunStaysShort', this.has('run') && longest('run') < D.enough.run],
       ['longRideStaysShort', this.has('ride') && longest('ride') < D.enough.ride],
-      ['hoursGrowFast', (input.mostMinutes - usual) / (full - 2) > P.steep * usual],
+      ['hoursGrowFast', (input.mostMinutes - usual) / steps > P.steep * usual],
       ['hoursLeftOver', input.mostMinutes - Math.max(...weeks.map((w) => w.minutes)) > P.leftOver],
       ['fewPoolDays', this.has('swim') && this.pools() < 2],
-      ['legDayNearLongRun', input.liftDays.length > 0 && legDay === null],
-      ['longDaysTogether', this.has('ride') && input.longRideDay === input.longRunDay],
+      ['legDayNearLongRun', this.has('run') && input.liftDays.length > 0 && legDay === null],
+      ['longDaysTogether', this.has('ride') && this.has('run') && input.longRideDay === input.longRunDay],
     ];
     return found.filter(([, is]) => is).map(([warning]) => warning);
   }

@@ -255,3 +255,20 @@ test('a new plan never starts from more than the old one, whatever was done', ()
   }
   assert.ok(G.weeks === 2 && count.behind > 200 && count.break > 200 && count.none > 200, JSON.stringify(count));
 });
+
+test('a plan without a race is proposed again in the same way, and keeps its sports', () => {
+  const open: TrainingSeasonInput = { ...answers, races: [], sports: ['ride', 'run'] };
+  const year = trainingSeason(open).weeks;
+  // Weeks 13 to 15 are full ones.
+  const day = year[14]!.monday;
+  const done = did((w) => (w.number > 12 ? 0.5 : 1), day, year);
+  assert.equal(planCheck(open, year, did(() => 1, day, year), [], day), null);
+  const proposal = planCheck(open, year, done, [], day)!;
+  assert.equal(proposal.reason, 'behind');
+  assert.deepEqual([proposal.changes.from, proposal.changes.races, 'crossTrain' in proposal.changes], [day, [], false]);
+  const next = trainingSeason({ ...open, ...proposal.changes }).weeks;
+  assert.equal(next.length, 52);
+  assert.ok(next[0]!.minutes < year[12]!.minutes && Math.max(...next.map((w) => w.minutes)) > 540);
+  // The year is over.
+  assert.equal(planCheck(open, year, [], [], addDays(year[51]!.monday, 1)), null);
+});

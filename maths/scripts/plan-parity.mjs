@@ -145,6 +145,18 @@ export function planParity() {
     extra("two races too close together, and one outside", { races: [{ day: "2027-04-07", distance: "olympic", priority: "A" }, { day: "2027-05-09", distance: "half", priority: "A" }, { day: "2027-08-01", distance: "tenK", priority: "C" }] }, 2);
     extra("a race too soon", { races: [{ day: "2027-02-07", distance: "half", priority: "A" }] }, 3);
     extra("no race", { races: [] }, 4);
+    const some = (sports, change, n) => {
+        const own = numbers(9000 + n);
+        seasons.push(seasonCase(`no race, ${sports.join(" and ")}`, { ...plain, races: [], sports, ...change }, PROFILES[n % 3], n % 2 ? SETTINGS[n % 4] : {}, n, own));
+    };
+    some(["swim", "ride", "run"], { mostMinutes: 480 }, 0);
+    some(["swim", "ride", "run"], { mostMinutes: 300 }, 3);
+    some(["run"], { usualMinutes: 130, mostMinutes: 300, goal: "time" }, 4);
+    some(["ride"], { usualMinutes: 200, mostMinutes: 615, longRideDay: 7 }, 5);
+    some(["swim"], { usualMinutes: 90, mostMinutes: 180, poolDays: [1, 3, 5], restDays: [] }, 6);
+    some(["ride", "run"], { afterBreak: true, careful: ["run"], usualBySport: { swim: 0, ride: 175, run: 92 }, liftDays: [6] }, 7);
+    some(["swim", "run"], { usualMinutes: 100, mostMinutes: 900, weakSport: "swim", fixed: [{ day: 3, kind: "run", minutes: 40, effort: "hard" }] }, 8);
+    some([], {}, 9);
 
     const thresholds = [
         {}, { runPace: 300, ftp: 210, swimPace: 110, heartRate: { rest: 52, max: 186 } },

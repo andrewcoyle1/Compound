@@ -11,43 +11,34 @@ struct SocialProfileDelegate {
     }
 }
 
-/// A person: their ring, how steadily they train, and their last workouts. Their numbers are never put
-/// beside anyone else's.
+/// A person. The reader's own opens on their plates, and a friend's on their last workout. Their numbers are never
+/// put beside anyone else's.
 struct SocialProfileView: View {
 
     @State var presenter: SocialProfilePresenter
     let delegate: SocialProfileDelegate
 
-    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+    private static let friendFace: CGFloat = 34
+    private static let mostFaces = 4
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.s) {
                 if presenter.isLocked || presenter.isBlocked {
-                    closed
+                    closed.padding(.horizontal, Spacing.l)
                 } else {
-                    if presenter.isAsFriend {
-                        ProgressNote(
-                            symbol: Symbol.shown,
-                            title: String(localized: "What your followers see"),
-                            detail: String(localized: "Your weight, food, photos and measurements are never here.")
-                        )
+                    ProfileHero(presenter: presenter, user: user, hue: hue)
+                    Group {
+                        if presenter.isGuest, !presenter.sessions.isEmpty { account }
+                        if presenter.awayUntil != nil { away }
+                        weeks
+                        if presenter.showsOwnThings { friends }
                     }
-                    header
-                    if presenter.showsOwnThings {
-                        people
-                        ownActions
-                    }
-                    steady
-                    if presenter.showsOwnThings, presenter.rackedWorkouts > 0 {
-                        YourRack(workouts: presenter.rackedWorkouts, weeks: presenter.bestStreak)
-                    }
-                    workouts
+                    .padding(.horizontal, Spacing.l)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
+            .padding(.bottom, Spacing.l)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
@@ -62,7 +53,7 @@ struct SocialProfileView: View {
 
     private var user: UserModel { presenter.user ?? delegate.user }
 
-    private var hue: Int? { presenter.showsOwnThings ? nil : SharedBar.hue(for: user.userId) }
+    private var hue: Int? { presenter.isOwnProfile ? nil : SharedBar.hue(for: user.userId) }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -74,100 +65,120 @@ struct SocialProfileView: View {
         ToolbarItem(placement: .topBarTrailing) {
             if presenter.showsOwnThings {
                 Button("Settings", systemImage: Symbol.settings) { presenter.onSettingsPressed() }
+                    .labelStyle(.titleAndIcon)
             } else if !presenter.isOwnProfile {
                 Button("More actions", systemImage: Symbol.more) { presenter.onMorePressed() }
             }
         }
     }
 
-    // MARK: - Who it is
+    // MARK: - What to know first
 
-    private var header: some View {
-        AdaptiveStack(spacing: Spacing.l) {
-            PersonFace(name: presenter.name, imageUrl: user.profileImageNameCalculated, hue: hue, fraction: presenter.weekFraction, size: 76)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: presenter.name)
-                    .plateFont(.footFigure)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-                if !presenter.subtitle.isEmpty {
-                    Text(verbatim: presenter.subtitle).plateFont(.detail).foregroundStyle(.inkSecondary)
+    private var account: some View {
+        VStack(spacing: Spacing.m) {
+            HStack(alignment: .top, spacing: Spacing.m) {
+                TodayLinkSymbol(symbol: Symbol.profile)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("No account yet").plateFont(.plateTitle)
+                    Text("Without one, you can’t get these \(presenter.sessions.count) workouts back on another device.")
+                        .plateFont(.note)
+                        .foregroundStyle(.inkSecondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+            // One orange button at a time.
+            if presenter.mainAction == .keepWithAccount {
+                keep.buttonStyle(.platePrimaryWide)
+            } else {
+                keep.buttonStyle(.plateQuietWide)
             }
         }
+        .padding(PlateMetrics.padding)
+        .plateSurface()
     }
 
-    /// The reader's own two lists. Nobody's are counted, and nobody else's are shown.
-    private var people: some View {
-        PlateButtonPair {
-            Button("Followers") { presenter.onFollowersPressed() }
-            Button("Following") { presenter.onFollowingPressed() }
-        }
-        .buttonStyle(PickStyle(isPicked: false, isWide: true))
+    private var keep: some View {
+        Button("Keep Them With an Account") { presenter.onKeepWithAccountPressed() }
     }
 
-    private var ownActions: some View {
-        PlateGrid {
-            LinkPlate(title: String(localized: "Edit Profile"), symbol: Symbol.edit) { presenter.onEditProfilePressed() }
-            LinkPlate(title: String(localized: "Share Profile"), symbol: Symbol.share) { Task { await presenter.onShareProfilePressed() } }
-            if let goal = presenter.weeklyGoalText {
-                LinkPlate(title: goal, symbol: Symbol.goal) { presenter.onWeeklyGoalPressed() }
+    @ViewBuilder
+    private var away: some View {
+        if presenter.showsOwnThings {
+            TodayLinkPlate(title: String(localized: "On a break"), detail: presenter.breakDetail) {
+                presenter.onBreakPressed()
+            } leading: {
+                TodayLinkSymbol(symbol: Symbol.away)
             }
+        } else {
+            ProgressNote(symbol: Symbol.away, title: String(localized: "On a break"), detail: presenter.breakDetail)
         }
     }
 
     // MARK: - How they train
 
-    private var steady: some View {
-        let headline = presenter.headline
-        return VStack(alignment: .leading, spacing: Spacing.m) {
-            Figure(headline.figure, unit: headline.unit, font: .footFigure, unitColor: .inkPrimary)
-            TrainingGrid(days: presenter.trainingDays)
-        }
-        .padding(Spacing.l)
-        .plateSurface()
-    }
-
     @ViewBuilder
-    private var workouts: some View {
-        if presenter.isLoadingSessions, presenter.sessions.isEmpty {
-            LoadingPlates(count: 2)
-        } else if presenter.loadSessionsFailed {
-            ErrorPlate(
-                title: String(localized: "Unable to Load Workouts"),
-                detail: String(localized: "Check your connection and try again."),
-                onRetry: { presenter.onRetryLoadSessionsPressed(delegate: delegate) }
-            )
-        } else if presenter.sessions.isEmpty {
-            Text("Finished workouts show up here.")
-                .plateFont(.body)
-                .foregroundStyle(.inkSecondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.l)
+    private var weeks: some View {
+        if !presenter.isOwnProfile, !presenter.hasLoadedSessions {
+            if presenter.loadSessionsFailed {
+                ErrorPlate(
+                    title: String(localized: "Unable to Load Workouts"),
+                    detail: String(localized: "Check your connection and try again."),
+                    onRetry: { presenter.onRetryLoadSessionsPressed(delegate: delegate) }
+                )
+            } else {
+                LoadingPlates(count: 2)
+            }
         } else {
-            PlateGrid {
-                ForEach(presenter.sessions.prefix(30)) { session in
-                    if presenter.isAsFriend {
-                        plate(session)
-                    } else {
-                        Button { presenter.onSessionPressed(session) } label: { plate(session) }.buttonStyle(.platePress)
-                    }
-                }
+            let weeks = presenter.weeks
+            if weeks.contains(where: { !$0.sessions.isEmpty }) {
+                TrainingWeeksPlate(
+                    weeks: weeks,
+                    streak: presenter.streak,
+                    weeksCounted: presenter.weeksCounted,
+                    picked: presenter.picked(in: weeks),
+                    onPick: { presenter.onWeekPicked($0) },
+                    onOpen: { presenter.onWeekOpened($0) }
+                )
             }
         }
     }
 
-    private func plate(_ session: WorkoutSessionModel) -> some View {
-        let figure = presenter.figure(of: session)
-        return ArtPlate(
-            title: session.name,
-            figure: figure.value,
-            unit: figure.unit,
-            detail: presenter.when(session),
-            imageName: presenter.imageName(of: session),
-            focus: ownExerciseMuscles.first(in: session)
-        )
+    // MARK: - Friends
+
+    @ViewBuilder
+    private var friends: some View {
+        let faces = presenter.friendFaces
+        AdaptiveStack(spacing: Spacing.m) {
+            // The reader's own two lists. Nobody's are counted, and nobody else's are shown.
+            Menu {
+                Button("Followers") { presenter.onFollowersPressed() }
+                Button("Following") { presenter.onFollowingPressed() }
+            } label: {
+                HStack(spacing: Spacing.m) {
+                    if faces.isEmpty {
+                        TodayLinkSymbol(symbol: Symbol.friends)
+                        Text("Your friends go here").plateFont(.plateTitle).multilineTextAlignment(.leading)
+                    } else {
+                        FaceStack(faces: faces, size: Self.friendFace, most: Self.mostFaces)
+                        Text("Friends").plateFont(.plateTitle)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, minHeight: PlateMetrics.target, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            Button("Invite", systemImage: Symbol.addFriend) { presenter.onInvitePressed() }
+                .buttonStyle(PickStyle(isPicked: false, isOnCanvas: false))
+        }
+        .padding(PlateMetrics.padding)
+        .plateSurface()
+        TodayLinkPlate(title: String(localized: "What friends see"), detail: String(localized: "Workouts, never weight or food")) {
+            presenter.onWhatFriendsSeePressed()
+        } leading: {
+            TodayLinkSymbol(symbol: Symbol.shown)
+        }
     }
 
     // MARK: - Private, or blocked
@@ -204,12 +215,17 @@ struct SocialProfileView: View {
     }
 }
 
-/// Follow them, or once you do and they follow back, send them something.
+/// The one thing to do: follow them, and once you do, cheer their last workout or send them something. On the reader's
+/// own it is the first workout.
 private struct ProfileFoot: ViewModifier {
     let presenter: SocialProfilePresenter
 
     func body(content: Content) -> some View {
-        if presenter.showsFollowButton, !presenter.isFollowing {
+        if presenter.isAsFriend {
+            content.footActions { AsFriendBar { presenter.onDismissPressed() } }
+        } else if presenter.mainAction == .startFirstWorkout {
+            content.footAction(String(localized: "Start First Workout"), symbol: Symbol.start) { presenter.onStartFirstWorkoutPressed() }
+        } else if presenter.showsFollowButton, !presenter.isFollowing {
             content.footActions(foldsBesideTab: true) {
                 Button(
                     presenter.followState.title(isPrivate: presenter.user?.isPrivate == true),
@@ -217,21 +233,50 @@ private struct ProfileFoot: ViewModifier {
                 ) { presenter.onFollowButtonPressed() }
                     .modifier(FollowLook(isAsked: presenter.followState == .requested))
             }
-        } else if presenter.canSend {
+        } else if let cheer = presenter.cheer {
             content.footActions(foldsBesideTab: true) {
-                Menu {
-                    ForEach(Array(presenter.sendable.enumerated()), id: \.offset) { _, payload in
-                        Button(payload.name) { presenter.onSendPressed(payload) }
+                HStack(spacing: Spacing.s) {
+                    CheerButton(workout: cheer, firstName: presenter.firstName)
+                    if presenter.canSend {
+                        send.buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide)).leftOutWhenFolded()
                     }
-                } label: {
-                    Label("Send \(presenter.firstName) a Plan", systemImage: Symbol.sendPlan)
                 }
-                .menuStyle(.button)
-                .buttonStyle(.platePrimaryWide)
             }
+        } else if presenter.canSend {
+            content.footActions(foldsBesideTab: true) { send.buttonStyle(.platePrimaryWide) }
         } else {
             content
         }
+    }
+
+    private var send: some View {
+        Menu {
+            ForEach(Array(presenter.sendable.enumerated()), id: \.offset) { _, payload in
+                Button(payload.name) { presenter.onSendPressed(payload) }
+            }
+        } label: {
+            Label("Send \(presenter.firstName) a Plan", systemImage: Symbol.sendPlan)
+        }
+        .menuStyle(.button)
+    }
+}
+
+/// Says that this is the reader's own page with a friend's eyes, and ends it.
+private struct AsFriendBar: View {
+    let onDone: () -> Void
+
+    var body: some View {
+        AdaptiveStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("What your friends see").plateFont(.plateTitle)
+                Text("No weight, food or photos").plateFont(.note).foregroundStyle(PlateSurface.picked.softInk)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Button("Done", action: onDone).buttonStyle(PickStyle(isPicked: false))
+        }
+        .padding(PlateMetrics.padding)
+        .plateSurface(.picked)
     }
 }
 
@@ -243,42 +288,6 @@ private struct FollowLook: ViewModifier {
             content.buttonStyle(.plateDoneWide).accessibilityHint("Takes your request back")
         } else {
             content.buttonStyle(.platePrimaryWide)
-        }
-    }
-}
-
-/// The last thirteen weeks, a square to a day and a column to a week, soft orange where they trained.
-struct TrainingGrid: View {
-    let days: Set<Date>
-    var now: Date = .now
-    static let weeks = 13
-
-    var body: some View {
-        let columns = Self.columns(until: now)
-        HStack(spacing: Spacing.xs) {
-            ForEach(columns, id: \.first) { week in
-                VStack(spacing: Spacing.xs) {
-                    ForEach(week, id: \.self) { day in
-                        RoundedRectangle(cornerRadius: Radius.s, style: .continuous)
-                            .fill(days.contains(day) ? Color.doneMark : .quietFill)
-                            .opacity(day > now ? 0 : 1)
-                            .aspectRatio(1, contentMode: .fit)
-                    }
-                }
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel("Training days")
-        .accessibilityValue("\(columns.joined().filter(days.contains).count) in the last \(Self.weeks) weeks")
-    }
-
-    /// Oldest week first, each from the calendar's own first day.
-    static func columns(until now: Date, calendar: Calendar = .current) -> [[Date]] {
-        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
-        return (0..<weeks).reversed().compactMap { back in
-            calendar.date(byAdding: .weekOfYear, value: -back, to: thisWeek)
-        }.map { start in
-            (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }.map { calendar.startOfDay(for: $0) }
         }
     }
 }

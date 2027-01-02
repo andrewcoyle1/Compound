@@ -14,6 +14,17 @@
             "es": "Campanitas para series, récords, comidas y metas. Se quitan en Ajustes."
           },
           "picture": "symbol:music.note"
+        },
+        {
+          "id": "profile-bar",
+          "kind": "big",
+          "short": { "en": "Your plates, on one bar", "es": "Tus discos, en una barra" },
+          "title": { "en": "Your profile is a loaded bar", "es": "Tu perfil es una barra cargada" },
+          "detail": {
+            "en": "Every plate you earned, your last 13 weeks, and a page that shows what friends see.",
+            "es": "Todos tus discos, tus últimas 13 semanas y una página con lo que ven tus amigos."
+          },
+          "picture": "symbol:dumbbell"
         }
       ]
     },

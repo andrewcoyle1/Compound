@@ -91,6 +91,20 @@ struct WorkoutSessionManagerTests {
         #expect(sessions.map(\.id) == ["f1"])
     }
 
+    /// A count would leave the older weeks of someone who trains often empty.
+    @Test("Every session of another author since a day is read, and none before it")
+    func sessionsForAnotherAuthorSinceADay() async throws {
+        let manager = TestManagers.workoutSessionManager(
+            following: (0..<40).map { DashboardFixture.session(id: "f\($0)", author: "friend", on: start.addingTimeInterval(Double($0) * 86_400)) }
+                + [DashboardFixture.session(id: "o1", author: "other", on: start.addingTimeInterval(20 * 86_400))]
+        )
+
+        let sessions = try await manager.getWorkoutSessionsForAuthor(authorId: "friend", since: start.addingTimeInterval(2 * 86_400))
+
+        #expect(sessions.count == 38)
+        #expect(!sessions.contains { $0.id == "f1" || $0.id == "o1" })
+    }
+
     /// A notification names one session by id and author; anyone's can be fetched, and an id that
     /// is not there throws rather than returning some other session.
     @Test("Test Fetching One Session By Id And Author")

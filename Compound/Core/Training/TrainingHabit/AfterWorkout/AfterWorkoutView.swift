@@ -110,8 +110,8 @@ struct AfterWorkoutView: View {
         StageTitle(title: milestone.title)
         if let detail = presenter.milestoneDetail { StageMessage(detail) }
         ProgressNote(
-            symbol: Symbol.personalRecord, title: String(localized: "It's on your rack"),
-            detail: String(localized: "Find it under Your Rack, on your profile.")
+            symbol: Symbol.personalRecord, title: String(localized: "It’s on your bar"),
+            detail: String(localized: "Your profile keeps every plate, and the day you earned it.")
         )
     }
 }

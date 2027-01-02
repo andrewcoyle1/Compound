@@ -96,7 +96,7 @@ struct WeekNoteView: View {
         StageMessage(String(localized: "Last week came up short and there was no spare, so a new run starts here."))
         ProgressNote(
             symbol: Symbol.personalRecord, title: String(localized: "Your best is \(presenter.best) weeks"),
-            detail: String(localized: "Your plates stay on your rack."), method: .weeklySessionGoal
+            detail: String(localized: "Your plates stay on your bar."), method: .weeklySessionGoal
         )
         ProgressNote(symbol: Symbol.calendar, title: presenter.nextTitle, detail: String(localized: "Ten minutes is a fine first one."))
     }

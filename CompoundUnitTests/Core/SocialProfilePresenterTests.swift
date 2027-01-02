@@ -40,10 +40,33 @@ struct SocialProfilePresenterTests {
             InviteModel(code: "PUSH2345", inviterId: "me")
         }
 
-        func fetchWorkoutSessions(authorId: String, limit: Int) async throws -> [WorkoutSessionModel] {
+        private(set) var fetchedSince: Date?
+        var sessionsError: Error?
+        func fetchWorkoutSessions(authorId: String, since: Date) async throws -> [WorkoutSessionModel] {
             fetchedSessionAuthorIds.append(authorId)
+            fetchedSince = since
+            if let sessionsError { throw sessionsError }
             return remoteSessions
         }
+
+        var auth: UserAuthInfo? = UserAuthInfo(uid: "me")
+        var weeklyStreak = WeeklyStreak.fixture(weeks: 0)
+        var trainingBreaks: [TrainingBreak] = []
+        var breakUntil: Date?
+        var friendsAway: [String: Date] = [:]
+        func friendAwayUntil(_ userId: String) -> Date? { friendsAway[userId] }
+
+        var activeSession: WorkoutSessionModel?
+        private(set) var startedCount = 0
+        func startBlankWorkout() async throws { startedCount += 1 }
+        func deleteActiveSession() throws { activeSession = nil }
+
+        var localSessions: [WorkoutSessionModel] = []
+        func workoutSessions(authoredBy authorId: String) -> [WorkoutSessionModel] { localSessions.filter { $0.authorId == authorId } }
+        private(set) var likedIds: [String] = []
+        func likeSession(sessionId: String, authorId: String, userId: String) async throws { likedIds.append(sessionId) }
+        func unlikeSession(sessionId: String, authorId: String, userId: String) async throws { }
+        func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws { }
 
         func fetchFollowers(userId: String) async throws -> [UserModel] {
             fetchedFollowerIds.append(userId)
@@ -130,6 +153,16 @@ struct SocialProfilePresenterTests {
         func showSettingsView() { shown.append("settings") }
         func showEditProfileView(delegate: EditProfileDelegate) { shown.append("editProfile") }
         func showShareSheet(items: [Any]) { shown.append("share") }
+        func showInviteFriendView() { shown.append("invite") }
+        func showTakeBreakView() { shown.append("break") }
+        func showAuthView() { shown.append("auth") }
+        func showWorkoutTrackerView() { shown.append("tracker") }
+        private(set) var week: ProfileWeekDelegate?
+        func showProfileWeekView(delegate: ProfileWeekDelegate) { week = delegate }
+        private(set) var profile: SocialProfileDelegate?
+        func showSocialProfileView(delegate: SocialProfileDelegate) { profile = delegate }
+        func showCommentsView(delegate: CommentsDelegate) { }
+        func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { }
 
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) {
             alertTitles.append(title)
@@ -139,13 +172,13 @@ struct SocialProfilePresenterTests {
         }
     }
 
-    private struct Screen {
+    struct Screen {
         let presenter: SocialProfilePresenter
         let interactor: Interactor
         let router: Router
     }
 
-    private func makeScreen() -> Screen {
+    func makeScreen() -> Screen {
         let interactor = Interactor()
         let router = Router()
         return Screen(
@@ -155,7 +188,7 @@ struct SocialProfilePresenterTests {
         )
     }
 
-    private func profile(_ id: String, following: [String]?) -> SocialProfileDelegate {
+    func profile(_ id: String, following: [String]?) -> SocialProfileDelegate {
         SocialProfileDelegate(user: UserModel(userId: id, followingIds: following))
     }
 
@@ -417,27 +450,6 @@ struct SocialProfilePresenterTests {
         #expect(screen.presenter.sessions.map(\.id) == ["new", "old"])
     }
 
-    /// Two sessions on one day are one training day; skipped and unfinished days are not days.
-    @Test("Test Training Days Has One Entry Per Day With A Finished Session")
-    func testTrainingDaysHasOneEntryPerDayWithAFinishedSession() {
-        let screen = makeScreen()
-        screen.interactor.workoutSessions = [
-            DashboardFixture.session(id: "am", on: DashboardFixture.date(day: 2, hour: 7)),
-            DashboardFixture.session(id: "pm", on: DashboardFixture.date(day: 2, hour: 18)),
-            DashboardFixture.session(id: "next", on: DashboardFixture.date(day: 3)),
-            DashboardFixture.session(id: "open", on: DashboardFixture.date(day: 4), finished: false),
-            DashboardFixture.session(id: "rest", on: DashboardFixture.date(day: 5), isRestDay: true)
-        ]
-
-        screen.presenter.onViewAppear(delegate: profile("me", following: []))
-
-        let calendar = Calendar.current
-        #expect(screen.presenter.trainingDays == [
-            calendar.startOfDay(for: DashboardFixture.date(day: 2)),
-            calendar.startOfDay(for: DashboardFixture.date(day: 3))
-        ])
-    }
-
     /// The mesocycle line names the reader's own mesocycle, and nobody else's without a fetch.
     @Test("Test The Program Line Shows Only On The Readers Own Profile")
     func testTheMesocycleLineShowsOnlyOnTheReadersOwnProfile() {
@@ -587,14 +599,5 @@ extension SocialProfilePresenterTests {
 
         screen.presenter.onSendPressed(payload)
         #expect(screen.router.sent?.recipientId == "friend")
-    }
-
-    @Test("The grid is thirteen whole weeks, ending with this one")
-    func gridIsThirteenWeeks() {
-        let now = DashboardFixture.date(day: 11)
-        let weeks = TrainingGrid.columns(until: now)
-        #expect(weeks.count == 13)
-        #expect(weeks.allSatisfy { $0.count == 7 })
-        #expect(weeks.last?.contains(Calendar.current.startOfDay(for: now)) == true)
     }
 }

@@ -143,7 +143,7 @@ struct SessionsByAuthorQuery {
     let authorIds: [String]
     let query: QueryBuilder
 
-    /// Knows what the app asks: equal to, order and limit. Anything else would change what comes back.
+    /// Knows what the app asks: equal to, from a date on, order and limit. Anything else would change what comes back.
     init(_ query: QueryBuilder) {
         let authorField = WorkoutSessionModel.CodingKeys.authorId.rawValue
         let authors = query.getFilters().first { $0.field == authorField }?.value
@@ -155,6 +155,8 @@ struct SessionsByAuthorQuery {
                 continue
             case .filter(let filter) where filter.operator == .isEqualTo:
                 each.where(filter.field, isEqualTo: filter.value)
+            case .filter(let filter) where filter.operator == .isGreaterThanOrEqualTo:
+                each.where(filter.field, isGreaterThanOrEqualTo: filter.value)
             case .order(let order):
                 each.order(by: order.field, descending: order.descending)
             case .limit(let limit):

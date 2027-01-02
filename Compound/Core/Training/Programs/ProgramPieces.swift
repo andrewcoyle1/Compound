@@ -315,7 +315,7 @@ extension GlobalRouter {
 
 extension WorkoutTemplateDetailDelegate {
     /// The next workout of the block under way, ready to start.
-    init?(nextIn run: MesocycleSchedule.Run?, sessions: [WorkoutSessionModel], light: any LightDayReading, onStart: @escaping @Sendable () -> Void) {
+    @MainActor init?(nextIn run: MesocycleSchedule.Run?, sessions: [WorkoutSessionModel], light: any LightDayReading, onStart: @escaping @Sendable () -> Void) {
         guard let run, let next = MesocycleSchedule.progress(of: run, sessions: sessions).next else { return nil }
         let round = next.cycleIndex + 1
         self.init(

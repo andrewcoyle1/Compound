@@ -195,6 +195,20 @@ struct WarmupSheetTests {
         #expect(changed.rulers.first { $0.metric == .reps }?.value == reps.value.map { $0 + 1 })
     }
 
+    @Test("Change opens one warm-up's figures at a time, and closes them again")
+    func changeOpensAndCloses() throws {
+        let screen = try Screen()
+        screen.presenter.onWarmupPressed()
+        let ids = try #require(screen.presenter.warmupSheet?.rows.map(\.id))
+
+        screen.presenter.onWarmupChangePressed(ids[0])
+        screen.presenter.onWarmupChangePressed(ids[1])
+        #expect(screen.presenter.warmupSheet?.rows.filter(\.isOpen).map(\.id) == [ids[1]])
+
+        screen.presenter.onWarmupChangePressed(ids[1])
+        #expect(screen.presenter.warmupSheet?.rows.contains(where: \.isOpen) == false)
+    }
+
     @Test("An empty one goes in with nothing in it, its figures open")
     func emptyWarmup() throws {
         let screen = try Screen()
@@ -214,6 +228,20 @@ struct WarmupSheetTests {
         #expect(screen.presenter.warmupSheet?.needsWeight == true)
         #expect(screen.presenter.warmupSheet?.rows.isEmpty == true)
 
+        // Its blank warm-ups come first, so the working set opens as a later one.
+        let working = try #require(screen.exercise("Bench Press").workingSets.first)
+        screen.presenter.onPickWarmupWeightPressed()
+        #expect(screen.presenter.stage.fixing?.draft.id == working.id)
+    }
+
+    @Test("With no warm-ups before it, picking the weight opens the next set's own figures")
+    func picksTheNextSetsWeight() throws {
+        let screen = try Screen(lastTime: false)
+        var bench = try screen.exercise("Bench Press")
+        bench.sets.removeAll(where: \.isWarmup)
+        screen.presenter.replaceExercise(bench)
+
+        screen.presenter.onWarmupPressed()
         screen.presenter.onPickWarmupWeightPressed()
         #expect(screen.presenter.stage.isAdjusting)
     }

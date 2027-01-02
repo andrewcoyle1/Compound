@@ -104,7 +104,9 @@ extension WorkoutTrackerPresenter {
 
     func onWarmupChangePressed(_ id: String) {
         interactor.playHaptic(option: .selection)
-        stage.warmup?.openId = stage.warmup?.openId == id ? nil : id
+        // Read before the write: reading `stage` inside an assignment to it stops the app.
+        let isOpen = stage.warmup?.openId == id
+        stage.warmup?.openId = isOpen ? nil : id
     }
 
     /// One mark up or down. A warm-up worth changing is one to add.

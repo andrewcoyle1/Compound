@@ -560,12 +560,12 @@
         }
       }
     },
-    "%@ hours this week" : {
+    "%@ hours planned this week" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ horas esta semana"
+            "value" : "%@ horas previstas esta semana"
           }
         }
       }
@@ -19386,12 +19386,12 @@
         }
       }
     },
-    "hours this week" : {
+    "hours planned this week" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "horas esta semana"
+            "value" : "horas previstas esta semana"
           }
         }
       }

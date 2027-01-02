@@ -16,7 +16,7 @@ final class RacePlanPresenter {
     private var pickedPlace: Int?
 
     struct ToGo: Equatable {
-        /// "16", and "weeks to the 70.3". Without a race, "6:15" and "hours this week".
+        /// "16", and "weeks to the 70.3". Without a race, "6:15" and "hours planned this week".
         let figure: String
         let words: String
     }
@@ -48,7 +48,7 @@ final class RacePlanPresenter {
             let hasStarted = week.week.monday <= today
             return ToGo(
                 figure: wording.hours(interactor.shownWeek(week, of: plan).plannedMinutes),
-                words: hasStarted ? String(localized: "hours this week") : String(localized: "hours in your first week")
+                words: hasStarted ? String(localized: "hours planned this week") : String(localized: "hours in your first week")
             )
         }
         guard let race = plan.nextRace(from: today) else { return nil }

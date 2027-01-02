@@ -28,7 +28,7 @@ extension TrainingPresenter {
         } else if plan.isOver(on: today) {
             detail = String(localized: "Your year is done")
         } else if let week = plan.week(of: today) {
-            detail = String(localized: "\(wording.hours(week.week.minutes)) hours this week")
+            detail = String(localized: "\(wording.hours(week.week.minutes)) hours planned this week")
         } else {
             detail = String(localized: "Starts \(wording.date(plan.weeks[plan.place(on: today)].week.monday))")
         }

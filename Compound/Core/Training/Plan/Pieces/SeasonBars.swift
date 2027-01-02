@@ -63,7 +63,8 @@ struct SeasonBars: View {
 
     private var marks: [String] {
         guard races.isEmpty else { return races.map { "\($0.distance.shortTitle), \(wording.date($0.day))" } }
-        return [weeks.first?.monday, weeks.last?.sunday].compactMap { $0.map(wording.date) }
+        guard let first = weeks.first?.monday, let last = weeks.last?.sunday else { return [] }
+        return [wording.span(from: first, to: last)]
     }
 
     private var pick: some Gesture {

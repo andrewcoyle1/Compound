@@ -42,6 +42,13 @@ struct PlanWording: Equatable {
         Date(dayKey: day)?.formatted(.dateTime.month(.abbreviated).day().locale(locale)) ?? day
     }
 
+    /// "Jan 4, 2027 to Jan 2, 2028"
+    func span(from first: String, to last: String) -> String {
+        let withYear = Date.FormatStyle.dateTime.month(.abbreviated).day().year().locale(locale)
+        let ends = [first, last].map { Date(dayKey: $0)?.formatted(withYear) ?? $0 }
+        return String(localized: "\(ends[0]) to \(ends[1])")
+    }
+
     /// "Sunday, July 11"
     func fullDate(_ day: String) -> String {
         Date(dayKey: day)?.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(locale)) ?? day

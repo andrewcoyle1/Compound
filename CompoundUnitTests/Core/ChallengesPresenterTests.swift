@@ -14,6 +14,7 @@ private struct CreatedChallenge {
     let target: Int
     let days: Int
     let members: [String]
+    let isTogether: Bool
 }
 
 @MainActor
@@ -31,10 +32,12 @@ struct ChallengesPresenterTests {
         var error: Error?
         private(set) var created: [CreatedChallenge] = []
 
-        func createChallenge(title: String, targetSessions: Int, durationDays: Int, memberIds: [String]) async throws -> ChallengeModel {
+        func createChallenge(_ plan: ChallengePlan) async throws -> ChallengeModel {
             if let error { throw error }
-            created.append(CreatedChallenge(title: title, target: targetSessions, days: durationDays, members: memberIds))
-            return ChallengeModel(ownerId: "me", title: title, targetSessions: targetSessions, startsAt: .now, endsAt: .now, memberIds: memberIds)
+            created.append(CreatedChallenge(
+                title: plan.title, target: plan.targetSessions, days: plan.durationDays, members: plan.askedIds, isTogether: plan.isTogether
+            ))
+            return ChallengeModel(ownerId: "me", title: plan.title, targetSessions: plan.targetSessions, startsAt: .now, endsAt: .now, memberIds: ["me"])
         }
     }
 
@@ -73,6 +76,7 @@ struct ChallengesPresenterTests {
         func showDevSettingsView() { }
         func showSocialProfileView(delegate: SocialProfileDelegate) { shown.append("profile:\(delegate.user.userId)") }
         func showCreateChallengeView() { shown.append("createChallenge") }
+        func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
@@ -136,59 +140,69 @@ struct ChallengesPresenterTests {
         #expect(presenter.selectedIds.isEmpty)
     }
 
-    @Test("Test Create Rejects A Long Name, An Out Of Range Target And An Unoffered Duration")
-    func testCreateRejectsOutOfRangeValues() {
+    @Test("The target stays in range, and a length that isn't offered is refused")
+    func targetAndLength() {
         let presenter = CreateChallengePresenter(interactor: CreateInteractor(), router: CreateRouter())
         presenter.onCandidatePressed(presenter.candidates[0])
 
-        presenter.title = String(repeating: "a", count: ChallengeModel.titleMaxLength + 1)
-        #expect(presenter.validationMessage?.hasPrefix("Keep the name under") == true)
-
-        presenter.title = "Fine"
         presenter.targetSessions = 0
-        #expect(presenter.validationMessage?.hasPrefix("Pick a target") == true)
+        #expect(presenter.targetSessions == ChallengeModel.targetRange.lowerBound)
+        presenter.targetSessions = 1_000
+        #expect(presenter.targetSessions == ChallengeModel.targetRange.upperBound)
 
-        presenter.targetSessions = 10
         presenter.durationDays = 9
         #expect(presenter.validationMessage == "Pick a duration.")
-
         presenter.durationDays = 30
         #expect(presenter.canCreate)
     }
 
-    @Test("Test Create Sends The Trimmed Title And Selected Members")
-    func testCreateSendsTheTrimmedTitleAndSelectedMembers() async {
+    @Test("Together comes first, names itself and asks the people picked")
+    func togetherIsAsked() async {
         let interactor = CreateInteractor()
         let presenter = CreateChallengePresenter(interactor: interactor, router: CreateRouter())
-        presenter.title = "  October Grind "
-        presenter.targetSessions = 12
-        presenter.durationDays = 30
         presenter.onCandidatePressed(presenter.candidates[0])
-
+        #expect(presenter.askTitle == "Ask Mutual")
         presenter.onCreatePressed()
-        await TestManagers.eventually { !interactor.created.isEmpty }
 
-        #expect(interactor.created.count == 1)
-        #expect(interactor.created.first?.title == "October Grind")
-        #expect(interactor.created.first?.target == 12)
-        #expect(interactor.created.first?.days == 30)
+        #expect(await TestManagers.eventually { !interactor.created.isEmpty })
+        #expect(interactor.created.first?.title == "24 Together")
+        #expect(interactor.created.first?.isTogether == true)
         #expect(interactor.created.first?.members == ["mutual"])
         #expect(interactor.trackedEventNames.contains("CreateChallengeView_Create_Success"))
         #expect(interactor.playedHaptics.map { "\($0)" } == ["success"])
     }
 
-    /// Without a name it takes one from what it asks.
-    @Test("A blank name becomes the target and the length")
-    func blankNameIsMadeUp() async {
+    /// Each kind keeps its own number, so a look at the other one changes nothing.
+    @Test("A race has its own target and name")
+    func raceHasItsOwnTarget() async {
         let interactor = CreateInteractor()
         let presenter = CreateChallengePresenter(interactor: interactor, router: CreateRouter())
-        presenter.targetSessions = 8
+        presenter.targetSessions = 30
+        presenter.isTogether = false
+        #expect(presenter.targetSessions == 8)
         presenter.durationDays = 14
         presenter.onCandidatePressed(presenter.candidates[0])
-
         presenter.onCreatePressed()
 
         #expect(await TestManagers.eventually { interactor.created.first?.title == "8 in 2 weeks" })
+        #expect(interactor.created.first?.isTogether == false)
+        presenter.isTogether = true
+        #expect(presenter.targetSessions == 30)
+    }
+
+    @Test("A shared target is set beside what everyone already means to do")
+    func togetherNote() {
+        let interactor = CreateInteractor()
+        interactor.currentUser = UserModel(userId: "me", weeklySessionGoal: 5)
+        interactor.followingUsers = [UserModel(userId: "mutual", submittedFirstName: "Maya", followingIds: ["me"], weeklySessionGoal: 3)]
+        let presenter = CreateChallengePresenter(interactor: interactor, router: CreateRouter())
+        presenter.onCandidatePressed(presenter.candidates[0])
+
+        presenter.targetSessions = 16
+        #expect(presenter.note.title == "Your weekly goals add up to 16")
+        #expect(presenter.note.detail == "So 16 is within reach.")
+        presenter.targetSessions = 17
+        #expect(presenter.note.detail == "So 17 asks a little more of everyone.")
     }
 
     /// Someone whose own goal is lower than the challenge asks is said before it starts.
@@ -199,6 +213,7 @@ struct ChallengesPresenterTests {
         interactor.followingUsers = [UserModel(userId: "mutual", submittedFirstName: "Maya", followingIds: ["me"], weeklySessionGoal: 3)]
         let presenter = CreateChallengePresenter(interactor: interactor, router: CreateRouter())
         presenter.onCandidatePressed(presenter.candidates[0])
+        presenter.isTogether = false
         presenter.durationDays = 14
 
         presenter.targetSessions = 8
@@ -215,7 +230,6 @@ struct ChallengesPresenterTests {
         interactor.error = URLError(.notConnectedToInternet)
         let router = CreateRouter()
         let presenter = CreateChallengePresenter(interactor: interactor, router: router)
-        presenter.title = "October"
         presenter.onCandidatePressed(presenter.candidates[0])
 
         presenter.onCreatePressed()

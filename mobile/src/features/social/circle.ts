@@ -56,7 +56,7 @@ export function circleMembers(me: User, following: readonly User[], sessions: re
   const others = following.filter(({ userId }) => userId !== me.userId && !hasBlocked(me, userId));
   if (others.length === 0) return [];
   const totals = weekTotals(sessions, today, firstWeekday);
-  const trained = new Set(sessions.filter((session) => isFinishedWorkout(session) && dayKeyOf(session.endedAt!) === today).map(({ authorId }) => authorId));
+  const trained = new Set(sessions.filter((session) => isFinishedWorkout(session) && dayKeyOf(session.dateCreated) === today).map(({ authorId }) => authorId));
   const isLastDay = weekStartOf(addDays(today, 1), firstWeekday) === addDays(today, 1);
   return [me, ...others]
     .map((user): Member => {

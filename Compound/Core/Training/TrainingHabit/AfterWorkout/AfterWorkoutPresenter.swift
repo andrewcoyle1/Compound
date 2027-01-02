@@ -6,8 +6,14 @@
 import SwiftUI
 
 @MainActor
-protocol AfterWorkoutInteractor: GlobalInteractor {
+protocol AfterWorkoutInteractor: GlobalInteractor, TrainingBreaking {
     var offersTrainingDays: Bool { get }
+    /// The bar shared with friends.
+    var currentUser: UserModel? { get }
+    var followingUsers: [UserModel] { get }
+    var privateUserSettings: PrivateUserSettings { get }
+    var workoutSessions: [WorkoutSessionModel] { get }
+    var followingWorkoutSessions: [WorkoutSessionModel] { get }
 }
 
 extension CoreInteractor: AfterWorkoutInteractor { }
@@ -30,6 +36,8 @@ final class AfterWorkoutPresenter {
 
     let after: AfterWorkout
     private(set) var place = 0
+    /// The day back, for someone who trained on their break.
+    let breakUntil: Date?
 
     private let interactor: AfterWorkoutInteractor
     private let router: AfterWorkoutRouter
@@ -38,6 +46,7 @@ final class AfterWorkoutPresenter {
         self.interactor = interactor
         self.router = router
         after = delegate.after
+        breakUntil = interactor.breakUntil
     }
 
     var step: AfterWorkout.Step { after.steps[place] }
@@ -49,6 +58,21 @@ final class AfterWorkoutPresenter {
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
         interactor.playHaptic(option: .success)
+        Task { await interactor.refreshFriendStatuses() }
+    }
+
+    /// On the first page, where the break is asked about.
+    var asksAboutBreak: Bool { step == .bar && breakUntil != nil }
+
+    func onBackPressed() {
+        Task {
+            do {
+                try await interactor.endBreak()
+            } catch {
+                interactor.trackEvent(event: Event.endBreakFail(error: error))
+            }
+        }
+        onNextPressed()
     }
 
     func onNextPressed() {
@@ -133,18 +157,38 @@ final class AfterWorkoutPresenter {
         }
     }
 
+    // MARK: - The friends' bar
+
+    /// Nil with no friend on it.
+    var friendsBar: FriendsBar? {
+        // Away, the reader's plates are off it.
+        guard breakUntil == nil, let reader = interactor.currentUser else { return nil }
+        // The workout may still be on its way into the saved ones.
+        let sessions = interactor.workoutSessions.filter { $0.id != after.session.id } + [after.session] + interactor.followingWorkoutSessions
+        let friends = SharedBar.friends(
+            from: SharedBar.whoFollowBack(reader, among: interactor.followingUsers).filter { interactor.friendAwayUntil($0.userId) == nil },
+            settings: interactor.privateUserSettings, sessions: sessions
+        )
+        guard !friends.isEmpty else { return nil }
+        let bar = SharedBar.make(users: friends + [reader], readerId: reader.userId, sessions: sessions, inWeekOf: after.session.dateCreated)
+        return FriendsBar(bar: bar, session: after.session, friends: friends)
+    }
+
     enum Event: LoggableEvent {
         case onAppear
         case step(AfterWorkout.Step)
+        case endBreakFail(error: Error)
 
         var eventName: String {
             switch self {
             case .onAppear: "AfterWorkoutView_Appear"
             case .step: "AfterWorkoutView_Step"
+            case .endBreakFail: "AfterWorkoutView_EndBreak_Fail"
             }
         }
 
         var parameters: [String: Any]? {
+            if case .endBreakFail(let error) = self { return error.eventParameters }
             guard case .step(let step) = self else { return nil }
             switch step {
             case .bar: return ["step": "bar"]
@@ -154,6 +198,9 @@ final class AfterWorkoutPresenter {
             }
         }
 
-        var type: LogType { .analytic }
+        var type: LogType {
+            if case .endBreakFail = self { return .severe }
+            return .analytic
+        }
     }
 }

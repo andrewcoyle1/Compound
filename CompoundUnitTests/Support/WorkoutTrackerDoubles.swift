@@ -21,6 +21,7 @@ final class WorkoutTrackerInteractorDouble: SpyGlobalInteractor, WorkoutTrackerI
     var favouriteGymProfile: GymProfileModel?
     var restEndTime: Date?
     var workoutSessions: [WorkoutSessionModel] = []
+    var canKeepWorkoutsPrivate = true
     var activeSession: WorkoutSessionModel?
     var allExercises: [ExerciseModel] = []
     var workoutSettings: WorkoutSettings = WorkoutSettings(authorId: "author-1")

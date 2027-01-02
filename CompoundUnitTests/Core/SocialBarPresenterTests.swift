@@ -28,6 +28,48 @@ struct SharedBarTests {
         SharedBar.make(users: users, readerId: "me", sessions: sessions, inWeekOf: monday)
     }
 
+    @Test("A workout kept private is on nobody's bar, and the card says what the bar holds without it")
+    func keptPrivateIsOffTheBar() {
+        var mine = sessions("me", 2)
+        mine[1].isKeptPrivate = true
+        let bar = bar([user("tom", goal: 3), user("me", goal: 2)], mine + sessions("tom", 1))
+        #expect(bar.plates.map(\.id) == ["me0", "tom0"] || bar.plates.map(\.id) == ["tom0", "me0"])
+        let card = FriendsBar(bar: bar, session: mine[1], friends: [user("tom", goal: 3)])
+        #expect(card.isKeptPrivate)
+        #expect(card.detail.contains("2 of 5"))
+    }
+
+    @Test("As a workout ends, the card names who still has some to go, and says when the plate filled it")
+    func finishedWorkoutOnTheBar() {
+        let people = [user("maya", goal: 2), user("tom", goal: 3), user("me", goal: 2)]
+        let mine = sessions("me", 2)
+        let open = FriendsBar(bar: bar(people, mine + sessions("maya", 1)), session: mine[1], friends: Array(people.prefix(2)))
+        #expect(open.title == "Your plate is on: 3 of 7")
+        #expect(open.detail == "Maya needs 1 more, Tom 3")
+        let full = FriendsBar(bar: bar(people, mine + sessions("maya", 2) + sessions("tom", 3)), session: mine[1], friends: Array(people.prefix(2)))
+        #expect(full.title == "Your plate filled it: 7 of 7")
+        // A third of two puts nothing on.
+        let extra = sessions("me", 3)
+        let over = FriendsBar(bar: bar(people, extra), session: extra[2], friends: Array(people.prefix(2)))
+        #expect(over.title == "The bar is at 2 of 7")
+    }
+
+    @Test("Someone on a break is off the bar with their goal, and keeps their color")
+    func awayIsOffTheBar() {
+        let people = [user("maya", goal: 2), user("tom", goal: 3), user("me", goal: 2)]
+        let all = sessions("maya", 1) + sessions("tom", 2) + sessions("me", 1)
+        let whole = bar(people, all)
+        let without = SharedBar.make(users: people, readerId: "me", sessions: all, away: ["tom"], inWeekOf: monday)
+        #expect(without.total == 4)
+        #expect(without.plates.count == 2)
+        #expect(without.hue(of: "tom") == whole.hue(of: "tom"))
+        #expect(without.hue(of: "maya") == whole.hue(of: "maya"))
+        // Nobody is singled out beside the total.
+        #expect(CircleWords.company(without) == "this week")
+        let mine = SharedBar.make(users: people, readerId: "me", sessions: all, away: ["me"], inWeekOf: monday)
+        #expect(CircleWords.company(mine) == "this week, without you")
+    }
+
     @Test("Going past your own goal doesn't fill the bar for someone else")
     func extraWorkoutsDoNotCount() {
         let bar = bar([user("me", goal: 2), user("tom", goal: 3)], sessions("me", 6))
@@ -86,6 +128,7 @@ struct SocialBarPresenterTests {
             switch presenter.page()?.stage {
             case .workout(let member, let card): "\(member.id):\(card.session.id)"
             case .quiet(let member, _): "quiet:\(member.id)"
+            case .away(let member, _): "away:\(member.id)"
             case .full: "full"
             case .newWeek: "newWeek"
             case .alone: "alone"
@@ -163,6 +206,40 @@ struct SocialBarPresenterTests {
         #expect(screen.stage == "amy:a")
     }
 
+    @Test("A friend on a break is off the bar, can't be nudged, and their face says until when")
+    func friendAway() throws {
+        let screen = makeScreen(following: ["amy", "bob"])
+        screen.interactor.friendsAway = ["bob": today.addingTimeInterval(864_000)]
+        screen.interactor.followingWorkoutSessions = [theirs("a"), theirs("b", by: "bob", after: 60)]
+        let page = try #require(screen.presenter.page())
+        #expect(page.bar.people.map(\.id) == ["amy", "me"])
+        #expect(page.members.map(\.id).contains("bob"))
+        // The friend who trained last, of those who aren't away.
+        #expect(screen.stage == "amy:a")
+
+        screen.presenter.pickedPersonId = "bob"
+        #expect(screen.stage == "away:bob")
+        let bob = try #require(screen.presenter.circleMembers.first { $0.id == "bob" })
+        #expect(!bob.canNudge)
+        #expect(screen.presenter.lastCard(of: bob)?.session.id == "b")
+    }
+
+    @Test("On a break yourself, that is the first thing shown, and it ends with one tap")
+    func readerAway() async throws {
+        let screen = makeScreen()
+        screen.interactor.breakUntil = today.addingTimeInterval(864_000)
+        screen.interactor.followingWorkoutSessions = [theirs("a")]
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: today)]
+        #expect(screen.stage == "away:me")
+        #expect(screen.presenter.page()?.bar.people.map(\.id) == ["amy"])
+        #expect(!screen.presenter.offersBreak)
+
+        screen.presenter.onBackPressed()
+        #expect(await TestManagers.eventually { screen.interactor.breakUntil == nil })
+        #expect(screen.stage == "full")
+        #expect(screen.presenter.offersBreak)
+    }
+
     /// A workout still being logged and a rest day a plan made ahead are nobody else's business.
     @Test("An unfinished workout or a rest day is never on the card")
     func nothingUnfinished() {
@@ -229,10 +306,10 @@ struct SocialBarPresenterTests {
 
 struct CircleWordsTests {
 
-    @Test("Past the goal there is no 'of'")
-    func place() {
-        #expect(CircleWords.place(3, of: 4) == "3rd of 4 this week")
-        #expect(CircleWords.place(5, of: 4) == "5th this week")
+    @Test("A workout's place in the week")
+    func ordinals() {
+        #expect(CircleWords.ordinal(3) == "3rd")
+        #expect(CircleWords.ordinal(5) == "5th")
     }
 
     @Test("Who cheered: names first, then you, then how many more")

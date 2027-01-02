@@ -4,7 +4,7 @@
 //
 
 @MainActor
-protocol ChallengeDetailInteractor: GlobalInteractor {
+protocol ChallengeDetailInteractor: GlobalInteractor, ChallengeJoining {
     var currentUser: UserModel? { get }
     var followingUsers: [UserModel] { get }
     var challenges: [ChallengeModel] { get }

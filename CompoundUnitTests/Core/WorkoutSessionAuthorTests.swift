@@ -22,6 +22,8 @@ struct WorkoutSessionAuthorTests {
         var trainingHabit: TrainingHabit?
 
         var workoutSessions: [WorkoutSessionModel] = []
+        let canKeepWorkoutsPrivate = true
+        func setKeptPrivate(_ isKept: Bool, _ session: WorkoutSessionModel) async throws { }
 
         func stravaAuthenticate() async throws { }
 

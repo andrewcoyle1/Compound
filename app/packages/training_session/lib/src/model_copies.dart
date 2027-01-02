@@ -143,6 +143,7 @@ extension WorkoutSessionModelCopy on WorkoutSessionModel {
     gymProfileId: gymProfileId,
     isDeload: _or(isDeload, this.isDeload),
     isShort: isShort,
+    isKeptPrivate: isKeptPrivate,
     hidden: hidden,
   );
 

@@ -127,6 +127,7 @@
   "hidden": false,
   "id": "session_contract_full",
   "is_deload": true,
+  "is_kept_private": false,
   "is_rest_day": false,
   "is_short": false,
   "liked_by_user_ids": [

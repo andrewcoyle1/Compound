@@ -71,3 +71,26 @@ function schedule(input: Input) {
 it.each(schedules.map(({ input, expected }, index) => ({ index, input, expected })))('matches the Swift in case $index', ({ input, expected }) => {
   expect(schedule(input)).toEqual(expected);
 });
+
+describe('a workout that ends past midnight', () => {
+  const plan = (workoutId: string, rest = false) => ({ workoutId, authorId: 'me', name: workoutId, exercises: rest ? [] : [anExercise], ...dates });
+  const mesocycle = { id: 'program-1', authorId: 'me', name: 'Block', numMicrocycles: 2, deload: 'none', ...dates, workoutTemplates: [plan('a'), plan('rest', true), plan('b')] } as unknown as Mesocycle;
+  const run = { mesocycle, startedAt: at, skips: [], firstMicrocycleIndex: 0 };
+  const session = (id: string, began: Date, ended: Date, isRestDay = false): WorkoutSession => ({
+    id, name: id, authorId: 'me', exercises: [], likedByUserIds: [], isRestDay, dateCreated: began, dateModified: ended, endedAt: ended, workoutTemplateId: id, mesocycleId: 'program-1',
+  });
+  const late = session('a', new Date(Date.UTC(2026, 8, 30, 23, 30)), new Date(Date.UTC(2026, 9, 1, 0, 25)));
+  const today = (sessions: WorkoutSession[], now: Date) => scheduledToday(run, sessions, now, sameUtcDay);
+
+  it('counts for the day it began', () => {
+    expect(today([late], new Date(Date.UTC(2026, 8, 30, 23, 59)))).toMatchObject({ completedSessionId: 'a' });
+    const next = today([late], new Date(Date.UTC(2026, 9, 1, 9)));
+    expect(next?.dayPlan.workoutId).toBe('b');
+    expect(next?.completedSessionId).toBeUndefined();
+  });
+
+  it('leaves the day it ended on to the rest day', () => {
+    const midnight = new Date(Date.UTC(2026, 9, 1));
+    expect(today([late, session('rest', midnight, midnight, true)], new Date(Date.UTC(2026, 9, 1, 9)))).toMatchObject({ completedSessionId: 'rest', cycle: 1 });
+  });
+});

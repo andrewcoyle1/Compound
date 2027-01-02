@@ -65,7 +65,7 @@ struct FirestoreContractTests {
     private static func contracts() throws -> [Contract] {
         try userAndTrainingContracts() + nutritionContracts() + bodyAndGoalContracts() + libraryContracts()
             + gymContracts() + programAndFoodContracts() + checkInContracts() + socialContracts() + coachContracts()
-            + workoutNotesContracts() + trainingPlanContracts()
+            + workoutNotesContracts() + friendStatusContracts() + groupContracts() + trainingPlanContracts()
     }
 
     private static func userAndTrainingContracts() throws -> [Contract] {
@@ -601,6 +601,7 @@ enum Samples {
         session.gymProfileId = "gym_contract"
         session.isDeload = true
         session.isShort = false
+        session.isKeptPrivate = false
         session.hidden = false
         return session
     }()

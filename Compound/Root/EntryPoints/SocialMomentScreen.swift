@@ -28,6 +28,13 @@ enum SocialMoment: String, CaseIterable {
     case challenge = "STARTSCREEN_CHALLENGE_BLOCKS"
     case challengeWon = "STARTSCREEN_CHALLENGE_WON"
     case newChallenge = "STARTSCREEN_CHALLENGE_NEW"
+    /// Asked into one done together, then that one under way, and full.
+    case challengeAsked = "STARTSCREEN_CHALLENGE_ASKED"
+    case together = "STARTSCREEN_CHALLENGE_TOGETHER"
+    case togetherFilled = "STARTSCREEN_CHALLENGE_FILLED"
+    case group = "STARTSCREEN_GROUP_BAR"
+    case newGroup = "STARTSCREEN_GROUP_NEW"
+    case groupAsked = "STARTSCREEN_GROUP_ASKED"
 }
 
 struct SocialMomentScreen: View {
@@ -49,10 +56,9 @@ struct SocialMomentScreen: View {
     private func screen(_ sample: SocialSample) -> some View {
         let coreRouter = CoreRouter(router: router, builder: builder)
         switch moment {
-        case .workout, .quiet, .full, .newWeek, .alone, .waiting, .whoSees: social(sample, router: coreRouter)
+        case .workout, .quiet, .full, .newWeek, .alone, .waiting, .whoSees, .group: social(sample, router: coreRouter)
         case .findPeople: FindPeopleView(presenter: FindPeoplePresenter(interactor: sample, router: coreRouter))
-        case .inviteFriend: InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: coreRouter))
-        case .inviteCode: InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: coreRouter))
+        case .inviteFriend, .inviteCode: invite(sample, router: coreRouter)
         case .people: CirclePeopleView(presenter: SocialPresenter(interactor: sample, router: coreRouter))
         case .onBar: BarPeopleView(presenter: BarPeoplePresenter(interactor: sample, router: coreRouter))
         case .personMore:
@@ -67,8 +73,29 @@ struct SocialMomentScreen: View {
             builder.socialProfileView(router: router, delegate: SocialProfileDelegate(
                 user: UserModel(userId: "sample-rosa", submittedFirstName: "Rosa", isPrivate: true)
             ))
-        case .challenge, .challengeWon: challenge(sample, router: coreRouter)
+        case .challenge, .challengeWon, .challengeAsked, .together, .togetherFilled: challenge(sample, router: coreRouter)
         case .newChallenge: CreateChallengeView(presenter: CreateChallengePresenter(interactor: sample, router: coreRouter))
+        case .newGroup, .groupAsked: groupSheet(sample, router: coreRouter)
+        }
+    }
+
+    @ViewBuilder
+    private func invite(_ sample: SocialSample, router: CoreRouter) -> some View {
+        if moment == .inviteFriend {
+            InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: router))
+        } else {
+            InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: router))
+        }
+    }
+
+    @ViewBuilder
+    private func groupSheet(_ sample: SocialSample, router: CoreRouter) -> some View {
+        if moment == .newGroup {
+            NewGroupView(presenter: NewGroupPresenter(interactor: sample, router: router, delegate: NewGroupDelegate()))
+        } else {
+            GroupInvitationView(presenter: GroupInvitationPresenter(
+                interactor: sample, router: router, delegate: GroupInvitationDelegate(group: SocialSample.group)
+            ))
         }
     }
 
@@ -79,6 +106,7 @@ struct SocialMomentScreen: View {
     private func social(_ sample: SocialSample, router: CoreRouter) -> some View {
         let presenter = SocialPresenter(interactor: sample, router: router)
         if moment == .quiet { presenter.pickedPersonId = "tom" }
+        if moment == .group { presenter.pickedGroupId = SocialSample.group.id }
         return SocialView(presenter: presenter, today: today(router), delegate: SocialDelegate())
     }
 
@@ -103,6 +131,7 @@ final class SocialSample {
     private(set) var workoutSessions: [WorkoutSessionModel] = []
     private(set) var followingWorkoutSessions: [WorkoutSessionModel] = []
     private(set) var challenges: [ChallengeModel] = []
+    private(set) var groups: [FriendGroup] = []
     private var progress: [String: Int] = ["maya": 7, "sample": 5, "priya": 4]
     private var nudged: Set<String> = []
     var privateUserSettings = PrivateUserSettings()
@@ -123,7 +152,39 @@ final class SocialSample {
             startsAt: .now.addingTimeInterval(-9 * 86_400), endsAt: .now.addingTimeInterval(isWon ? -60 : 4.5 * 86_400),
             memberIds: ["sample", "maya", "priya"]
         )]
+        if [.challengeAsked, .together, .togetherFilled].contains(moment) {
+            challenges = [Self.together(isAsked: moment == .challengeAsked)]
+            // How it goes is for the people in it, so someone asked sees an empty bar.
+            progress = moment == .challengeAsked ? [:] : moment == .togetherFilled ? ["maya": 9, "sample": 8, "priya": 7] : ["maya": 6, "sample": 5, "priya": 3]
+        }
+        if moment == .group { groups = [Self.group] }
         lay(moment, friends: friends)
+    }
+
+    private static func together(isAsked: Bool) -> ChallengeModel {
+        ChallengeModel(
+            id: "sample-together", ownerId: "maya", title: "24 Together", targetSessions: 24,
+            startsAt: .now.addingTimeInterval((isAsked ? 0 : -9.5) * 86_400), endsAt: .now.addingTimeInterval((isAsked ? 14 : 4.5) * 86_400),
+            memberIds: ["maya", "priya"] + (isAsked ? [] : ["sample"]), kind: ChallengeModel.together,
+            invitedIds: ["tom"] + (isAsked ? ["sample"] : [])
+        )
+    }
+
+    /// Sam and Rosa are in it, and the reader doesn't follow them.
+    static let group = FriendGroup(
+        id: "sample-group", ownerId: "sam", name: "Garage Crew", memberIds: ["sam", "maya", "rosa", "sample"], invitedIds: ["tom"]
+    )
+    private static let strangers = ["sam": "Sam", "rosa": "Rosa", "sofia": "Sofia", "ben": "Ben"]
+
+    func groupWeeks(groupId: String) -> [String: GroupWeek] {
+        let now = Date.now
+        func week(_ count: Int, goal: Int, lastAgo: Double) -> GroupWeek {
+            GroupWeek(trainedAt: (0..<count).map { now.addingTimeInterval(-lastAgo - Double($0) * 1_800) }, goal: goal)
+        }
+        return [
+            "sam": week(2, goal: 4, lastAgo: 9_000), "maya": week(3, goal: 4, lastAgo: 12_000),
+            "rosa": week(4, goal: 5, lastAgo: 3_600), "sample": week(2, goal: 4, lastAgo: 15_000)
+        ]
     }
 
     private static func reader(following: [String], isPrivate: Bool?) -> UserModel {
@@ -165,7 +226,8 @@ final class SocialSample {
     }
 }
 
-extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkInteractor, BarPeopleInteractor, CreateChallengeInteractor, ChallengeDetailInteractor {
+extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkInteractor, BarPeopleInteractor, CreateChallengeInteractor, ChallengeDetailInteractor,
+    NewGroupInteractor, GroupInvitationInteractor {
 
     var userImageUrl: String? { nil }
     func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws { change(&privateUserSettings) }
@@ -211,9 +273,11 @@ extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkIntera
     func challengeProgress(challengeId: String) -> [String: Int] { progress }
     func refreshChallenges() async throws { }
     func refreshChallengeProgress(challengeId: String) async throws { }
-    func getUser(userId: String) async throws -> UserModel { UserModel(userId: userId) }
+    func getUser(userId: String) async throws -> UserModel {
+        UserModel(userId: userId, submittedFirstName: Self.strangers[userId], isPrivate: userId == "rosa", weeklySessionGoal: 4)
+    }
     func leaveChallenge(id: String) async throws { }
-    func createChallenge(title: String, targetSessions: Int, durationDays: Int, memberIds: [String]) async throws -> ChallengeModel { challenges[0] }
+    func createChallenge(_ plan: ChallengePlan) async throws -> ChallengeModel { challenges[0] }
 
     func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { base.trackEvent(eventName: eventName, parameters: parameters, type: type) }
     func trackEvent(event: AnyLoggableEvent) { base.trackEvent(event: event) }
@@ -226,6 +290,11 @@ extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkIntera
 #Preview("A friend's workout") {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in SocialMomentScreen(builder: builder, router: router, moment: .workout) }
+}
+
+#Preview("A group") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in SocialMomentScreen(builder: builder, router: router, moment: .group) }
 }
 
 #Preview("A challenge") {

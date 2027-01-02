@@ -44,6 +44,13 @@ enum CheckInSchedule {
         ((weekday - 2) % 7 + 7) % 7
     }
 
+    /// The day the check-in of the week beginning `weekStart` comes due. Like the record, that Monday can have been
+    /// midnight somewhere else, so its week is told from its middle.
+    static func dueDay(weekStart: Date, checkInWeekday: Int, calendar: Calendar) -> Date {
+        let monday = Self.weekStart(for: weekStart.addingTimeInterval(halfWeek), calendar: calendar)
+        return calendar.date(byAdding: .day, value: dayOffsetInWeek(weekday: checkInWeekday), to: monday) ?? monday
+    }
+
     /// The state of this week's check-in.
     ///
     /// Due from the chosen weekday onwards rather than only on it: a Monday check-in that the user

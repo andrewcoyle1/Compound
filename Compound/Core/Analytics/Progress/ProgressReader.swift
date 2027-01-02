@@ -48,6 +48,8 @@ struct ProgressSeries: Identifiable, Equatable {
     var gap: ClosedRange<Date>?
     /// When it was last logged, in the range or before it. Nil for a mean over days.
     var latest: Date?
+    /// A lift whose latest workout in the range had only sets too long to estimate a one-rep max from.
+    var lacksMax = false
     /// A lift's best of all time, once it has beaten an earlier one.
     var record: Record?
 
@@ -170,6 +172,8 @@ struct ProgressReader {
     private enum Best {
         case load(Double)
         case reps(Int)
+        /// Weight was lifted, for more reps than a one-rep max is estimated from.
+        case tooLong
     }
 
     /// An exercise's best in one workout: its estimated one-rep max, or its most reps when nothing was
@@ -177,6 +181,7 @@ struct ProgressReader {
     private static func best(of exercise: WorkoutExerciseModel) -> Best? {
         let sets = exercise.sets.filter { !$0.isWarmup && $0.completedAt != nil && !$0.isSubSet }
         if let load = sets.compactMap(ExerciseOneRMAggregator.estimated1RM(of:)).max() { return .load(load) }
+        if sets.contains(where: { ($0.loadKg ?? 0) > 0 && ($0.reps ?? 0) > 0 }) { return .tooLong }
         guard sets.allSatisfy({ ($0.loadKg ?? 0) == 0 && $0.level == nil }), let reps = sets.compactMap(\.reps).max(), reps > 0 else { return nil }
         return .reps(reps)
     }
@@ -185,6 +190,8 @@ struct ProgressReader {
         var name = ""
         var loads: [TrendPoint] = []
         var reps: [TrendPoint] = []
+        /// The workouts that gave no estimate.
+        var tooLong: [Date] = []
     }
 
     private func liftHistories(of templateId: String? = nil) -> [String: LiftHistory] {
@@ -198,6 +205,7 @@ struct ProgressReader {
                 switch best {
                 case .load(let value): history.loads.append(TrendPoint(date: session.dateCreated, value: value))
                 case .reps(let count): history.reps.append(TrendPoint(date: session.dateCreated, value: Double(count)))
+                case .tooLong: history.tooLong.append(session.dateCreated)
                 }
                 histories[exercise.templateId] = history
             }
@@ -206,7 +214,7 @@ struct ProgressReader {
     }
 
     private func series(_ templateId: String, _ history: LiftHistory) -> ProgressSeries {
-        let isLoaded = !history.loads.isEmpty
+        let isLoaded = !history.loads.isEmpty || (history.reps.isEmpty && !history.tooLong.isEmpty)
         let all = isLoaded ? history.loads : history.reps
         var series = ProgressSeries(metric: .lift(templateId), name: history.name, unit: isLoaded ? .load(templateId: templateId) : .reps)
         series.points = onePerDay(all.filter { $0.date >= start }, highest: true)
@@ -221,6 +229,10 @@ struct ProgressReader {
         }
         series.figure = series.figure ?? all.last?.value
         series.latest = all.last?.date
+        if isLoaded, let tooLong = history.tooLong.last, tooLong > all.last?.date ?? .distantPast {
+            series.latest = tooLong
+            series.lacksMax = tooLong >= start
+        }
         series.record = record(in: onePerDay(all, highest: true))
         return series
     }
@@ -236,7 +248,8 @@ struct ProgressReader {
         series(templateId, liftHistories(of: templateId)[templateId] ?? LiftHistory())
     }
 
-    /// The exercises trained in the range, those trained on most days first, then the latest.
+    /// The exercises trained in the range, those with a figure on most days first, then the latest. One whose sets
+    /// are all too long for a figure stays, to say so.
     var lifts: [ProgressSeries] { Self.trained(everyLift) }
 
     /// Every exercise ever trained, in no order.
@@ -246,10 +259,10 @@ struct ProgressReader {
 
     static func trained(_ lifts: [ProgressSeries]) -> [ProgressSeries] {
         lifts
-            .filter { !$0.points.isEmpty }
+            .filter { !$0.points.isEmpty || $0.lacksMax }
             .sorted { first, second in
                 if first.points.count != second.points.count { return first.points.count > second.points.count }
-                let (firstDone, secondDone) = (first.points.last?.date ?? .distantPast, second.points.last?.date ?? .distantPast)
+                let (firstDone, secondDone) = (first.latest ?? .distantPast, second.latest ?? .distantPast)
                 return firstDone == secondDone ? first.id < second.id : firstDone > secondDone
             }
     }

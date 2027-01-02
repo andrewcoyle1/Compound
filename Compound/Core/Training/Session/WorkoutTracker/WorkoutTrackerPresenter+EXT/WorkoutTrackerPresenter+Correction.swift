@@ -21,6 +21,13 @@ extension WorkoutTrackerPresenter {
         return StageSet(exercise: exercise, set: latest)
     }
 
+    /// The set just logged, where no rest followed it and so no card offers Undo: between warm-ups, after the
+    /// workout's last set, or with rest timers off.
+    var undoableSet: StageSet? {
+        guard let just = stage.justLogged, !just.restFollows, let last = lastLogged, last.set.id == just.setId else { return nil }
+        return last
+    }
+
     func onCorrectRepsPressed(by delta: Int) {
         guard let last = lastLogged else { return }
         correctReps(by: delta, setId: last.set.id, in: last.exercise.id)
@@ -34,9 +41,20 @@ extension WorkoutTrackerPresenter {
     func onUndoLogPressed() {
         guard let last = lastLogged else { return }
         interactor.trackEvent(event: Event.correctionUndo)
-        unlog(last.set.id, in: last.exercise.id)
-        // The set is next again, on the exercise it belongs to.
-        setFocus(last.exercise.id, reason: .undo)
+        reopen(last.set.id, in: last.exercise.id)
+    }
+
+    /// A logged set that wasn't done, from its tile: it is open again, with the figures it had.
+    func onNotDonePressed(_ setId: String, in exerciseId: String) {
+        interactor.trackEvent(event: Event.correctionUndo)
+        onCancelFixPressed()
+        reopen(setId, in: exerciseId)
+    }
+
+    /// The set is open again, on the exercise it belongs to.
+    private func reopen(_ setId: String, in exerciseId: String) {
+        unlog(setId, in: exerciseId)
+        setFocus(exerciseId, reason: .undo)
         stage.isAdjusting = true
     }
 
@@ -64,7 +82,8 @@ extension WorkoutTrackerPresenter {
         updateSet(set, in: exerciseId)
     }
 
-    /// Un-logs a set and calls off the rest it started, as the row's circle does.
+    /// Un-logs a set and calls off the rest it started, as the row's circle does. A rest that logging it cut
+    /// short carries on, with what is left of it.
     func unlog(_ setId: String, in exerciseId: String) {
         guard var set = loggedSet(setId, in: exerciseId) else { return }
         let before = workoutSession
@@ -74,6 +93,9 @@ extension WorkoutTrackerPresenter {
         // `updateSet` writes with the session observer held off, so the observer's own check for
         // an undone set never runs.
         cancelRestIfUndone(comparedTo: before)
+        guard let just = stage.justLogged, just.setId == setId else { return }
+        stage.justLogged = nil
+        if let end = just.interruptedRestEnd { resumeRest(until: end) }
     }
 
     private func loggedSet(_ setId: String, in exerciseId: String) -> WorkoutSetModel? {

@@ -85,6 +85,7 @@ extension WorkoutTrackerView {
             }
             .buttonStyle(PlateCanvasStyle())
         case .allDone:
+            lastStepRow
             // Stacked, they would take half the screen from what was done, so there they scroll after it.
             if !dynamicTypeSize.isAccessibilitySize, !presenter.isTenMinutesUp { allDoneButtons }
         case .holding:
@@ -94,8 +95,29 @@ extension WorkoutTrackerView {
             fixRow
         case .set:
             setRow
-        case .empty, .list, .between:
+        case .empty:
+            lastStepRow
+        case .list, .between:
             EmptyView()
+        }
+    }
+
+    /// The way back from the last thing done, where there is no strip of sets to offer it.
+    @ViewBuilder
+    private var lastStepRow: some View {
+        if let removedName {
+            TakeBackRow(text: removedName, isStruck: true, title: "Put Back", action: presenter.onPutBackPressed)
+        } else {
+            undoRow
+        }
+    }
+
+    /// "Warm-up set logged", with Undo.
+    @ViewBuilder
+    private var undoRow: some View {
+        if let item = presenter.undoableSet {
+            let name = ActiveWorkout.tileName(of: item.set, in: item.exercise, members: [item.exercise])
+            TakeBackRow(text: String(localized: "\(name) logged"), title: "Undo", action: presenter.onUndoLogPressed)
         }
     }
 
@@ -128,16 +150,44 @@ extension WorkoutTrackerView {
     private var fixRow: some View {
         if let fixing = presenter.stage.fixing {
             VStack(spacing: Spacing.s) {
-                if fixing.isLogged, !moveTargets(for: fixing).isEmpty {
-                    Button("It Was Another Exercise", systemImage: Symbol.swap) {
-                        presenter.stage.sheet = .move(setId: fixing.draft.id)
+                if fixing.isLogged {
+                    PlateButtonPair {
+                        Button("Not Done Yet", systemImage: Symbol.undo) {
+                            presenter.onNotDonePressed(fixing.draft.id, in: fixing.exerciseId)
+                        }
+                        .accessibilityIdentifier("WorkoutTracker.notDone")
+                        deleteButton(fixing.draft.id, in: fixing.exerciseId)
+                    }
+                    PlateButtonPair {
+                        Button("Cancel", action: presenter.onCancelFixPressed)
+                        if !moveTargets(for: fixing).isEmpty {
+                            Button("It Was Another Exercise") { presenter.stage.sheet = .move(setId: fixing.draft.id) }
+                        }
+                    }
+                } else {
+                    PlateButtonPair {
+                        Button("Cancel", action: presenter.onCancelFixPressed)
+                        deleteButton(fixing.draft.id, in: fixing.exerciseId)
                     }
                 }
-                PlateButtonPair {
-                    Button("Cancel", action: presenter.onCancelFixPressed)
-                    Button("Delete This Set", systemImage: Symbol.delete, role: .destructive) { deleteSet(fixing) }
-                        .accessibilityIdentifier("WorkoutTracker.deleteSet")
-                }
+            }
+            .buttonStyle(PlateCanvasStyle())
+        }
+    }
+
+    private func deleteButton(_ setId: String, in exerciseId: String) -> some View {
+        Button("Delete This Set", systemImage: Symbol.delete, role: .destructive) { deleteSet(setId, in: exerciseId) }
+            .accessibilityIdentifier("WorkoutTracker.deleteSet")
+    }
+
+    /// The next set, opened: a way out that logs nothing, and the set deleted.
+    @ViewBuilder
+    private var nextSetRow: some View {
+        if let next = presenter.nextSet {
+            PlateButtonPair {
+                Button(presenter.canGoBackToRest ? "Back to Rest" : "Back", action: presenter.onNextSetClosed)
+                    .accessibilityIdentifier("WorkoutTracker.closeNextSet")
+                deleteButton(next.set.id, in: next.exercise.id)
             }
             .buttonStyle(PlateCanvasStyle())
         }
@@ -154,13 +204,14 @@ extension WorkoutTrackerView {
                     isCompact: true
                 )
             }
+            if presenter.showsNextSetActions { nextSetRow } else { undoRow }
             if case .startHold? = presenter.primarySlot {
                 Button("Type It Instead", systemImage: Symbol.keypad, action: presenter.onTypeTimePressed)
                     .buttonStyle(PlateCanvasStyle())
             } else if presenter.repsSoFar != nil {
                 Button("That Was the Last One", systemImage: Symbol.finish, action: presenter.onLastMiniPressed)
                     .buttonStyle(PlateCanvasStyle())
-            } else if presenter.runningRestEnd == nil, !dynamicTypeSize.isAccessibilitySize {
+            } else if presenter.runningRestEnd == nil, !presenter.showsNextSetActions, presenter.undoableSet == nil, !dynamicTypeSize.isAccessibilitySize {
                 followingCard
             }
         }
@@ -213,4 +264,46 @@ extension WorkoutTrackerView {
                 .buttonStyle(PlateCanvasStyle())
         }
     }
+}
+
+/// The last thing done, which a tap takes back.
+private struct TakeBackRow: View {
+    let text: String
+    var isStruck = false
+    let title: LocalizedStringKey
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.s) {
+                Text(verbatim: text)
+                    .plateFont(.detail)
+                    .strikethrough(isStruck)
+                    .foregroundStyle(.inkSecondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: Spacing.s)
+                Label(title, systemImage: Symbol.undo)
+                    .plateFont(.action)
+                    .lineLimit(1)
+                    // The words beside it wrap; one word can't.
+                    .fixedSize()
+            }
+            .padding(.horizontal, Spacing.l)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide)
+            .plateSurface()
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("WorkoutTracker.takeBack")
+    }
+}
+
+#Preview("Take back") {
+    VStack {
+        TakeBackRow(text: "Warm-up set logged", title: "Undo", action: { })
+        TakeBackRow(text: "60 kg × 10", isStruck: true, title: "Put Back", action: { })
+    }
+    .padding()
+    .background(Color.canvas)
 }

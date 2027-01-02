@@ -38,9 +38,29 @@
           "picture": "symbol:thermometer.sun"
         },
         {
+          "id": "equipment-pictures",
+          "kind": "small",
+          "title": { "en": "Every bar, bench and machine has its picture", "es": "Cada barra, banco y máquina tiene su imagen" }
+        },
+        {
           "id": "edit-own-exercises",
           "kind": "small",
           "title": { "en": "Edit your own exercises, and fill in their blanks", "es": "Edita tus ejercicios y completa lo que les falta" }
+        },
+        {
+          "id": "delete-next-set",
+          "kind": "small",
+          "title": { "en": "Delete any set, the next one too: tap or hold its tile", "es": "Elimina cualquier serie, también la próxima: toca o mantén" }
+        },
+        {
+          "id": "undo-any-set",
+          "kind": "fix",
+          "title": { "en": "A set logged by mistake can always be undone", "es": "Una serie registrada por error siempre se puede deshacer" }
+        },
+        {
+          "id": "back-to-rest",
+          "kind": "fix",
+          "title": { "en": "Set up your next exercise and go back to your rest", "es": "Prepara el próximo ejercicio y vuelve a tu descanso" }
         }
       ]
     },

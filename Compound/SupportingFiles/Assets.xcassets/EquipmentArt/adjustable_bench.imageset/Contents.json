@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "adjustable_bench-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "adjustable_bench-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

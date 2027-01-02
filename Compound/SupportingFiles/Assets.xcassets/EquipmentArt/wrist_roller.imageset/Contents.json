@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "wrist_roller-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "wrist_roller-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

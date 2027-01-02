@@ -111,6 +111,24 @@ extension WorkoutTrackerPresenter {
         setFocus(next.exercise.id, reason: .list)
     }
 
+    /// The next set's figures were opened over a running rest, which closing them goes back to. A drop or
+    /// mini-set keeps its figures up, so there is nothing to go back to.
+    var canGoBackToRest: Bool {
+        stage.isAdjusting && runningRestEnd != nil && nextSet?.set.isSubSet == false
+    }
+
+    /// Whether the next set can be closed or deleted from over the button.
+    var showsNextSetActions: Bool { stage.isNextOpen || canGoBackToRest }
+
+    /// Done with the next set's figures, and nothing logged.
+    func onNextSetClosed() {
+        interactor.playHaptic(option: .selection)
+        stage.typing = nil
+        commitPendingEdit()
+        stage.isNextOpen = false
+        stage.isAdjusting = false
+    }
+
     // MARK: - The keypad
 
     func onFigurePressed(_ ruler: StageRuler) {
@@ -138,13 +156,15 @@ extension WorkoutTrackerPresenter {
 
     // MARK: - Fixing
 
-    /// A tile: a logged set or a later one opens for fixing; the next set closes that again.
+    /// A tile: a logged set or a later one opens for fixing. The next set closes that again, and shows what can
+    /// be done with it; a second tap puts that away.
     func onTilePressed(_ tile: SetTile) {
         interactor.playHaptic(option: .selection)
         commitPendingEdit()
         stage.typing = nil
         stage.isListOpen = false
         if tile.id == nextLog?.setId {
+            stage.isNextOpen = stage.fixing != nil || !stage.isNextOpen
             stage.fixing = nil
             stage.isAdjusting = true
             setFocus(tile.exerciseId, reason: .list)
@@ -152,6 +172,7 @@ extension WorkoutTrackerPresenter {
         }
         guard let item = stageSet(tile.id, in: tile.exerciseId) else { return }
         interactor.trackEvent(event: Event.fixOpened)
+        stage.isNextOpen = false
         stage.fixing = TrackerStage.Fix(exerciseId: tile.exerciseId, draft: item.set)
     }
 
@@ -191,7 +212,9 @@ extension WorkoutTrackerPresenter {
             // Only a deletion: sets replaced by others, as splitting sides does, are not one.
             guard !gone.isEmpty, ids.isSubset(of: Set(oldExercise.sets.map(\.id))) else { continue }
             stage.removed = TrackerStage.Removed(exerciseId: exercise.id, sets: gone.map { RemovedSet(offset: $0.offset, set: $0.element) })
+            stage.isNextOpen = false
             if gone.contains(where: { $0.element.id == stage.fixing?.draft.id }) { onCancelFixPressed() }
+            if gone.contains(where: { $0.element.id == hold?.setId }) { hold = nil }
         }
     }
 

@@ -13,6 +13,9 @@ Blender renders it.
 | `scene.py` | Light, materials and camera, and one picture |
 | `render.py` | All pictures: 13 frames a rep, light and dark |
 | `pack.py` | Puts finished pictures into the app and the widget |
+| `equipment.py` | Every piece of equipment a gym can have, alone: one `K(…)` line for each `typeId` of the equipment catalogue |
+| `equipment_render.py` | Renders those, in light and dark |
+| `equipment_pack.py` | Puts them into the app |
 | `body_map.py` | Draws the muscle map's man and woman and writes their shapes into the app |
 
 ## Add or change an exercise
@@ -40,3 +43,18 @@ All 136 of one figure take about three hours on four cores, as four workers (`re
 `ExerciseMoveTests` fails when a library exercise lacks a picture or a moving rep.
 
 The indigo is the muscle map's: strong for the muscles an exercise is for, soft for those that help.
+
+## Equipment
+
+The gym's own pictures have no lifter: `equipment.py` draws each thing alone, in the same light, black in light mode and white in
+dark. A machine that comes with a weight stack and with plates is one drawing with two ways to load it.
+
+To add or change one: write its `K(…)` line, delete its two files from `build/equipment/`, then
+
+```bash
+for w in 0 1 2 3; do build/art/bin/python scripts/exercise-art/equipment_render.py $w 4 & done; wait
+build/art/bin/python scripts/exercise-art/equipment_pack.py
+```
+
+All 171 take about ten minutes on four cores. `SIZE=300 SPP=10` makes a quick draft. `EquipmentArtTests` fails when something in
+the catalogue has no picture.

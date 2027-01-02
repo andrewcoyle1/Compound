@@ -194,6 +194,7 @@ extension WorkoutTrackerPresenter {
         guard let set = outcome.session.exercises.first(where: { $0.id == exerciseId })?.sets.first(where: { $0.id == setId })
         else { return }
 
+        let interruptedRestEnd = runningRestEnd
         celebrate(set, in: exerciseId, of: outcome.session)
         lastLogAt = now
         if hold?.setId == setId { hold = nil }
@@ -205,6 +206,9 @@ extension WorkoutTrackerPresenter {
         persistFocus(currentExercise?.id)
 
         let rest = outcome.restSeconds
+        stage.justLogged = TrackerStage.JustLogged(
+            setId: setId, restFollows: settings.useRestTimers && rest != nil, interruptedRestEnd: interruptedRestEnd
+        )
         interactor.trackEvent(event: Event.setLogged(
             setId: setId,
             exerciseId: exerciseId,

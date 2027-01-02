@@ -39,6 +39,8 @@ extension WorkoutTrackerView {
                     tiles: presenter.tiles,
                     removedName: removedName,
                     onTile: presenter.onTilePressed,
+                    onNotDone: { presenter.onNotDonePressed($0.id, in: $0.exerciseId) },
+                    onDelete: { deleteSet($0.id, in: $0.exerciseId) },
                     onPutBack: presenter.onPutBackPressed,
                     onAdd: { presenter.stage.sheet = .add }
                 )
@@ -58,7 +60,7 @@ extension WorkoutTrackerView {
         return "\(presenter.placeText) · \(presenter.clockText(at: date))"
     }
 
-    private var removedName: String? {
+    var removedName: String? {
         guard let removed = presenter.stage.removed, presenter.openMembers.contains(where: { $0.id == removed.exerciseId }) else { return nil }
         let first = removed.sets.first { !$0.set.isSubSet } ?? removed.sets.first
         guard let first else { return nil }

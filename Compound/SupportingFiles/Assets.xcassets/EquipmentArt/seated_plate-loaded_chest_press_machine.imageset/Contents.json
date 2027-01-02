@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "seated_plate-loaded_chest_press_machine-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "seated_plate-loaded_chest_press_machine-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

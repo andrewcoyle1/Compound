@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "seated_plate-loaded_hip_abduction_adduction_combo_machine-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "seated_plate-loaded_hip_abduction_adduction_combo_machine-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

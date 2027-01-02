@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "suspension_trainer-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "suspension_trainer-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

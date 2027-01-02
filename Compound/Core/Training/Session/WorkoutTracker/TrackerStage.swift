@@ -12,6 +12,8 @@ struct TrackerStage: Equatable {
 
     /// The rulers for the next set, opened while the rest still runs.
     var isAdjusting = false
+    /// The next set's tile was tapped: what can be done with the set is over the button.
+    var isNextOpen = false
     /// A set other than the next one, changed on a copy until it is saved.
     var fixing: Fix?
     /// All the exercises, in place of the one being done.
@@ -25,6 +27,16 @@ struct TrackerStage: Equatable {
     var typedTimeSetIds: Set<String> = []
     /// Sets just deleted, which can be put back until the next one is logged.
     var removed: Removed?
+    /// The set logged last here, until the next one is.
+    var justLogged: JustLogged?
+
+    struct JustLogged: Equatable {
+        let setId: String
+        /// With a rest to follow, its card offers Undo. Without one, a row over the button does.
+        let restFollows: Bool
+        /// When the rest that the log cut short would have ended.
+        let interruptedRestEnd: Date?
+    }
 
     struct Fix: Equatable {
         let exerciseId: String
@@ -74,10 +86,12 @@ struct TrackerStage: Equatable {
     /// Back to the next set, as after a log.
     mutating func settle() {
         isAdjusting = false
+        isNextOpen = false
         fixing = nil
         typing = nil
         isListOpen = false
         removed = nil
+        justLogged = nil
     }
 }
 

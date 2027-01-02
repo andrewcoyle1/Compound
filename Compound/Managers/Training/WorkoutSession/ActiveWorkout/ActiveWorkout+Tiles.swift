@@ -30,6 +30,8 @@ struct SetTile: Identifiable, Equatable {
     let joinsPrevious: Bool
     /// "Set 2, logged, 60 kilograms, 11 reps".
     let spoken: String
+    /// Logged, even while it is the one being fixed and so drawn as now.
+    var isLogged = false
 }
 
 extension ActiveWorkout {
@@ -64,7 +66,8 @@ extension ActiveWorkout {
                 joinsPrevious: set.side == .right && previous?.side == .left && !set.isSubSet,
                 spoken: rowSpokenLabel(name: name, state: rowState, figures: spokenFigures(
                     of: set, trackingMode: exercise.trackingMode, unit: unit.weightUnit, distanceUnit: unit.distanceUnit
-                ))
+                )),
+                isLogged: set.completedAt != nil
             )
         }
     }

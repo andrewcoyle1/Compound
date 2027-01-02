@@ -22,6 +22,8 @@ struct EquipmentPickerView: View {
     let delegate: EquipmentPickerDelegate
     @Binding private var chosenItems: [EquipmentRef]
     @State private var searchQuery: String = ""
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     init(presenter: EquipmentPickerPresenter, delegate: EquipmentPickerDelegate) {
         self.presenter = presenter
@@ -37,7 +39,8 @@ struct EquipmentPickerView: View {
             }
             ForEach(sections) { section in
                 Text(section.kind.sectionTitle).plateFont(.title).accessibilityAddTraits(.isHeader).padding(.top, Spacing.s)
-                PlateGrid {
+                // Lazy, because the catalogue is long and each has its picture: decoding them all at once froze the app.
+                LazyVGrid(columns: columns, spacing: PlateMetrics.gap) {
                     ForEach(section.items, id: \.self) { plate($0) }
                 }
             }
@@ -54,10 +57,15 @@ struct EquipmentPickerView: View {
         }
     }
 
+    private var columns: [GridItem] {
+        let across = dynamicTypeSize.isAccessibilitySize ? 1 : horizontalSizeClass == .regular ? 3 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: PlateMetrics.gap, alignment: .top), count: across)
+    }
+
     private func plate(_ item: AnyEquipment) -> some View {
         let isPicked = chosenItems.contains(item.ref)
         return Button { presenter.onSelect(item: item, binding: $chosenItems) } label: {
-            ArtPlate(title: item.name, imageName: item.imageName, surface: isPicked ? .picked : .surface)
+            ArtPlate(title: item.name, imageName: item.picture, surface: isPicked ? .picked : .surface)
         }
         .buttonStyle(.platePress)
         .accessibilityAddTraits(isPicked ? .isSelected : [])

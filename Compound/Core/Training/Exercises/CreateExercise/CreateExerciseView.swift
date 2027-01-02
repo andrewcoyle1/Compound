@@ -96,7 +96,7 @@ struct CreateExerciseView: View {
             ForEach(presenter.equipment(of: way), id: \.ref) { item in
                 Button { presenter.onPickEquipmentPressed(way) } label: {
                     VStack(spacing: Spacing.xs) {
-                        ExerciseArt(imageName: item.imageName, isRimmed: true).frame(height: PlateMetrics.key)
+                        ExerciseArt(imageName: item.picture).frame(height: PlateMetrics.key)
                         Text(verbatim: item.name).plateFont(.noteStrong).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                     }
                     .padding(Spacing.s)

@@ -3,7 +3,7 @@ import SwiftUI
 @MainActor
 protocol GymRackInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
-    /// For each machine's picture: an exercise done on it.
+    /// For the exercises done on each machine.
     var allExercises: [ExerciseModel] { get }
     var gymProfiles: [GymProfileModel] { get }
     func saveGymProfile(profile: GymProfileModel, image: PlatformImage?) async throws
@@ -17,8 +17,7 @@ extension GymRackInteractor {
     }
 }
 
-/// The picture of a machine is the picture of an exercise done on it: there are none of the machines
-/// alone.
+/// The picture of a machine: its own, or for one like none in the catalogue, an exercise done on it.
 struct MachineArt {
     private let images: [EquipmentRef: String]
 
@@ -33,5 +32,8 @@ struct MachineArt {
         self.images = images
     }
 
-    func image(for ref: EquipmentRef) -> String? { images[ref] }
+    func image(for ref: EquipmentRef) -> String? { EquipmentArt.picture(of: ref.equipmentId) ?? images[ref] }
+
+    /// A pictured exercise is done on it.
+    func isUsed(_ ref: EquipmentRef) -> Bool { images[ref] != nil }
 }

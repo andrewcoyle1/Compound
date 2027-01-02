@@ -220,6 +220,7 @@ extension CoreInteractor: WorkoutTrackerInteractor {
             mesocycles: mesocycleManager,
             users: userManager,
             macrocycles: macrocycleManager,
+            trainingPlan: trainingPlanManager,
             strava: stravaManager,
             logger: logManager
         ))

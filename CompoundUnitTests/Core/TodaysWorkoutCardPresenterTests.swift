@@ -19,6 +19,7 @@ struct TodaysWorkoutCardPresenterTests {
         private(set) var movedToTomorrow = 0
         func moveTrainingToTomorrow() async { movedToTomorrow += 1 }
         var lighterAsk: LighterAsk?
+        var planLightWorkouts: [LighterAsk] = []
         func askForLighter(_ ask: LighterAsk?) { lighterAsk = ask }
         var canReadSleep = false
         var sleepAnswer: SleepAnswer?
@@ -298,6 +299,36 @@ struct TodaysWorkoutCardPresenterTests {
         #expect(session.isDeload == true)
         #expect(session.exercises[0].workingSets.map(\.weightKg) == [90, 90])
         #expect(session.exercises[0].sets.count == 3)
+
+        presenter.onDoAllOfItPressed()
+        #expect(presenter.lightDay == nil)
+        await presenter.loadTargets()
+        #expect(presenter.targets == ["Squat · 100 kg × 6"])
+    }
+
+    @Test("The plan's light lift is cut once without asking, and can be put off, shortened or done whole")
+    func planLight() async throws {
+        let screen = makeScreen()
+        let (presenter, interactor) = (screen.presenter, screen.interactor)
+        interactor.plannedExercises = [WorkoutExerciseModel(
+            id: "e1", authorId: "author-1", templateId: "ex", name: "Squat", trackingMode: .weightReps, index: 1,
+            sets: (1...4).map {
+                WorkoutSetModel(id: "s\($0)", authorId: "author-1", index: $0, reps: 6, weightKg: 100, isWarmup: false, dateCreated: Date())
+            }
+        )]
+        interactor.planLightWorkouts = [LighterAsk(day: Date(), mesocycleId: "meso-1", round: 1, templateId: "push")]
+
+        #expect(presenter.lightDay == .plan)
+        await presenter.loadTargets()
+        #expect(presenter.targets == ["Squat · 90 kg × 6"])
+        #expect(presenter.stageTitle.hasSuffix(", lighter"))
+        #expect(presenter.stageLines.contains("2 sets") && presenter.stageLines.contains("10% less weight"))
+        #expect(presenter.shorterChoices == [.tenMinutes, .tomorrow, .skip])
+        #expect(interactor.sleepAnswer == nil)
+
+        presenter.onStartPressed()
+        #expect(await TestManagers.eventually { screen.router.shown.last == "tracker" })
+        #expect(interactor.activeSession?.exercises[0].sets.map(\.weightKg) == [90, 90])
 
         presenter.onDoAllOfItPressed()
         #expect(presenter.lightDay == nil)

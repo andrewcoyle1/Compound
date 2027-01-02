@@ -10,10 +10,9 @@
 import Foundation
 
 @MainActor
-protocol AppIntentsInteractor {
+protocol AppIntentsInteractor: WorkoutStartInteractor {
     var mayKeepData: Bool { get }
     var currentUser: UserModel? { get }
-    var activeSession: WorkoutSessionModel? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var activeMesocycle: Mesocycle? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
@@ -91,7 +90,11 @@ extension AppIntentsInteractor {
         }
         let mesocycle = activeMesocycle
         let mesocycleId = mesocycle?.workoutTemplates.contains { $0.id == template.id } == true ? mesocycle?.id : nil
-        try await startWorkout(for: template, in: mesocycleId, microcycleIndex: microcycleIndex(of: template, in: mesocycleId))
+        let round = microcycleIndex(of: template, in: mesocycleId)
+        try await startWorkout(
+            for: template, in: mesocycleId, microcycleIndex: round,
+            isDeloadCycle: lightDay(for: template.id, round: round, of: mesocycleId == nil ? nil : activeMesocycleRun?.mesocycle) != nil
+        )
         openWorkoutTracker()
         return AppIntentsPhrasing.started(name: template.name)
     }

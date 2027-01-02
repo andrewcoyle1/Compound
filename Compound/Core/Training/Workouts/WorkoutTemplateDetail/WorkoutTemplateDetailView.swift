@@ -24,8 +24,8 @@ struct WorkoutTemplateDetailDelegate {
     var mesocycle: Mesocycle?
 
     var isDeloadCycle: Bool { lightDay != nil }
-    /// Made lighter for today, which can be undone.
-    var isLighterToday: Bool { lightDay == .asked && allowsStart }
+    /// Lighter for today alone, which can be undone.
+    var isLighterToday: Bool { lightDay?.isForOneDay == true && allowsStart }
 }
 
 struct WorkoutTemplateDetailView: View {
@@ -98,10 +98,12 @@ struct WorkoutTemplateDetailView: View {
     @ViewBuilder
     private func lighter(_ name: String) -> some View {
         ProgressNote(
-            symbol: Symbol.lighter, title: String(localized: "Your next \(name) is the full one"),
+            symbol: Symbol.lighter,
+            title: delegate.lightDay == .plan
+                ? String(localized: "Your training plan has a light lift today") : String(localized: "Your next \(name) is the full one"),
             detail: String(localized: "Today never lowers a weight or counts as a miss."), method: .lighterDay
         )
-        Button("Do All of It") { presenter.onDoAllOfItPressed() }
+        Button("Do All of It") { presenter.onDoAllOfItPressed(delegate: delegate) }
             .buttonStyle(.plateQuietWide)
     }
 

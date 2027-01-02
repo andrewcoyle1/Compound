@@ -79,6 +79,22 @@ struct TodayRacePlanTests {
         #expect(!moments(today).all.contains { $0.waits })
     }
 
+    @Test("A light lift says why: the plan's week, or how someone is")
+    func lightLift() throws {
+        #expect(try today(on: RacePlanSpyInteractor.monday).liftNote?.isLight != true)
+        plan.planWeeks = [PlanWeekRecord(
+            planId: "plan-1", userId: "me", monday: RacePlanSpyInteractor.monday,
+            sore: [PlanSoreSpot(area: .known(.calf), pain: 4, isWorse: false)]
+        )]
+        let sore = try #require(try today(on: RacePlanSpyInteractor.monday).liftNote)
+        #expect(sore.isLight)
+        #expect(sore.detail == "Because of how you are this week.")
+
+        plan.planWeeks = []
+        let day = try #require(plan.racePlan?.weeks.lazy.flatMap(\.week.sessions).first { $0.kind == .lift && $0.effort == .light }?.day)
+        #expect(try today(on: day).liftNote?.detail == "Your legs have other work this week.")
+    }
+
     @Test("A session left out is not asked for")
     func leftOut() throws {
         plan.planWeeks = [PlanWeekRecord(planId: "plan-1", userId: "me", monday: RacePlanSpyInteractor.monday, skipped: [2])]

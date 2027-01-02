@@ -75,6 +75,7 @@ struct WorkoutFinishManagers {
     let mesocycles: MesocycleManager
     let users: UserManager
     var macrocycles: MacrocycleManager?
+    var trainingPlan: TrainingPlanManager?
     var strava: StravaManager?
     let logger: LogManager
 }
@@ -109,6 +110,7 @@ func finishWorkout(_ session: WorkoutSessionModel, using managers: WorkoutFinish
             users: managers.users,
             mesocycles: managers.mesocycles,
             macrocycles: managers.macrocycles,
+            trainingPlan: managers.trainingPlan,
             sessions: sessionsIncludingThis
         )
         recordFinishedSessionForReviewPrompt(session)

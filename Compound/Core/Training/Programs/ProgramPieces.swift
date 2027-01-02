@@ -315,14 +315,14 @@ extension GlobalRouter {
 
 extension WorkoutTemplateDetailDelegate {
     /// The next workout of the block under way, ready to start.
-    init?(nextIn run: MesocycleSchedule.Run?, sessions: [WorkoutSessionModel], ask: LighterAsk?, onStart: @escaping @Sendable () -> Void) {
+    init?(nextIn run: MesocycleSchedule.Run?, sessions: [WorkoutSessionModel], light: any LightDayReading, onStart: @escaping @Sendable () -> Void) {
         guard let run, let next = MesocycleSchedule.progress(of: run, sessions: sessions).next else { return nil }
         let round = next.cycleIndex + 1
         self.init(
             workoutTemplate: next.dayPlan,
             mesocycleId: run.mesocycle.id,
             onStartWorkoutPressed: onStart,
-            lightDay: LightDay(templateId: next.dayPlan.id, round: round, mesocycle: run.mesocycle, ask: ask, now: Date()),
+            lightDay: light.lightDay(for: next.dayPlan.id, round: round, of: run.mesocycle),
             microcycleIndex: round,
             periodisationPhase: PeriodisationPhase(round: round, of: run.mesocycle)
         )

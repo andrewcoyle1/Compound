@@ -202,20 +202,23 @@ class TodaysWorkoutCardPresenter {
 
     /// Only for today and only this workout. It waits to be started like any other.
     private func makeLighter() {
-        guard let slot = startableSlot, let run = interactor.activeMesocycleRun else { return }
+        guard ask(isWhole: nil) else { return }
+        offerSleepOnce()
+    }
+
+    private func ask(isWhole: Bool?) -> Bool {
+        guard let slot = startableSlot, let run = interactor.activeMesocycleRun else { return false }
         interactor.askForLighter(LighterAsk(
-            day: Date(), mesocycleId: run.mesocycle.id, round: slot.cycleIndex + 1, templateId: slot.dayPlan.id
+            day: Date(), mesocycleId: run.mesocycle.id, round: slot.cycleIndex + 1, templateId: slot.dayPlan.id, isWhole: isWhole
         ))
         phoneRevision += 1
         interactor.playHaptic(option: .success)
-        offerSleepOnce()
+        return true
     }
 
     /// Nothing is sent about it: a lighter day says something about how a person is.
     func onDoAllOfItPressed() {
-        interactor.askForLighter(nil)
-        phoneRevision += 1
-        interactor.playHaptic(option: .success)
+        _ = ask(isWhole: true)
     }
 
     /// Tomorrow instead. The plan waits by itself; the days they picked have to be told.
@@ -275,13 +278,15 @@ class TodaysWorkoutCardPresenter {
                 microcycleIndex: slot.cycleIndex + 1
             )
             let lightDay = lightDay
-            if lightDay == .easyRound { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            let whole = session
+            var lighter = session
+            lighter.applyDeload { interactor.deloadRounding(for: $0) }
+            // An easy round and the training plan make it light without asking, so that is the workout.
+            if lightDay == .easyRound || lightDay == .plan { session = lighter }
             var small = session
             small.keepShortSets()
-            var lighter = session
-            if lightDay != .easyRound { lighter.applyDeload { interactor.deloadRounding(for: $0) } }
             setCounts = SetCounts(all: Self.workingSets(session), small: Self.workingSets(small), light: Self.workingSets(lighter))
-            lighterTakesWeightOff = zip(session.exercises, lighter.exercises).contains {
+            lighterTakesWeightOff = zip(whole.exercises, lighter.exercises).contains {
                 $0.workingSets.first?.weightKg != $1.workingSets.first?.weightKg
             }
             if lightDay == .asked { session = lighter }

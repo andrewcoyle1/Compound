@@ -6696,6 +6696,16 @@
         }
       }
     },
+    "A light lift in your plan today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy, pesas ligeras en tu plan"
+          }
+        }
+      }
+    },
     "A Lighter Day" : {
       "localizations" : {
         "es" : {
@@ -10192,6 +10202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "barras, discos y tú"
+          }
+        }
+      }
+    },
+    "Because of how you are this week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por cómo estás esta semana."
           }
         }
       }
@@ -21993,16 +22013,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dejarlos separados"
-          }
-        }
-      }
-    },
-    "Keep today’s lift light" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que las pesas de hoy sean ligeras"
           }
         }
       }
@@ -40144,12 +40154,12 @@
         }
       }
     },
-    "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices." : {
+    "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices. So is keeping lifts light in a training plan's easier weeks, in the last weeks before a race and in a week with a sore spot." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar el recorte de la semana más fácil en un solo día, la mitad de las series, el 90% del peso y contarlo como un entrenamiento completo para tu semana son decisiones propias de Compound."
+            "value" : "Usar el recorte de la semana más fácil en un solo día, la mitad de las series, el 90% del peso y contarlo como un entrenamiento completo para tu semana son decisiones propias de Compound. También lo es mantener las pesas ligeras en las semanas más suaves de un plan de entrenamiento, en las últimas semanas antes de una competición y en una semana con una molestia."
           }
         }
       }
@@ -42124,12 +42134,12 @@
         }
       }
     },
-    "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week." : {
+    "When you pick Make it lighter, or your training plan has a light lift that day, the workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next full workout carries on where you were. Lifters and coaches cut sets and effort in the same way when they plan an easier week." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando eliges Hacerlo más ligero, el entrenamiento de ese día conserva más o menos la mitad de sus series efectivas (la mitad, redondeada hacia arriba: 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado al peso más cercano que permite tu equipo, y un escalón más ligero cuando ese sería el peso previsto. Las repeticiones y los calentamientos se quedan. Cuenta como un entrenamiento para tu semana. Nunca baja tus próximos pesos ni se usa para tu tiempo habitual, así que la próxima vez toca el entrenamiento completo. Quienes levantan pesas y sus entrenadores recortan las series y el esfuerzo del mismo modo cuando planifican una semana más fácil."
+            "value" : "Cuando eliges Hacerlo más ligero, o tu plan de entrenamiento tiene pesas ligeras ese día, el entrenamiento conserva más o menos la mitad de sus series efectivas (la mitad, redondeada hacia arriba: 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado al peso más cercano que permite tu equipo, y un escalón más ligero cuando ese sería el peso previsto. Las repeticiones y los calentamientos se quedan. Cuenta como un entrenamiento para tu semana. Nunca baja tus próximos pesos ni se usa para tu tiempo habitual, así que el próximo entrenamiento completo sigue donde estabas. Quienes levantan pesas y sus entrenadores recortan las series y el esfuerzo del mismo modo cuando planifican una semana más fácil."
           }
         }
       }
@@ -45972,6 +45982,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu plan de entrenamiento"
+          }
+        }
+      }
+    },
+    "Your training plan has a light lift today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan de entrenamiento tiene hoy pesas ligeras"
           }
         }
       }

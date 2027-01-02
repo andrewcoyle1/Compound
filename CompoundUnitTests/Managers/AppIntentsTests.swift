@@ -52,6 +52,19 @@ struct AppIntentsTests {
         #expect(stub.startedMicrocycles == [3])
     }
 
+    @Test("An easy round is as light from Siri as from its Start button")
+    func startWorkoutInAnEasyRound() async throws {
+        let template = Self.template(name: "Legs")
+        var mesocycle = Self.mesocycle([template])
+        mesocycle.deload = .start
+        let stub = StubAppIntentsInteractor(user: Self.user(), mesocycle: mesocycle)
+        stub.sessionAfterStart = WorkoutSessionModel(authorId: "me", name: "Legs", dateCreated: .now, exercises: [])
+
+        _ = try await stub.startWorkoutFromIntent(templateId: template.id)
+
+        #expect(stub.activeSession?.isDeload == true)
+    }
+
     @Test func startWorkoutPassesNoMicrocycleForALibraryTemplate() async throws {
         let template = Self.template(name: "Push Day")
         let stub = StubAppIntentsInteractor(user: Self.user(), templates: [template])
@@ -253,7 +266,11 @@ private final class StubAppIntentsInteractor: AppIntentsInteractor {
         startedTemplateIds.append(template.id)
         startedMesocycleIds.append(mesocycleId)
         startedMicrocycles.append(microcycleIndex)
+        activeSession = sessionAfterStart
     }
+
+    var sessionAfterStart: WorkoutSessionModel?
+    func updateActiveSession(_ session: WorkoutSessionModel) throws { activeSession = session }
 
     func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws {
         savedMeasurements.append(bodyMeasurement)

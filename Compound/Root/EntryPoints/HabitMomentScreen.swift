@@ -105,7 +105,7 @@ struct HabitMomentScreen: View {
     @ViewBuilder private var lighterWorkout: some View {
         let interactor = builder.interactor
         let delegate = WorkoutTemplateDetailDelegate(
-            nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, ask: interactor.lighterAsk
+            nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, light: interactor
         ) { }
         if let delegate { builder.workoutTemplateDetailView(router: router, delegate: delegate) }
     }

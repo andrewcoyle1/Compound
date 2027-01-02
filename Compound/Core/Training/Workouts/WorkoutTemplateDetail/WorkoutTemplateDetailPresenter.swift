@@ -240,8 +240,11 @@ class WorkoutTemplateDetailPresenter {
     }
 
     /// Today's workout whole again. Back to the page it came from, which shows it.
-    func onDoAllOfItPressed() {
-        interactor.askForLighter(nil)
+    func onDoAllOfItPressed(delegate: WorkoutTemplateDetailDelegate) {
+        guard let mesocycleId = delegate.mesocycleId, let round = delegate.microcycleIndex else { return }
+        interactor.askForLighter(LighterAsk(
+            day: Date(), mesocycleId: mesocycleId, round: round, templateId: delegate.workoutTemplate.id, isWhole: true
+        ))
         interactor.playHaptic(option: .success)
         router.dismissScreen()
     }

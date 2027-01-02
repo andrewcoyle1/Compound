@@ -22,6 +22,7 @@ extension WidgetSnapshot {
         weeklyGoal: Int,
         breaks: [TrainingBreak] = [],
         lighterAsk: LighterAsk? = nil,
+        planLightWorkouts: [LighterAsk] = [],
         figure: BodyFigure = .man,
         now: Date = Date(),
         calendar: Calendar = .current
@@ -29,7 +30,8 @@ extension WidgetSnapshot {
         func workout(on date: Date) -> TodaysWorkout? {
             MesocycleSchedule.todayItem(run: run, sessions: sessions, now: date, calendar: calendar).map { item in
                 let light = LightDay(
-                    templateId: item.dayPlan.id, round: item.cycleIndex, mesocycle: run?.mesocycle, ask: lighterAsk, now: date, calendar: calendar
+                    templateId: item.dayPlan.id, round: item.cycleIndex, mesocycle: run?.mesocycle, ask: lighterAsk, planned: planLightWorkouts,
+                    now: date, calendar: calendar
                 )
                 return TodaysWorkout(item: item, isLight: light != nil, sessions: sessions, figure: figure)
             }
@@ -80,6 +82,7 @@ func refreshWidgetSnapshot(
     users: UserManager,
     mesocycles: MesocycleManager,
     macrocycles: MacrocycleManager?,
+    trainingPlan: TrainingPlanManager?,
     sessions: [WorkoutSessionModel],
     weeklyGoal: Int? = nil
 ) {
@@ -95,6 +98,7 @@ func refreshWidgetSnapshot(
         weeklyGoal: weeklyGoal ?? CircleWeek.goal(for: user),
         breaks: users.privateSettings.trainingBreaks ?? [],
         lighterAsk: macrocycles?.lighterAsk,
+        planLightWorkouts: trainingPlan?.lightWorkouts(of: run, sessions: sessions) ?? [],
         figure: BodyFigure(user.submittedGender)
     ))
 }
@@ -110,6 +114,7 @@ extension CoreInteractor {
             users: userManager,
             mesocycles: mesocycleManager,
             macrocycles: macrocycleManager,
+            trainingPlan: trainingPlanManager,
             sessions: workoutSessionManager.workoutSessions,
             weeklyGoal: weeklyGoal
         )

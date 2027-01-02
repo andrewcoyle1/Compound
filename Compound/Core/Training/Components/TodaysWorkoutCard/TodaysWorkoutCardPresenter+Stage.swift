@@ -52,11 +52,11 @@ extension TodaysWorkoutCardPresenter {
     // MARK: - The stage
 
     /// "After work" on a day they picked, then "Week 3 of 5", "5 exercises", "~40 min", as many as are known.
-    /// On a day made lighter: "6 sets", "10% less weight", "~20 min".
+    /// On a lighter day: "6 sets", "10% less weight", "~20 min".
     var stageLines: [String] {
         guard let template = todaysWorkoutTemplate else { return [] }
         let agenda = agenda
-        if lightDay == .asked {
+        if lightDay?.isForOneDay == true {
             return [
                 agenda?.isToday == true ? agenda?.habit.cue : nil,
                 setCounts.map { Format.sets(Double($0.light)) },
@@ -72,10 +72,10 @@ extension TodaysWorkoutCardPresenter {
         ].compactMap { $0 }
     }
 
-    /// "Leg Day", or "Leg Day, lighter" once it was asked for.
+    /// "Leg Day", or "Leg Day, lighter" for today.
     var stageTitle: String {
         let name = todaysWorkoutTemplate?.name ?? ""
-        return lightDay == .asked ? String(localized: "\(name), lighter") : name
+        return lightDay?.isForOneDay == true ? String(localized: "\(name), lighter") : name
     }
 
     /// What loads the stage's figures again: another workout, or the same one lighter.

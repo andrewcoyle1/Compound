@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "aerobic_steps-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "aerobic_steps-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "bumper_plates-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "bumper_plates-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

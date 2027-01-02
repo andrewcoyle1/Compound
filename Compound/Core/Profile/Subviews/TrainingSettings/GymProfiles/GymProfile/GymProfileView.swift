@@ -97,35 +97,35 @@ struct GymProfileView: View {
     private var weightSections: some View {
         KitSection(title: "Free Weights", items: presenter.filteredFreeWeights) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName,
+                name: item.name, imageName: item.picture,
                 detail: KitWeights.list(item.range.filter(\.isActive).map { ($0.availableWeights, $0.unit) }),
                 editTitle: "Weights", isHere: $item.isActive
             ) { presenter.onEditFreeWeightPressed(freeWeight: $item) }
         }
         KitSection(title: "Loadable Bars", items: presenter.filteredLoadableBars) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName,
+                name: item.name, imageName: item.picture,
                 detail: KitWeights.list(item.baseWeights.filter(\.isActive).map { ($0.baseWeight, $0.unit) }),
                 editTitle: "Weights", isHere: $item.isActive
             ) { presenter.onEditLoadableBarPressed(loadableBar: $item) }
         }
         KitSection(title: "Fixed Weight Bars", items: presenter.filteredFixedWeightBars) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName,
+                name: item.name, imageName: item.picture,
                 detail: KitWeights.list(item.baseWeights.filter(\.isActive).map { ($0.baseWeight, $0.unit) }),
                 editTitle: "Weights", isHere: $item.isActive
             ) { presenter.onEditFixedWeightBarPressed(fixedWeightBar: $item) }
         }
         KitSection(title: "Bands", items: presenter.filteredBands) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName,
+                name: item.name, imageName: item.picture,
                 detail: KitWeights.list(item.range.filter(\.isActive).map { ($0.availableResistance, $0.unit) }),
                 editTitle: "Bands", isHere: $item.isActive
             ) { presenter.onEditBandPressed(band: $item) }
         }
         KitSection(title: "Body Weights", items: presenter.filteredBodyWeights) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName,
+                name: item.name, imageName: item.picture,
                 detail: KitWeights.list(item.range.filter(\.isActive).map { ($0.availableWeights, $0.unit) }),
                 editTitle: "Weights", isHere: $item.isActive
             ) { presenter.onEditBodyWeightPressed(bodyWeight: $item) }
@@ -135,14 +135,14 @@ struct GymProfileView: View {
     @ViewBuilder
     private var otherSections: some View {
         KitSection(title: "Benches & Racks", items: presenter.filteredSupportEquipment) { $item in
-            GymKitTile(name: item.name, imageName: item.imageName, isHere: $item.isActive)
+            GymKitTile(name: item.name, imageName: item.picture, isHere: $item.isActive)
         }
         KitSection(title: "Accessories", items: presenter.filteredAccessoryEquipment) { $item in
-            GymKitTile(name: item.name, imageName: item.imageName, isHere: $item.isActive)
+            GymKitTile(name: item.name, imageName: item.picture, isHere: $item.isActive)
         }
         KitSection(title: "Loadable Accessories", items: presenter.filteredLoadableAccessoryEquipment) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName,
+                name: item.name, imageName: item.picture,
                 detail: GymEquipmentFormat.weight(item.baseWeight, item.unit),
                 editTitle: "Weight", isHere: $item.isActive
             ) { presenter.onEditLoadableAccessoryEquipmentPressed(loadableAccessoryEquipment: $item) }
@@ -171,7 +171,7 @@ private struct GymProfileMachineSections: View {
     var body: some View {
         KitSection(title: "Cable Machines", items: presenter.filteredCableMachines) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName, detail: stackText(item),
+                name: item.name, imageName: item.picture, detail: stackText(item),
                 editTitle: "Edit Machine", isHere: $item.isActive,
                 onEdit: { presenter.onEditStackMachinePressed(machine: $item) },
                 onDuplicate: { presenter.onDuplicateMachinePressed(in: \.cableMachines, id: item.id) },
@@ -180,7 +180,7 @@ private struct GymProfileMachineSections: View {
         }
         KitSection(title: "Plate Loaded Machines", items: presenter.filteredPlateLoadedMachines) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName, detail: baseText(item),
+                name: item.name, imageName: item.picture, detail: baseText(item),
                 editTitle: "Edit Machine", isHere: $item.isActive,
                 onEdit: { presenter.onEditPlateLoadedMachinePressed(plateLoadedMachine: $item) },
                 onDuplicate: { presenter.onDuplicateMachinePressed(in: \.plateLoadedMachines, id: item.id) },
@@ -189,7 +189,7 @@ private struct GymProfileMachineSections: View {
         }
         KitSection(title: "Pin Loaded Machines", items: presenter.filteredPinLoadedMachines) { $item in
             GymKitTile(
-                name: item.name, imageName: item.imageName, detail: stackText(item),
+                name: item.name, imageName: item.picture, detail: stackText(item),
                 editTitle: "Edit Machine", isHere: $item.isActive,
                 onEdit: { presenter.onEditStackMachinePressed(machine: $item) },
                 onDuplicate: { presenter.onDuplicateMachinePressed(in: \.pinLoadedMachines, id: item.id) },

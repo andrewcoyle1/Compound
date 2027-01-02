@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "glute_ham_developer-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "glute_ham_developer-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

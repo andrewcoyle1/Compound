@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "pull_up_bar-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "pull_up_bar-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

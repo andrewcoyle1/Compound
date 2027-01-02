@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "fat_grip_attachments-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "fat_grip_attachments-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

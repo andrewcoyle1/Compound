@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "cambered_squat_bar-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "cambered_squat_bar-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

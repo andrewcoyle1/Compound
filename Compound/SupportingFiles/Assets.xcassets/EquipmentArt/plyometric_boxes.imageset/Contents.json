@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "plyometric_boxes-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "plyometric_boxes-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

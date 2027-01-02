@@ -47,7 +47,7 @@ class GymRackPresenter {
 
     private func list<Machine: CustomizableMachine>(_ machines: [Machine]) -> [RackMachine] {
         machines.filter(\.isActive).map {
-            RackMachine(kind: Machine.kind, instanceId: $0.id, name: $0.name, imageName: $0.imageName ?? art.image(for: $0.equipmentRef), isCustom: $0.isCustom)
+            RackMachine(kind: Machine.kind, instanceId: $0.id, name: $0.name, imageName: $0.picture ?? art.image(for: $0.equipmentRef), isCustom: $0.isCustom)
         }
     }
 

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "fixed_weight_ez_bar-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "fixed_weight_ez_bar-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

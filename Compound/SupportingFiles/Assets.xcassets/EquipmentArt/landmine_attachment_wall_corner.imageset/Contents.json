@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "landmine_attachment_wall_corner-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "landmine_attachment_wall_corner-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "barbell-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "barbell-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

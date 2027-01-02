@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "v_bar_row_grip_attachment-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "v_bar_row_grip_attachment-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

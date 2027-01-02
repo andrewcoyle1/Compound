@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "head_harness-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "head_harness-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

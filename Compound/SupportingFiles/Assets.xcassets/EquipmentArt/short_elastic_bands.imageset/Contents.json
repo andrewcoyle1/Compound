@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "short_elastic_bands-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "short_elastic_bands-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

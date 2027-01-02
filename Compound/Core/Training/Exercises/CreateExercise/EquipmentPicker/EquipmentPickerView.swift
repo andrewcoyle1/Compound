@@ -57,7 +57,7 @@ struct EquipmentPickerView: View {
     private func plate(_ item: AnyEquipment) -> some View {
         let isPicked = chosenItems.contains(item.ref)
         return Button { presenter.onSelect(item: item, binding: $chosenItems) } label: {
-            ArtPlate(title: item.name, imageName: item.imageName, surface: isPicked ? .picked : .surface)
+            ArtPlate(title: item.name, imageName: item.picture, surface: isPicked ? .picked : .surface)
         }
         .buttonStyle(.platePress)
         .accessibilityAddTraits(isPicked ? .isSelected : [])

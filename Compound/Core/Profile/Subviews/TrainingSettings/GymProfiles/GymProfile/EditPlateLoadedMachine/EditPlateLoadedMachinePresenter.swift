@@ -18,7 +18,7 @@ class EditPlateLoadedMachinePresenter {
         self.plateLoadedMachineBinding = plateLoadedMachineBinding
         self.originalName = plateLoadedMachineBinding.wrappedValue.name
         let ref = plateLoadedMachineBinding.wrappedValue.equipmentRef
-        self.imageName = plateLoadedMachineBinding.wrappedValue.imageName ?? MachineArt(exercises: interactor.allExercises).image(for: ref)
+        self.imageName = plateLoadedMachineBinding.wrappedValue.picture ?? MachineArt(exercises: interactor.allExercises).image(for: ref)
     }
     
     func onViewAppear() {

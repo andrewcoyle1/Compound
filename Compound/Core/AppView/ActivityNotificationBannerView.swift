@@ -37,6 +37,8 @@ struct ActivityNotificationBannerView: View {
             return notification.challengeCompleteTitle
         case .challengeAdded:
             return notification.challengeAddedTitle
+        case .challengeInvited, .groupInvited:
+            return notification.invitedTitle
         }
     }
 

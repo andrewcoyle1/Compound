@@ -207,7 +207,7 @@ function CheckInStage({ week }: { week: Date }) {
   const { present } = useNavigation();
   const { skip } = useCheckInActions();
   const { logs, latest, isPaused } = useCheckIn();
-  const flow = useMemo(() => logs && latest && checkInFlow({ ...logs, settings: logs.strategy ?? strategy.defaults, expenditureKcal: latest.kcal, isPaused }, new Date()), [logs, latest, isPaused]);
+  const flow = useMemo(() => logs && latest && checkInFlow({ ...logs, week, settings: logs.strategy ?? strategy.defaults, expenditureKcal: latest.kcal, isPaused }, new Date()), [logs, latest, isPaused, week]);
   return (
     <Stage
       actions={

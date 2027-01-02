@@ -50,6 +50,7 @@ extension Samples {
         notification.shareId = "share_contract_full"
         notification.isReply = true
         notification.challengeId = "challenge_contract_full"
+        notification.groupId = "group_contract_full"
         return notification
     }()
 
@@ -104,7 +105,9 @@ extension Samples {
         startsAt: date("2026-10-01T00:00:00.000Z"),
         endsAt: date("2026-10-31T00:00:00.000Z"),
         memberIds: [socialActor, socialFriend],
-        dateCreated: date("2026-09-30T18:20:00.750Z")
+        dateCreated: date("2026-09-30T18:20:00.750Z"),
+        kind: ChallengeModel.together,
+        invitedIds: ["user_contract_asked"]
     )
 
     static let minimalChallenge = ChallengeModel(

@@ -33,17 +33,17 @@ extension MethodInfo {
     static let weeklySessionGoal = MethodInfo(
         id: "habits.weeklyGoal",
         title: "Weekly Goal and Streak",
-        summary: "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count, doesn't break it and uses no spare. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none.",
+        summary: "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count, doesn't break it and uses no spare. Nor does a week that came up short with a break you set in it. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none.",
         formula: """
         week met = sessions in the week ≥ goal
         streak = met weeks since the last short week with no spare, this week included once met
-        short week = 1 to goal − 1 sessions; a week with none is passed over
+        short week = 1 to goal − 1 sessions; a week with none, or a short one with a day of a break in it, is passed over
         spare weeks: +1 at every 4th met week in a row, 2 at most
         a short week, once over, uses 1 spare and keeps the streak
         default goal 3; range 1–7
         """,
         limitations: "Habit studies follow groups over weeks to months; how long a habit takes varies widely between people. The trial of spare days counted steps for four weeks, not workouts for months. A streak measures consistency, not progress.",
-        ownChoices: "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines.",
+        ownChoices: "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts or a short week with a break in it, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines.",
         citations: [.bull2020, .currier2026, .lally2010, .sharif2021]
     )
 

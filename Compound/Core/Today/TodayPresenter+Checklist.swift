@@ -39,11 +39,7 @@ extension TodayPresenter {
     /// Today's own finished workout, the newest if there are several.
     var sessionFinishedToday: WorkoutSessionModel? {
         interactor.workoutSessions
-            .filter { session in
-                guard let ended = session.endedAt else { return false }
-                return session.authorId == interactor.userId && !session.isRestDay && session.deletedAt == nil
-                    && Calendar.current.isDateInToday(ended)
-            }
+            .filter { $0.authorId == interactor.userId && $0.wasTrained(on: now()) }
             .max { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
     }
 

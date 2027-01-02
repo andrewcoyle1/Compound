@@ -7,7 +7,7 @@ import SwiftUI
 
 struct WeekStoryDelegate {
     enum Week {
-        /// The seven finished days, with the weekly check-in's questions. `weekStart` is the week it records.
+        /// The seven days before the weekly check-in was due, with its questions. `weekStart` is the week it records.
         case checkIn(weekStart: Date)
         /// The week `date` is in, to look back on.
         case past(date: Date)

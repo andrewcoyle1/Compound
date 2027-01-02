@@ -29,6 +29,9 @@ enum DeepLink: Equatable {
     /// A challenge's standings, from a push about it.
     case challenge(id: String)
 
+    /// A group on Social, or the question whether to join it.
+    case group(id: String)
+
     /// The notifications screen, from a follow-request push. Lands on Social, which opens it from
     /// its bell.
     case notifications
@@ -137,6 +140,10 @@ enum DeepLink: Equatable {
             NotificationCenter.default.post(
                 name: Constants.openFriendsItem, object: nil, userInfo: ["type": "challenge_added", "challenge_id": id]
             )
+        case .group(let id):
+            NotificationCenter.default.post(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "group_invited", "group_id": id]
+            )
         case .notifications:
             NotificationCenter.default.post(name: Constants.openNotifications, object: nil)
         case .join(let code):
@@ -198,7 +205,8 @@ enum DeepLink: Equatable {
         case "share":
             guard let share = id("share_id"), let sender = id("actor_id") else { return nil }
             return .share(id: share, senderId: sender)
-        case "challenge_complete", "challenge_added": return id("challenge_id").map { .challenge(id: $0) }
+        case "group_invited": return id("group_id").map { .group(id: $0) }
+        case "challenge_complete", "challenge_added", "challenge_invited": return id("challenge_id").map { .challenge(id: $0) }
         default: return nil
         }
     }

@@ -35,7 +35,8 @@ struct PlateBar: View {
     var body: some View {
         VStack(spacing: Spacing.s) {
             ZStack {
-                Rectangle().fill(.inkQuaternary).frame(height: Self.rod)
+                // Under every plate: the ones beside the front one sit below zero.
+                Rectangle().fill(.inkQuaternary).frame(height: Self.rod).zIndex(-Double(plates.count + 1))
                 ForEach(Array(plates.enumerated()), id: \.element.id) { index, plate in
                     Button { move(to: index) } label: { drawn(plate, isFront: index == front) }
                         .buttonStyle(.platePress)

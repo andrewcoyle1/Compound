@@ -8,7 +8,7 @@
 import SwiftUI
 
 @MainActor
-protocol TrainingRouter: BlockEndEntryRouter {
+protocol TrainingRouter: BlockEndEntryRouter, RacePlanEntryRouter {
 #if DEV || MOCK
 func showDevSettingsView()
 #endif

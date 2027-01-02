@@ -124,6 +124,9 @@ struct TodayPresenterTests {
             analyticsSettings = settings
         }
         var stravaIsConnected = false
+        var isRacePlanOffered = false
+        var racePlan: RacePlan?
+        var cardioSessions: [CardioSession] = []
         var followingWorkoutSessions: [WorkoutSessionModel] = []
         var followingUsers: [UserModel] = []
     }
@@ -139,6 +142,20 @@ struct TodayPresenterTests {
         private(set) var shown: [String] = []
         private(set) var alertTitles: [String] = []
         private(set) var addMealDelegates: [AddMealDelegate] = []
+
+        private(set) var planSessions: [RacePlanSessionDelegate] = []
+        func showRacePlanView() { shown.append("racePlan") }
+        func showMakeRacePlanView() { shown.append("makeRacePlan") }
+        func showRacePlanWeekView(weekId: String) { shown.append("racePlanWeek") }
+        func showRacePlanSessionView(delegate: RacePlanSessionDelegate) {
+            shown.append("racePlanSession")
+            planSessions.append(delegate)
+        }
+        func showRacePlanMoveView(delegate: RacePlanSessionDelegate) {
+            shown.append("racePlanMove")
+            planSessions.append(delegate)
+        }
+        func showRacePlanProposalView() { shown.append("racePlanProposal") }
 
         func showDevSettingsView() { shown.append("devSettings") }
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }

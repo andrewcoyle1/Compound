@@ -55,6 +55,11 @@ function weeksHold(input: TrainingPlanInput, S: PlanSettings, weeks: readonly Pl
       if (swims) assert.ok(s.kind === 'run' || s.kind === 'lift', why);
     }
     if (isRaceWeek) return;
+    // Nothing is over what the person said they have. Short sessions, and the ones they fixed, can't be made shorter.
+    // A usual week counts as more where a sport in it is under its shortest session.
+    const canGive = cardio(w).some((s) => !s.isLong && !s.isBrick && !s.isFixed && s.minutes >= S.shortest + 5);
+    const usual = input.usualBySport ? input.usualBySport.swim + input.usualBySport.ride + input.usualBySport.run : input.usualMinutes;
+    if (canGive) assert.ok(w.minutes <= Math.max(input.mostMinutes, usual + 2 * S.shortest) + 1e-9, `${why} ${w.minutes} minutes in week ${w.number}`);
     // A midweek race takes the end of the week before, long run and all.
     const longRun = long(w, 'run') || runs.at(-1)!;
     assert.ok(longRun <= Math.max(...runs.slice(-S.longRunWeeks)) * S.longRunStep + 1e-9, `${why} long run in week ${w.number}`);
@@ -343,7 +348,7 @@ test('a usual week by sport is where the plan starts', () => {
   assert.deepEqual([of(first, 'swim'), of(first, 'ride'), of(first, 'run'), long(first, 'run')], [60, 240, 60, 60]);
   // Riding is already past its share of the biggest week, so it stays and the others grow less.
   const top = plan({ usualBySport: { swim: 60, ride: 240, run: 60 }, mostMinutes: 420 }).weeks[23]!;
-  assert.deepEqual([top.minutes, of(top, 'ride')], [430, 245]);
+  assert.deepEqual([top.minutes, of(top, 'ride')], [420, 235]);
 });
 
 test('a session someone does every week keeps its day and comes out of the plan', () => {

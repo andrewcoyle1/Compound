@@ -44,6 +44,8 @@ struct TodayLinkSymbol: View {
         Image(systemName: symbol)
             .plateFont(.action)
             .foregroundStyle(.inkPrimary)
+            // Its circle stays the same size.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(width: ControlSize.thumbnail, height: ControlSize.thumbnail)
             .background(.quietFill, in: .circle)
             .accessibilityHidden(true)

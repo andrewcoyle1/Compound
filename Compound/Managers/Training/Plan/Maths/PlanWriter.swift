@@ -36,6 +36,8 @@ struct PlanWriter {
         let phase: PlanPhase
         let isEasier: Bool
         let monday: String
+        /// The most minutes it may come to.
+        let most: Double
     }
 
     private struct RaceWeekSession {
@@ -94,6 +96,7 @@ struct PlanWriter {
             // The first two full weeks are the same, and the last is the biggest.
             let step = Double(max(0, full.filter { $0 <= number }.count - 2)) / Double(max(1, full.count - 2))
             var amounts = now.mixed(with: peak, step)
+            var most = fits(now)
             if easier.contains(number) { amounts = amounts.scaled(by: settings.easier, longRun: settings.easierLongRun) }
             let limit = Int((Double(runs.suffix(settings.longRunWeeks).max() ?? 0) * settings.longRunStep + 1e-9).rounded(.down))
             if number > lastFull {
@@ -102,13 +105,14 @@ struct PlanWriter {
                 var reached = peak
                 reached.longRun = Double(runs[lastFull])
                 amounts = reached.scaled(by: left, longRun: left)
+                most *= left
             }
             let longRun = min(max(PlanRounding.five(amounts.longRun), settings.shortest), limit)
             amounts.longRun = Double(longRun)
             runs.append(longRun)
             let facts = WeekFacts(
                 number: number, count: count, phase: phase(number, lastFull: lastFull), isEasier: easier.contains(number),
-                monday: PlanDay.adding(7 * (number - 1), to: start)
+                monday: PlanDay.adding(7 * (number - 1), to: start), most: most
             )
             weeks.append(week(facts, amounts))
         }
@@ -118,9 +122,10 @@ struct PlanWriter {
 
     /// A week after a race: a share of where the plan starts, all of it easy.
     func easyWeek(_ monday: String, share: Double) -> PlanWeek {
-        var amounts = now().scaled(by: share, longRun: share)
+        let now = self.now()
+        var amounts = now.scaled(by: share, longRun: share)
         amounts.longRun = Double(max(PlanRounding.five(amounts.longRun), settings.shortest))
-        return week(WeekFacts(number: 0, count: 0, phase: .recovery, isEasier: true, monday: monday), amounts)
+        return week(WeekFacts(number: 0, count: 0, phase: .recovery, isEasier: true, monday: monday, most: fits(now)), amounts)
     }
 
     private func isEasier(_ number: Int, lastFull: Int) -> Bool {
@@ -168,7 +173,7 @@ struct PlanWriter {
 
     /// The biggest week. `steps` is how many weeks grow on the way to it.
     private func peak(from now: Amounts, steps: Int) -> Amounts {
-        let all = max(Double(input.mostMinutes), now.total)
+        let all = fits(now)
         func isStill(_ sport: PlanSport) -> Bool { input.careful.contains(sport) || !has(sport) }
         let swim = isStill(.swim) ? now.swim : max(now.swim, min(all * share.swim, Double(pools * settings.most.swim)))
         let run = isStill(.run) ? now.run : max(now.run, min(all * share.run, now.run * (1 + settings.runGrowth * Double(steps))))
@@ -225,7 +230,10 @@ struct PlanWriter {
             ride: split(left.ride, most: most.ride, into: room(.ride)).map { easy(.ride, $0) },
             run: split(left.run, most: most.run, into: room(.run)).map { easy(.run, $0) }
         )
-        let all = (loose.ride + loose.run + loose.swim + fixed.map(\.session)).reduce(longRide + longRun + brick) { $0 + $1.minutes }
+        func sum() -> Int { (loose.ride + loose.run + loose.swim + fixed.map(\.session)).reduce(longRide + longRun + brick) { $0 + $1.minutes } }
+        // Each session is rounded by itself, and together they can come to more than the person has.
+        trim(&loose, by: Double(sum()) - week.most)
+        let all = sum()
         harden(&loose, week, hard: fixed.reduce(settings.hardShare[week.phase] * Double(all)) {
             $0 - ($1.session.effort == .hard ? Double($1.session.minutes) * settings.hardPart : 0)
         })
@@ -247,6 +255,26 @@ struct PlanWriter {
             number: week.number, monday: week.monday, phase: week.phase, toward: race.distance, isEasier: week.isEasier, minutes: all,
             sessions: days.sorted()
         )
+    }
+
+    /// The biggest week that fits: what was asked for, or what is done already where that is more.
+    private func fits(_ now: Amounts) -> Double { max(Double(input.mostMinutes), now.total) }
+
+    /// Takes five minutes at a time off the longest session, the last of them first, until `minutes` are gone or none can give.
+    private func trim(_ loose: inout BySport<[PlanSession]>, by minutes: Double) {
+        var over = minutes
+        while over > 0 {
+            var longest: (sport: PlanSport, index: Int)?
+            for sport in [PlanSport.ride, .run, .swim] {
+                for (index, session) in loose[sport].enumerated()
+                where session.minutes >= longest.map({ loose[$0.sport][$0.index].minutes }) ?? 0 {
+                    longest = (sport, index)
+                }
+            }
+            guard let longest, loose[longest.sport][longest.index].minutes - 5 >= settings.shortest else { return }
+            loose[longest.sport][longest.index].minutes -= 5
+            over -= 5
+        }
     }
 
     private func easy(_ sport: PlanSport, _ minutes: Int, isLong: Bool = false, isBrick: Bool = false) -> PlanSession {

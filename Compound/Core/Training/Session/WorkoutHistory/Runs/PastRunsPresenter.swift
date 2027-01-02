@@ -61,9 +61,14 @@ final class PastRunsPresenter {
         self.calendar = calendar
         self.locale = locale
         let userId = interactor.currentUser?.userId ?? ""
-        isConnected = defaults.bool(forKey: Self.connectedKey(userId))
+        isConnected = Self.isConnected(userId, in: defaults)
         apart = Set((defaults.stringArray(forKey: Self.apartKey(userId)) ?? []).compactMap(UUID.init))
         lastSeen = defaults.object(forKey: Self.lastSeenKey(userId)) as? Date
+    }
+
+    /// Whether this account chose to have them read from Apple Health, on this phone.
+    static func isConnected(_ userId: String, in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: connectedKey(userId))
     }
 
     private static func connectedKey(_ userId: String) -> String { "pastRuns.connected.\(userId)" }

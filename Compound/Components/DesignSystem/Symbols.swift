@@ -55,6 +55,15 @@ enum Symbol {
     static let library = "books.vertical"
     static let template = "rectangle.stack"
     static let cardio = "figure.run"
+    static let swim = "figure.pool.swim"
+    static let ride = "figure.outdoor.cycle"
+    /// A training plan for a race, and the race in it.
+    static let racePlan = "point.topleft.down.to.point.bottomright.curvepath"
+    static let race = "flag.2.crossed"
+    /// The biggest week of a plan.
+    static let peak = "mountain.2"
+    /// Something a physiotherapist or a doctor should look at.
+    static let getChecked = "stethoscope"
     static let muscleGroup = "figure.arms.open"
     static let note = "note.text"
     static let addNote = "note.text.badge.plus"
@@ -215,6 +224,7 @@ enum Symbol {
     /// Mini-sets, with a few breaths between.
     static let miniSets = "repeat"
     static let back = "chevron.left"
+    static let forward = "chevron.right"
     /// A figure put out of sight, and back in it.
     static let hidden = "eye.slash"
     static let shown = "eye"

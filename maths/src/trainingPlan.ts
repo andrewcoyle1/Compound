@@ -467,6 +467,8 @@ interface WeekFacts {
   phase: PlanPhase;
   isEasier: boolean;
   monday: string;
+  /** The most minutes it may come to. */
+  most: number;
 }
 
 /** A session before it has a day. */
@@ -524,16 +526,18 @@ class Planner {
       // The first two full weeks are the same, and the last is the biggest.
       const step = Math.max(0, full.filter((f) => f <= n).length - 2) / (full.length - 2);
       let amounts = mix(now, peak, step);
+      let most = this.fits(now);
       if (isEasier(n)) amounts = scale(amounts, P.easier, P.easierLongRun);
       const limit = Math.floor(Math.max(...runs.slice(-P.longRunWeeks)) * P.longRunStep + 1e-9);
       if (n > lastFull) {
         // The taper is a share of the biggest week as it was reached, which a slow start can leave short of the aim.
         const left = taper[n - lastFull - 1]!;
         amounts = scale({ ...peak, longRun: runs[lastFull]! }, left, left);
+        most *= left;
       }
       amounts.longRun = Math.min(Math.max(five(amounts.longRun), P.shortest), limit);
       runs.push(amounts.longRun);
-      weeks.push(this.week({ n, count, phase: phase(n), isEasier: isEasier(n), monday: addDays(start, 7 * (n - 1)) }, amounts));
+      weeks.push(this.week({ n, count, phase: phase(n), isEasier: isEasier(n), monday: addDays(start, 7 * (n - 1)), most }, amounts));
     }
     this.endWithRace(weeks, addDays(start, 7 * (count - 1)), total(peak), Math.max(...runs));
     return { weeks, warnings: this.warnings(weeks, full.length), legDay };
@@ -543,7 +547,7 @@ class Planner {
   easyWeek(monday: string, share: number): PlanWeek {
     const amounts = scale(this.now(), share, share);
     amounts.longRun = Math.max(five(amounts.longRun), this.P.shortest);
-    return this.week({ n: 0, count: 0, phase: 'recovery', isEasier: true, monday }, amounts);
+    return this.week({ n: 0, count: 0, phase: 'recovery', isEasier: true, monday, most: this.fits(this.now()) }, amounts);
   }
 
   private has(sport: PlanSport): boolean {
@@ -578,7 +582,7 @@ class Planner {
   /** The biggest week. `steps` is how many weeks grow on the way to it. */
   private peak(now: Amounts, steps: number): Amounts {
     const { input, P, D, share } = this;
-    const all = Math.max(input.mostMinutes, total(now));
+    const all = this.fits(now);
     const still = (sport: PlanSport) => input.careful.includes(sport) || !this.has(sport);
     const swim = still('swim') ? now.swim : Math.max(now.swim, Math.min(all * share.swim, this.pools() * P.most.swim));
     const run = still('run') ? now.run : Math.max(now.run, Math.min(all * share.run, now.run * (1 + P.runGrowth * steps)));
@@ -589,6 +593,20 @@ class Planner {
     const fit = (to: number, from: number) => from + (to - from) * kept;
     const long = (sport: 'ride' | 'run', from: number) => (still(sport) ? from : Math.max(from, Math.min(D.longest[sport], all * D.longShare[sport])));
     return this.fitted({ swim: fit(swim, now.swim), ride: fit(ride, now.ride), run: fit(run, now.run), longRide: long('ride', now.longRide), longRun: long('run', now.longRun) });
+  }
+
+  /** The biggest week that fits: what was asked for, or what is done already where that is more. */
+  private fits(now: Amounts): number {
+    return Math.max(this.input.mostMinutes, total(now));
+  }
+
+  /** Takes five minutes at a time off the longest of `loose`, the last of them first, until `minutes` are gone or none can give. */
+  private trim(loose: Loose[], minutes: number): void {
+    for (let over = minutes; over > 0; over -= 5) {
+      const longest = loose.reduce<Loose | undefined>((most, s) => (most && most.minutes > s.minutes ? most : s), undefined);
+      if (!longest || longest.minutes - 5 < this.P.shortest) return;
+      longest.minutes -= 5;
+    }
   }
 
   /** No more riding and running than the long one and the other sessions can hold. */
@@ -640,7 +658,10 @@ class Planner {
     const swims = Array.from({ length: swimCount }, () => easy('swim', five(left.swim / swimCount)));
 
     const loose = [...rides, ...runs, ...swims, ...fixed.map((f) => f.session)];
-    const all = loose.reduce((sum, s) => sum + s.minutes, longRide + a.longRun + (hasBrick ? brick : 0));
+    const sum = () => loose.reduce((minutes, s) => minutes + s.minutes, longRide + a.longRun + (hasBrick ? brick : 0));
+    // Each session is rounded by itself, and together they can come to more than the person has.
+    this.trim([...rides, ...runs, ...swims], sum() - week.most);
+    const all = sum();
     let hard = fixed.reduce((rest, f) => rest - (f.session.effort === 'hard' ? f.session.minutes * P.hardPart : 0), P.hardShare[week.phase] * all);
     const harden = (session: Loose | undefined, sport: PlanSport) => {
       if (!session || week.isEasier || careful(sport) || session.minutes * P.hardPart > hard) return;

@@ -87,6 +87,8 @@ struct TrainingHomePresenterTests {
         var endedBlock: EndedBlock?
         var pausedPlan: PausedPlan?
         var undoneBlock: UndoneBlock?
+        var isRacePlanOffered = false
+        var racePlan: RacePlan?
         private(set) var carriedOn = 0
         func carryOn(_ paused: PausedPlan) async throws { carriedOn += 1 }
         var activeSession: WorkoutSessionModel?
@@ -146,6 +148,12 @@ struct TrainingHomePresenterTests {
         func showDevSettingsView() { shown.append("devSettings") }
         func showMesocycleLibraryView() { shown.append("programLibrary") }
         func showBlockEndView() { shown.append("blockEnd") }
+        func showRacePlanView() { shown.append("racePlan") }
+        func showMakeRacePlanView() { shown.append("makeRacePlan") }
+        func showRacePlanWeekView(weekId: String) { shown.append("racePlanWeek") }
+        func showRacePlanSessionView(delegate: RacePlanSessionDelegate) { shown.append("racePlanSession") }
+        func showRacePlanMoveView(delegate: RacePlanSessionDelegate) { shown.append("racePlanMove") }
+        func showRacePlanProposalView() { shown.append("racePlanProposal") }
         func showPlanStopView(delegate: PlanStopDelegate) { shown.append("stop-\(delegate.reason.rawValue)") }
         func showUndoneBlockView() { shown.append("undone") }
         func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate) { shown.append("macrocycleDetail") }

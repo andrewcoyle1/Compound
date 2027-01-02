@@ -12,6 +12,7 @@ import SwiftUI
 enum TrackerMoment: String, CaseIterable {
     case set = "STARTSCREEN_TRACKER_SET"
     case resting = "STARTSCREEN_TRACKER_RESTING"
+    case record = "STARTSCREEN_TRACKER_RECORD"
     case adjusting = "STARTSCREEN_TRACKER_ADJUSTING"
     case nextExercise = "STARTSCREEN_TRACKER_NEXT_EXERCISE"
     case warmup = "STARTSCREEN_TRACKER_WARMUP"
@@ -139,7 +140,7 @@ struct TrackerMomentScreen: View {
 
     private func reach(_ moment: TrackerMoment, in tracker: WorkoutTrackerPresenter) {
         switch moment {
-        case .resting: logNext(in: tracker)
+        case .resting, .record: rest(after: moment, in: tracker)
         case .adjusting:
             logNext(in: tracker)
             tracker.onNextSetPressed()
@@ -167,6 +168,12 @@ struct TrackerMomentScreen: View {
         case .moveSheet: .move(setId: "s1")
         default: nil
         }
+    }
+
+    private func rest(after moment: TrackerMoment, in tracker: WorkoutTrackerPresenter) {
+        logNext(in: tracker)
+        guard moment == .record else { return }
+        tracker.record = tracker.lastLogged.map { SetRecord(setId: $0.set.id, text: "Best yet, up 2.5 kg") }
     }
 
     private func logNext(in tracker: WorkoutTrackerPresenter) {

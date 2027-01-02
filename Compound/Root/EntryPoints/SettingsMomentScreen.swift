@@ -17,6 +17,7 @@ enum SettingsMoment: String, CaseIterable {
     case rest = "STARTSCREEN_SET_REST"
     case units = "STARTSCREEN_SET_UNITS"
     case reminders = "STARTSCREEN_SET_BELL_OFF"
+    case feedback = "STARTSCREEN_SET_FEEDBACK"
     case point = "STARTSCREEN_SET_POINT"
     case alerts = "STARTSCREEN_SET_ALERTS"
     case justNow = "STARTSCREEN_SET_JUST_NOW"
@@ -62,6 +63,8 @@ struct SettingsMomentScreen: View {
             page(.units, sample: sample, router: coreRouter)
         case .reminders:
             page(.reminders, sample: sample, router: coreRouter)
+        case .feedback:
+            page(.feedback, sample: sample, router: coreRouter)
         case .point, .alerts, .justNow, .words, .closest, .all:
             FindSettingView(presenter: find(sample, router: coreRouter), delegate: FindSettingDelegate())
         case .whoSees:

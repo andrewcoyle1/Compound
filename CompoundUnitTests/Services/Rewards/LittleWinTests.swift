@@ -3,7 +3,7 @@
 //  CompoundUnitTests
 //
 
-import Foundation
+import AVFoundation
 import Testing
 @testable import Compound
 
@@ -11,14 +11,15 @@ import Testing
 @MainActor
 struct LittleWinTests {
 
-    private static let wins: [LittleWin] = [
+    nonisolated private static let wins: [LittleWin] = [
         .setLogged(inARow: 1), .setLogged(inARow: 9), .exerciseDone, .record, .restOver, .workoutFinished, .workoutOnWeek, .weekDone,
         .rackPlate, .challengeFinished, .mealLogged, .targetReached, .weighIn, .goalPart, .cheer
     ]
 
-    @Test("Every Sound Is In The App", arguments: SoundEffectFile.allCases)
-    func sounds(sound: SoundEffectFile) {
-        #expect(sound.url != nil)
+    @Test("Every Sound Is In The App And Loads", arguments: SoundEffectFile.allCases)
+    func sounds(sound: SoundEffectFile) throws {
+        let player = try AVAudioPlayer(contentsOf: #require(sound.url))
+        #expect(player.duration > 0)
     }
 
     @Test("Every Win Taps, In Order And No Harder Than The Phone Can", arguments: wins)

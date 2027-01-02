@@ -56,13 +56,17 @@ extension View {
 
 private struct SpinToRest: ViewModifier {
     let isOn: Bool
+
+    private static let fade = 0.12
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isDown = false
 
     func body(content: Content) -> some View {
         content
             .modifier(SpinPose(time: isDown || !isOn || reduceMotion ? SpinningPlate.length : 0))
-            .opacity(isDown || !isOn ? 1 : 0.01)
+            // Solid almost at once: on the spin's own time it would rock see-through. This fade stays with Reduce Motion.
+            .animation(.easeOut(duration: Self.fade)) { $0.opacity(isDown || !isOn ? 1 : 0.01) }
             .onAppear {
                 withReducedMotionAnimation(.linear(duration: SpinningPlate.length)) { isDown = true }
             }

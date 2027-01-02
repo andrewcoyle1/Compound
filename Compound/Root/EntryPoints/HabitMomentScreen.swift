@@ -25,6 +25,8 @@ enum HabitMoment: String, CaseIterable {
     case sleepOffer = "STARTSCREEN_HABIT_SLEEP_OFFER"
     case sleepSheet = "STARTSCREEN_HABIT_SLEEP_SHEET"
     case bar = "STARTSCREEN_HABIT_BAR"
+    /// The workout that fills the week, then the page after it.
+    case fillsWeek = "STARTSCREEN_HABIT_FILLS_WEEK"
     case week = "STARTSCREEN_HABIT_WEEK"
     case spare = "STARTSCREEN_HABIT_SPARE"
     case milestone = "STARTSCREEN_HABIT_MILESTONE"

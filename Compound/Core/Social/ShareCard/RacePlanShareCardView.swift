@@ -51,35 +51,6 @@ private extension Font {
     static func cardFigure(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded) }
 }
 
-/// The app's mark, standing still.
-private struct CardMark: View {
-    let size: CGFloat
-    var middle: Color = .markMiddle
-
-    var body: some View {
-        Canvas { context, canvas in
-            let scale = canvas.width / MarkShape.bounds.width
-            context.scaleBy(x: scale, y: scale)
-            context.translateBy(x: -MarkShape.bounds.minX, y: -MarkShape.bounds.minY)
-            context.fill(MarkShape.middle, with: .color(middle))
-            context.fill(MarkShape.plate, with: .color(.inkPrimary))
-        }
-        .frame(width: size, height: size)
-    }
-}
-
-private struct CardWordmark: View {
-    var middle: Color = .markMiddle
-
-    var body: some View {
-        HStack(spacing: 6) {
-            CardMark(size: 20, middle: middle)
-            Text(verbatim: "Compound").font(.cardFigure(14)).fixedSize()
-        }
-        .foregroundStyle(Color.inkPrimary)
-    }
-}
-
 /// A figure with a word on its baseline. The word gives way first.
 private struct CardHeadline: View {
     let figure: String
@@ -431,8 +402,6 @@ private struct CardGround: View {
 }
 
 private extension Color {
-    /// The app's accent, by its asset's name: `ImageRenderer` draws `Color.accentColor` in the system's blue.
-    static let cardAccent = Color("AccentColor")
     /// Solid, because a fill you can see through changes with what is under it.
     static func cardGray(_ colorScheme: ColorScheme) -> Color {
         Color(uiColor: colorScheme == .dark ? .systemGray3 : .systemGray4)

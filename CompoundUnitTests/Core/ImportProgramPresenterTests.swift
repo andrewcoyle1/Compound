@@ -55,8 +55,8 @@ struct ImportProgramPresenterTests {
             pickerCallbacks.append(onSelect)
         }
 
-        private(set) var musclePicks: [PickMusclesDelegate] = []
-        func showPickMusclesView(delegate: PickMusclesDelegate) { musclePicks.append(delegate) }
+        private(set) var edits: [EditExerciseDelegate] = []
+        func showEditExerciseView(delegate: EditExerciseDelegate) { edits.append(delegate) }
 
         func dismissEnvironment() { dismissals += 1 }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
@@ -201,19 +201,25 @@ struct ImportProgramPresenterTests {
         }
     }
 
-    @Test("Test A New Exercise Can Be Given Its Muscles, And Saves Without Them Too")
-    func testPickMuscles() async throws {
+    @Test("Test A New Exercise Can Be Given Its Equipment And Muscles, And Saves Without Them Too")
+    func testEditNew() async throws {
         let screen = makeScreen()
         await screen.presenter.importFile(at: ProgramFixtures.url("sample-program.csv"))
         screen.presenter.onCreatePressed(name: "Row")
         screen.presenter.onCreatePressed(name: "Leg Press")
-        #expect(screen.router.musclePicks.isEmpty)
+        #expect(screen.router.edits.isEmpty)
         #expect(screen.presenter.canSave)
 
         screen.presenter.onNamePressed("Row")
-        try #require(screen.router.musclePicks.first).onSave([.lats: .primary])
-        #expect(screen.presenter.musclesNote(of: "Row") == Muscles.lats.name)
-        #expect(screen.presenter.musclesNote(of: "Leg Press") == String(localized: "tap to say what it trains"))
+        let edit = try #require(screen.router.edits.first)
+        var row = edit.exercise
+        row.muscleGroups = [.lats: .primary]
+        edit.onSave?(row)
+        #expect(screen.presenter.detailsNote(of: "Row") == String(localized: "tap to add its equipment"))
+        row.equipmentVariations = [EquipmentVariation(resistanceEquipment: [EquipmentRef(kind: .freeWeight, id: "dumbbell")])]
+        edit.onSave?(row)
+        #expect(screen.presenter.detailsNote(of: "Row") == Muscles.lats.name)
+        #expect(screen.presenter.detailsNote(of: "Leg Press") == String(localized: "tap to add equipment and muscles"))
 
         await screen.presenter.save()
         #expect(screen.interactor.savedExercises.map(\.muscleGroups) == [[.lats: .primary], [:]])

@@ -2,7 +2,7 @@
 //  ExerciseMuscles.swift
 //  Compound
 //
-//  Picking what an exercise trains, and changing it on one that is already in plans.
+//  Picking what an exercise trains, and changing an exercise that is already in plans.
 //
 
 import Foundation
@@ -29,12 +29,13 @@ extension ExerciseModel {
 }
 
 extension WorkoutTemplateModel {
-    /// A workout holds whole copies of its exercises. This is it with new muscles on its copies of one, or
-    /// nil when it has none to change.
-    func settingMuscles(_ muscles: [Muscles: MuscleTargetType], ofExercise id: String) -> WorkoutTemplateModel? {
+    /// A workout holds whole copies of its exercises. This is it with its copies of these brought up to date,
+    /// or nil when it has none to change.
+    func updating(_ exercises: [ExerciseModel]) -> WorkoutTemplateModel? {
         var template = self
-        for index in template.exercises.indices where template.exercises[index].exercise.id == id {
-            template.exercises[index].exercise.muscleGroups = muscles
+        for index in template.exercises.indices {
+            guard let new = exercises.first(where: { $0.id == template.exercises[index].exercise.id }) else { continue }
+            template.exercises[index].exercise = new
         }
         return template == self ? nil : template
     }
@@ -42,11 +43,11 @@ extension WorkoutTemplateModel {
 
 extension Mesocycle {
     /// The same for every workout of a plan.
-    func settingMuscles(_ muscles: [Muscles: MuscleTargetType], ofExercise id: String) -> Mesocycle? {
+    func updating(_ exercises: [ExerciseModel]) -> Mesocycle? {
         var changed = false
         var plan = self
         plan.workoutTemplates = workoutTemplates.map { template in
-            guard let new = template.settingMuscles(muscles, ofExercise: id) else { return template }
+            guard let new = template.updating(exercises) else { return template }
             changed = true
             return new
         }
@@ -55,17 +56,22 @@ extension Mesocycle {
 }
 
 extension CoreInteractor {
-    /// Changes what one of the person's own exercises trains, there and in their workouts and plans. One
-    /// that isn't in their library is left alone: saving it would bring a deleted one back.
-    func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws {
-        guard var exercise = userExercises.first(where: { $0.id == id }) else { return }
-        exercise.muscleGroups = muscles
-        exercise.dateModified = .now
-        try await saveExerciseModel(exercise: exercise, image: nil)
-        for template in userWorkoutTemplates.compactMap({ $0.settingMuscles(muscles, ofExercise: id) }) {
+    /// Changes some of the person's own exercises, there and in their workouts and plans. One that isn't in
+    /// their library is left alone: saving it would bring a deleted one back.
+    func updateOwnExercises(_ exercises: [ExerciseModel]) async throws {
+        let ids = Set(userExercises.map(\.id))
+        let changed = exercises.filter { ids.contains($0.id) }.map { exercise in
+            var exercise = exercise
+            exercise.dateModified = .now
+            return exercise
+        }
+        for exercise in changed {
+            try await saveExerciseModel(exercise: exercise, image: nil)
+        }
+        for template in userWorkoutTemplates.compactMap({ $0.updating(changed) }) {
             try await saveWorkoutTemplate(workoutTemplate: template, image: nil)
         }
-        for plan in mesocycles.compactMap({ $0.settingMuscles(muscles, ofExercise: id) }) {
+        for plan in mesocycles.compactMap({ $0.updating(changed) }) {
             try await saveMesocycle(mesocycle: plan)
         }
     }

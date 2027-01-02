@@ -9,6 +9,7 @@
 protocol ExercisesRouter: GlobalRouter {
     func showCreateExerciseView()
     func showExerciseModelDetailView(delegate: ExerciseModelDetailDelegate)
+    func showExerciseGapsView()
 }
 
 extension CoreRouter: ExercisesRouter { }

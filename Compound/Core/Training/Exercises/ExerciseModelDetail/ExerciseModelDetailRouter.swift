@@ -8,6 +8,7 @@
 @MainActor
 protocol ExerciseModelDetailRouter: GlobalRouter, AskCoachRouter, PickMusclesRouter {
     func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate)
+    func showEditExerciseView(delegate: EditExerciseDelegate)
 #if DEV || MOCK
 func showDevSettingsView()
 #endif

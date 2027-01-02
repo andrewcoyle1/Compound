@@ -275,10 +275,10 @@ struct TodayPresenterTests {
         let screen = makeScreen()
         #expect(!screen.presenter.offersSleep)
 
-        screen.interactor.sleepAnswer = .asked(on: Date().addingTimeInterval(-86_400))
+        screen.interactor.sleepAnswer = .asked(day: Date().addingTimeInterval(-86_400))
         #expect(!screen.presenter.offersSleep, "Left alone, it goes")
 
-        screen.interactor.sleepAnswer = .asked(on: Date())
+        screen.interactor.sleepAnswer = .asked(day: Date())
         #expect(screen.presenter.offersSleep)
 
         await screen.presenter.onReadSleepPressed()
@@ -290,7 +290,7 @@ struct TodayPresenterTests {
     @Test("A sheet that couldn't come up leaves the question, and No Thanks ends it")
     func sleepOfferFailsOrEnds() async {
         let screen = makeScreen()
-        screen.interactor.sleepAnswer = .asked(on: Date())
+        screen.interactor.sleepAnswer = .asked(day: Date())
         screen.interactor.sleepError = URLError(.unknown)
 
         await screen.presenter.onReadSleepPressed()

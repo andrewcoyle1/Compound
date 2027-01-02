@@ -16,21 +16,21 @@ export const SHORT_NIGHT = {
 
 /** A stretch asleep, in minutes on any one clock. */
 export interface SleepSpan {
-  from: number;
-  to: number;
+  start: number;
+  end: number;
 }
 
-/** The minutes asleep between `from` and `to`. A phone and a watch may both hold a night, so each minute counts once. */
-export function minutesAsleep(spans: readonly SleepSpan[], from: number, to: number): number {
+/** The minutes asleep between `start` and `finish`. A phone and a watch may both hold a night, so each minute counts once. */
+export function minutesAsleep(spans: readonly SleepSpan[], start: number, finish: number): number {
   const inside = spans
-    .map((s) => ({ from: Math.max(s.from, from), to: Math.min(s.to, to) }))
-    .filter((s) => s.to > s.from)
-    .sort((a, b) => a.from - b.from);
+    .map((s) => ({ start: Math.max(s.start, start), end: Math.min(s.end, finish) }))
+    .filter((s) => s.end > s.start)
+    .sort((a, b) => a.start - b.start);
   let total = 0;
-  let end = from;
+  let counted = start;
   for (const span of inside) {
-    total += Math.max(0, span.to - Math.max(span.from, end));
-    end = Math.max(end, span.to);
+    total += Math.max(0, span.end - Math.max(span.start, counted));
+    counted = Math.max(counted, span.end);
   }
   return total;
 }

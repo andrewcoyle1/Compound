@@ -63,8 +63,8 @@ struct HabitMomentScreen: View {
             )
             try? await interactor.setTrainingHabit(habit)
         }
-        if moment == .shortNight { interactor.answerAboutSleep(.yes(on: .distantPast)) }
-        if moment == .sleepOffer { interactor.answerAboutSleep(.asked(on: Date())) }
+        if moment == .shortNight { interactor.answerAboutSleep(.yes(day: .distantPast)) }
+        if moment == .sleepOffer { interactor.answerAboutSleep(.asked(day: Date())) }
         if [.lighter, .lighterWorkout, .sleepOffer].contains(moment), let run = interactor.activeMesocycleRun,
            let next = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).next {
             interactor.askForLighter(LighterAsk(

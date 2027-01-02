@@ -20,10 +20,10 @@ extension IntegrationsPresenter {
     }
 
     func onSleepSwitched(_ isOn: Bool) async {
-        guard isOn else { return interactor.answerAboutSleep(.no) }
+        guard isOn else { return interactor.answerAboutSleep(.declined) }
         do {
             try await interactor.requestSleep()
-            interactor.answerAboutSleep(.yes(on: now()))
+            interactor.answerAboutSleep(.yes(day: now()))
         } catch {
             router.showSimpleAlert(
                 title: String(localized: "Unable to Access Apple Health"), subtitle: String(localized: "Please try again.")

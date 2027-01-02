@@ -4,8 +4,8 @@
    "name": "nothing",
    "input": {
     "spans": [],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 0
   },
@@ -14,12 +14,12 @@
    "input": {
     "spans": [
      {
-      "from": 300,
-      "to": 620
+      "start": 300,
+      "end": 620
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 320
   },
@@ -28,16 +28,16 @@
    "input": {
     "spans": [
      {
-      "from": 300,
-      "to": 400
+      "start": 300,
+      "end": 400
      },
      {
-      "from": 430,
-      "to": 650
+      "start": 430,
+      "end": 650
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 320
   },
@@ -46,16 +46,16 @@
    "input": {
     "spans": [
      {
-      "from": 300,
-      "to": 620
+      "start": 300,
+      "end": 620
      },
      {
-      "from": 310,
-      "to": 600
+      "start": 310,
+      "end": 600
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 320
   },
@@ -64,16 +64,16 @@
    "input": {
     "spans": [
      {
-      "from": 310,
-      "to": 620
+      "start": 310,
+      "end": 620
      },
      {
-      "from": 300,
-      "to": 500
+      "start": 300,
+      "end": 500
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 320
   },
@@ -82,16 +82,16 @@
    "input": {
     "spans": [
      {
-      "from": 430,
-      "to": 650
+      "start": 430,
+      "end": 650
      },
      {
-      "from": 300,
-      "to": 400
+      "start": 300,
+      "end": 400
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 320
   },
@@ -100,16 +100,16 @@
    "input": {
     "spans": [
      {
-      "from": -60,
-      "to": 60
+      "start": -60,
+      "end": 60
      },
      {
-      "from": 1400,
-      "to": 1500
+      "start": 1400,
+      "end": 1500
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 100
   },
@@ -118,12 +118,12 @@
    "input": {
     "spans": [
      {
-      "from": -600,
-      "to": -100
+      "start": -600,
+      "end": -100
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 0
   },
@@ -132,12 +132,12 @@
    "input": {
     "spans": [
      {
-      "from": 300,
-      "to": 300
+      "start": 300,
+      "end": 300
      }
     ],
-    "from": 0,
-    "to": 1440
+    "start": 0,
+    "end": 1440
    },
    "expected": 0
   }

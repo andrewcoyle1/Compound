@@ -21,12 +21,12 @@ extension TodaysWorkoutCardPresenter {
     }
 
     func onShortNightPressed(_ night: ShortNightReading) {
-        router.showShortNightView(night: night) { [weak self] in self?.interactor.answerAboutSleep(.no) }
+        router.showShortNightView(night: night) { [weak self] in self?.interactor.answerAboutSleep(.declined) }
     }
 
     /// The first lighter day is when it is worth asking about, and only that once.
     func offerSleepOnce() {
         guard interactor.canReadSleep, interactor.sleepAnswer == nil else { return }
-        interactor.answerAboutSleep(.asked(on: Date()))
+        interactor.answerAboutSleep(.asked(day: Date()))
     }
 }

@@ -23,7 +23,7 @@ private struct Fixture: Decodable {
         let earlier: [Exercise]
     }
     struct Ramp: Decodable {
-        let workingWeightKg: Double
+        let workingWeightKg: Double?
         let workingReps: Int?
         let exerciseType: String?
         let isWarm: Bool
@@ -31,7 +31,8 @@ private struct Fixture: Decodable {
     }
 
     let warmedBy: [Case<Order, [String]>]
-    let warmUps: [Case<Ramp, [[Double]]>]
+    /// Each the weight, which may not be known, and the reps.
+    let warmUps: [Case<Ramp, [[Double?]]>]
 }
 
 /// The Swift copy of `maths/src/warmUps.ts` against the cases both read.
@@ -80,7 +81,9 @@ struct WarmUpsParityTests {
             )
             #expect(sets.count == ramp.expected.count, "\(ramp.name)")
             for (set, expected) in zip(sets, ramp.expected) {
-                #expect(abs((set.weightKg ?? 0) - expected[0]) < 0.01 && Double(set.reps ?? 0) == expected[1], "\(ramp.name)")
+                #expect((set.weightKg == nil) == (expected[0] == nil), "\(ramp.name)")
+                #expect(abs((set.weightKg ?? 0) - (expected[0] ?? 0)) < 0.01, "\(ramp.name)")
+                #expect(set.reps.map(Double.init) == expected[1], "\(ramp.name)")
             }
         }
     }

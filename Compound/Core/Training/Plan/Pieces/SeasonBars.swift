@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Every week of a plan as a bar, as tall as its hours, and the races under it. The picked week is black. A tap or a drag
+/// Every week of a plan as a bar, as tall as its hours, and the races under it, or its first and last day without one. The picked week is black. A tap or a drag
 /// picks one, where there is something to pick.
 struct SeasonBars: View {
     let weeks: [PlanWeek]
@@ -36,9 +36,9 @@ struct SeasonBars: View {
             .gesture(pick, isEnabled: onPick != nil)
             .reducedMotionAnimation(.plate, value: picked)
             AdaptiveStack(spacing: Spacing.s) {
-                ForEach(Array(races.enumerated()), id: \.offset) { index, race in
+                ForEach(Array(marks.enumerated()), id: \.offset) { index, mark in
                     if index > 0 { Spacer(minLength: 0) }
-                    Text(verbatim: "\(race.distance.shortTitle), \(wording.date(race.day))")
+                    Text(verbatim: mark)
                 }
             }
             .plateFont(.noteStrong)
@@ -61,6 +61,11 @@ struct SeasonBars: View {
         .sensoryFeedback(.selection, trigger: picked)
     }
 
+    private var marks: [String] {
+        guard races.isEmpty else { return races.map { "\($0.distance.shortTitle), \(wording.date($0.day))" } }
+        return [weeks.first?.monday, weeks.last?.sunday].compactMap { $0.map(wording.date) }
+    }
+
     private var pick: some Gesture {
         DragGesture(minimumDistance: 0).onChanged { touch in
             guard width > 0, !weeks.isEmpty else { return }
@@ -77,7 +82,7 @@ struct SeasonBars: View {
 
 #Preview {
     if let plan = RacePlan(.mock) {
-        SeasonBars(weeks: plan.weeks.map(\.week), races: plan.season.blocks.map(\.race), picked: 8, wording: PlanWording()) { _ in }
+        SeasonBars(weeks: plan.weeks.map(\.week), races: plan.season.mainRaces, picked: 8, wording: PlanWording()) { _ in }
             .padding()
             .background(Color.canvas)
     }

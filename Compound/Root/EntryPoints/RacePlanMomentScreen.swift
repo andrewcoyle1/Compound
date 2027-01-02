@@ -28,6 +28,9 @@ enum RacePlanMoment: String, CaseIterable {
     case today = "STARTSCREEN_RACEPLAN_TODAY"
     case todayDone = "STARTSCREEN_RACEPLAN_TODAY_DONE"
     case training = "STARTSCREEN_RACEPLAN_TRAINING"
+    case noRace = "STARTSCREEN_RACEPLAN_NO_RACE"
+    case yearSummary = "STARTSCREEN_RACEPLAN_YEAR_SUMMARY"
+    case year = "STARTSCREEN_RACEPLAN_YEAR"
 }
 
 struct RacePlanMomentScreen: View {
@@ -51,9 +54,9 @@ struct RacePlanMomentScreen: View {
         let core = CoreRouter(router: router, builder: builder)
         let now: () -> Date = { RacePlanSample.now }
         switch moment {
-        case .plan, .empty:
+        case .plan, .empty, .year:
             RacePlanView(presenter: RacePlanPresenter(interactor: interactor, router: core, now: now))
-        case .races, .nowStep, .days, .you, .summary:
+        case .races, .nowStep, .days, .you, .summary, .noRace, .yearSummary:
             MakeRacePlanView(presenter: answers(interactor, core))
         case .week, .eased, .health:
             if let week = RacePlanSample.week(in: interactor) { whole(week, interactor, core) }
@@ -98,6 +101,12 @@ struct RacePlanMomentScreen: View {
 
     private func answers(_ interactor: CoreInteractor, _ core: CoreRouter) -> MakeRacePlanPresenter {
         let presenter = MakeRacePlanPresenter(interactor: interactor, router: core, now: { RacePlanSample.now })
+        if moment == .noRace || moment == .yearSummary {
+            presenter.onForRacePressed(false)
+            presenter.onSportPressed(.swim)
+            if moment == .yearSummary { for _ in 0..<MakeRacePlanPresenter.Step.asked { presenter.onNextPressed() } }
+            return presenter
+        }
         let steps: [RacePlanMoment] = [.races, .nowStep, .days, .you, .summary]
         for _ in 0..<(steps.firstIndex(of: moment) ?? 0) { presenter.onNextPressed() }
         return presenter
@@ -157,6 +166,10 @@ private enum RacePlanSample {
             try? await interactor.endRacePlan(as: .abandoned, on: today)
             return interactor
         }
+        if moment == .year {
+            try? await interactor.startRacePlan(.mockWithoutRace, on: today, because: .answers)
+            for _ in 0..<50 where interactor.racePlan?.isForRace != false { try? await Task.sleep(for: .milliseconds(100)) }
+        }
         guard let plan = interactor.racePlan else { return interactor }
         let isBehind = moment == .proposal
         var done: [CardioSession] = []
@@ -181,6 +194,8 @@ private enum RacePlanSample {
 }
 
 #Preview("The plan") { RouterView { RacePlanMomentScreen(router: $0, moment: .plan) } }
+#Preview("Without a race") { RouterView { RacePlanMomentScreen(router: $0, moment: .year) } }
+#Preview("Asked for no race") { RouterView { RacePlanMomentScreen(router: $0, moment: .noRace) } }
 #Preview("No plan yet") { RouterView { RacePlanMomentScreen(router: $0, moment: .empty) } }
 #Preview("Before saving") { RouterView { RacePlanMomentScreen(router: $0, moment: .summary) } }
 #Preview("An eased week") { RouterView { RacePlanMomentScreen(router: $0, moment: .eased) } }

@@ -264,7 +264,8 @@ extension Array where Element == PlanWeek {
         let isTestWeek = testWeeks[index]
         let name = week.hardWorkout
         let zone: PlanZone = switch name {
-        case .racePace: PlanWorkoutRules.raceZone(week.toward)
+        // Only the weeks close to a race have race effort, so `toward` is there.
+        case .racePace: week.toward.map(PlanWorkoutRules.raceZone) ?? .three
         case .threshold: .four
         case .short: .five
         default: .three

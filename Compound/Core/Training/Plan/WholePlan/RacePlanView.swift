@@ -17,7 +17,7 @@ struct RacePlanView: View {
                 StageMessage(String(localized: "A newer version on another device wrote it. Update Compound here to read it."))
             } else {
                 StageTitle(title: String(localized: "No plan yet"))
-                StageMessage(String(localized: "Give it your races and your days, and it works out every week until then."))
+                StageMessage(String(localized: "Say what you train for and when, and it works out every week."))
             }
         }
         .toolbar { toolbarContent }
@@ -35,7 +35,7 @@ struct RacePlanView: View {
             }
             .accessibilityElement(children: .combine)
         } else {
-            StageTitle(title: String(localized: "Your season is done"))
+            StageTitle(title: presenter.overTitle(of: plan))
         }
         if presenter.offersNewPlan {
             TodayLinkPlate(title: String(localized: "A plan that fits better?"), detail: String(localized: "See what would change")) {
@@ -50,7 +50,7 @@ struct RacePlanView: View {
         week(at: place, in: plan)
         ProgressNote(
             title: String(localized: "Written by fixed rules"),
-            detail: String(localized: "The same answers always give the same plan."), method: .racePlan
+            detail: String(localized: "The same answers always give the same plan."), method: plan.isForRace ? .racePlan : .planWithoutRace
         )
     }
 
@@ -70,9 +70,12 @@ struct RacePlanView: View {
             }
             .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionStage))
             VStack(spacing: 0) {
-                ValueRow(name: String(localized: "Swim, ride and run"), value: presenter.wording.hours(week.minutes))
-                ValueRow(name: String(localized: "Long ride"), value: presenter.longest(.ride, in: week))
-                ValueRow(name: String(localized: "Long run"), value: presenter.longest(.run, in: week))
+                ValueRow(
+                    name: plan.isForRace ? String(localized: "Swim, ride and run") : String(localized: "All together"),
+                    value: presenter.wording.hours(week.minutes)
+                )
+                if presenter.shows(.ride, in: plan) { ValueRow(name: String(localized: "Long ride"), value: presenter.longest(.ride, in: week)) }
+                if presenter.shows(.run, in: plan) { ValueRow(name: String(localized: "Long run"), value: presenter.longest(.run, in: week)) }
             }
         }
         .padding(Spacing.l)

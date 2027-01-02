@@ -3,7 +3,7 @@
 //  Compound
 //
 
-/// Writes the weeks to one race, from what someone does now.
+/// Writes the weeks to one race, or a year without one, from what someone does now.
 struct PlanWriter {
 
     /// The minutes of a week before they are sessions.
@@ -58,17 +58,28 @@ struct PlanWriter {
     ]
 
     private let input: TrainingSeasonInput
-    private let race: SeasonRace
+    /// Nil in a plan without a race.
+    private let race: SeasonRace?
     private let settings: PlanSettings
     private let distance: DistanceSettings
     private let share: BySport<Double>
     private let legDay: Int?
 
     init(_ input: TrainingSeasonInput, race: SeasonRace, settings: PlanSettings) {
+        self.init(input, race: race, distance: settings[race.distance], settings: settings)
+    }
+
+    init(_ input: TrainingSeasonInput, sports: [PlanSport], settings: PlanSettings) {
+        var input = input
+        input.crossTrain = nil
+        self.init(input, race: nil, distance: settings.withoutRace(sports), settings: settings)
+    }
+
+    private init(_ input: TrainingSeasonInput, race: SeasonRace?, distance: DistanceSettings, settings: PlanSettings) {
         self.input = input
         self.race = race
+        self.distance = distance
         self.settings = settings
-        distance = settings[race.distance]
         let share = input.crossTrain == true ? distance.crossShare ?? distance.share : distance.share
         self.share = share.shifted(to: input.weakSport, by: settings.weakShift)
         legDay = input.legDay(settings)
@@ -76,9 +87,12 @@ struct PlanWriter {
 
     // MARK: - The plan
 
-    /// No weeks when the race is too close to write a plan for.
+    /// The first Monday from the day it starts.
+    private var start: String { PlanDay.adding((8 - PlanDay.weekday(input.from)) % 7, to: input.from) }
+
+    /// Every week to the race. None when it is too close to write a plan for.
     func plan() -> (weeks: [PlanWeek], warnings: [PlanWarning]) {
-        let start = PlanDay.adding((8 - PlanDay.weekday(input.from)) % 7, to: input.from)
+        guard let race else { return ([], []) }
         let untilRace = PlanDay.days(from: start, to: race.day)
         let count = Int((Double(untilRace) / 7).rounded(.down)) + 1
         guard count >= distance.leastWeeks else { return ([], []) }
@@ -98,7 +112,7 @@ struct PlanWriter {
             var amounts = now.mixed(with: peak, step)
             var most = fits(now)
             if easier.contains(number) { amounts = amounts.scaled(by: settings.easier, longRun: settings.easierLongRun) }
-            let limit = Int((Double(runs.suffix(settings.longRunWeeks).max() ?? 0) * settings.longRunStep + 1e-9).rounded(.down))
+            let limit = longRunLimit(after: runs)
             if number > lastFull {
                 // The taper is a share of the biggest week as it was reached, which a slow start can leave short of the aim.
                 let left = taper[number - lastFull - 1]
@@ -116,8 +130,46 @@ struct PlanWriter {
             )
             weeks.append(week(facts, amounts))
         }
-        endWithRace(&weeks, monday: PlanDay.adding(7 * (count - 1), to: start), biggest: peak.total, longestRun: runs.max() ?? 0)
-        return (weeks, warnings(weeks, full: full.count))
+        end(&weeks, with: race, monday: PlanDay.adding(7 * (count - 1), to: start), biggest: peak.total, longestRun: runs.max() ?? 0)
+        return (weeks, warnings(weeks, steps: full.count - 2))
+    }
+
+    /// The weeks of a plan without a race. They grow to the biggest week and stay there, with an easier one every few weeks.
+    /// Someone who gives no more than a usual week stays where they are, long sessions and all.
+    func ongoing() -> (weeks: [PlanWeek], warnings: [PlanWarning]) {
+        let rules = settings.ongoing
+        let now = self.now()
+        let wanted = Int(((fits(now) - now.total) / (rules.growth * now.total) - 1e-9).rounded(.up))
+        // Someone who wants many times what they do now still gets there within the year, and is told that it is fast.
+        let steps = min(max(wanted, rules.leastSteps), rules.weeks / 2)
+        let peak = input.mostMinutes > input.usualTotal ? self.peak(from: now, steps: steps) : now
+
+        var runs = [max(input.longest.run, settings.shortest)]
+        var weeks: [PlanWeek] = []
+        var full = 0
+        for number in 1...rules.weeks {
+            let isEasier = (number == 1 && input.afterBreak) || number % settings.easierEvery == 0
+            if !isEasier { full += 1 }
+            // The first two full weeks are the same, as in a plan for a race.
+            var amounts = now.mixed(with: peak, min(1, Double(max(0, full - 2)) / Double(steps)))
+            if isEasier { amounts = amounts.scaled(by: settings.easier, longRun: settings.easierLongRun) }
+            if has(.run) {
+                let longRun = min(max(PlanRounding.five(amounts.longRun), settings.shortest), longRunLimit(after: runs))
+                amounts.longRun = Double(longRun)
+                runs.append(longRun)
+            }
+            let facts = WeekFacts(
+                number: number, count: rules.weeks, phase: number > rules.baseWeeks ? .build : .base, isEasier: isEasier,
+                monday: PlanDay.adding(7 * (number - 1), to: start), most: fits(now)
+            )
+            weeks.append(week(facts, amounts))
+        }
+        return (weeks, warnings(weeks, steps: steps))
+    }
+
+    /// The longest run the last few weeks allow.
+    private func longRunLimit(after runs: [Int]) -> Int {
+        Int((Double(runs.suffix(settings.longRunWeeks).max() ?? 0) * settings.longRunStep + 1e-9).rounded(.down))
     }
 
     /// A week after a race: a share of where the plan starts, all of it easy.
@@ -244,7 +296,7 @@ struct PlanWriter {
             days.put(PlanSession(day: "", kind: .lift, effort: isLight ? .light : .full, minutes: settings.liftMinutes), on: day)
         }
         if has(.ride) { days.put(easy(.ride, longRide, isLong: true), on: input.longRideDay) }
-        days.put(easy(.run, longRun, isLong: true), on: input.longRunDay)
+        if has(.run) { days.put(easy(.run, longRun, isLong: true), on: input.longRunDay) }
         if brick > 0 { days.put(easy(.run, brick, isBrick: true), on: input.longRideDay) }
         for (day, session) in fixed { days.put(session, on: day) }
         for swim in loose.swim { days.place(swim, among: pools) }
@@ -252,7 +304,7 @@ struct PlanWriter {
         let others = loose.ride + loose.run
         for session in others.filter({ $0.effort == .hard }) + others.filter({ $0.effort != .hard }) { days.place(session) }
         return PlanWeek(
-            number: week.number, monday: week.monday, phase: week.phase, toward: race.distance, isEasier: week.isEasier, minutes: all,
+            number: week.number, monday: week.monday, phase: week.phase, toward: race?.distance, isEasier: week.isEasier, minutes: all,
             sessions: days.sorted()
         )
     }
@@ -327,7 +379,7 @@ struct PlanWriter {
     // MARK: - The race, and what to say
 
     /// Adds race week. Before a midweek race its first days fall in the week before, and take their place there.
-    private func endWithRace(_ weeks: inout [PlanWeek], monday: String, biggest: Double, longestRun: Int) {
+    private func end(_ weeks: inout [PlanWeek], with race: SeasonRace, monday: String, biggest: Double, longestRun: Int) {
         let last = (has(.ride) ? Self.raceWeek : Self.runningRaceWeek).compactMap { planned -> PlanSession? in
             if planned.sport == .swim, !has(.swim) || input.poolDays.isEmpty { return nil }
             let minutes = min(PlanRounding.five(biggest * planned.share), planned.sport == .run ? longestRun : .max)
@@ -346,20 +398,21 @@ struct PlanWriter {
         weeks.append(raceWeek.with(last.filter { $0.day >= monday }))
     }
 
-    private func warnings(_ weeks: [PlanWeek], full: Int) -> [PlanWarning] {
+    /// What the answers leave short. `steps` is how many weeks grow.
+    private func warnings(_ weeks: [PlanWeek], steps: Int) -> [PlanWarning] {
         func longest(_ kind: PlanSessionKind) -> Int {
             weeks.flatMap(\.sessions).filter { $0.kind == kind && $0.isLong }.map(\.minutes).max() ?? .min
         }
         let usual = Double(max(input.usualTotal, 3 * settings.shortest))
-        let growth = (Double(input.mostMinutes) - usual) / Double(full - 2)
+        let growth = (Double(input.mostMinutes) - usual) / Double(steps)
         let found: [(PlanWarning, Bool)] = [
-            (.longRunStaysShort, longest(.run) < distance.enough.run),
+            (.longRunStaysShort, has(.run) && longest(.run) < distance.enough.run),
             (.longRideStaysShort, has(.ride) && longest(.ride) < distance.enough.ride),
             (.hoursGrowFast, growth > settings.steep * usual),
             (.hoursLeftOver, input.mostMinutes - (weeks.map(\.minutes).max() ?? 0) > settings.leftOver),
             (.fewPoolDays, has(.swim) && pools < 2),
-            (.legDayNearLongRun, !input.liftDays.isEmpty && legDay == nil),
-            (.longDaysTogether, has(.ride) && input.longRideDay == input.longRunDay)
+            (.legDayNearLongRun, has(.run) && !input.liftDays.isEmpty && legDay == nil),
+            (.longDaysTogether, has(.ride) && has(.run) && input.longRideDay == input.longRunDay)
         ]
         return found.filter(\.1).map(\.0)
     }

@@ -34,6 +34,10 @@
     "rest_days": [
       5
     ],
+    "sports": [
+      "run",
+      "ride"
+    ],
     "usual_by_sport": {
       "ride": 170,
       "run": 100,

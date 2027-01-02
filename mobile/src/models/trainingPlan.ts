@@ -36,6 +36,7 @@ export const trainingPlan = model({
     weakSport: optional(sport),
     fixed: optional(list(model({ day: int, kind: sport, minutes: int, effort: openOneOf(['easy', 'hard']) }))),
     crossTrain: optional(boolean),
+    sports: optional(list(sport)),
   }),
   profile: openOneOf(['standard', 'gentle', 'littleTime']),
   settings: optional(record(double)),

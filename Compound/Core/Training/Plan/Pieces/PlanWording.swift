@@ -281,6 +281,8 @@ extension PlanWeek {
     var phaseTitle: String {
         if !races.isEmpty { return String(localized: "race week") }
         if isEasier { return String(localized: "an easier week") }
+        // Without a race it builds to nothing, so the week is named by its hard sessions.
+        if toward == nil { return phase == .base ? String(localized: "steady repeats") : String(localized: "harder repeats") }
         switch phase {
         case .base: return String(localized: "plan.phase.base", defaultValue: "first part")
         case .build: return String(localized: "plan.phase.build", defaultValue: "building")

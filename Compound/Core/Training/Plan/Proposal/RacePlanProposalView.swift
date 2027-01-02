@@ -15,11 +15,11 @@ struct RacePlanProposalView: View {
             if presenter.isOffered {
                 StageTitle(title: presenter.title)
                 StageMessage(presenter.detail)
-                PlateRows(title: presenter.fromWords, method: .racePlan) {
+                PlateRows(title: presenter.fromWords, method: presenter.method) {
                     ForEach(presenter.changes) { change in row(change) }
                 }
                 ProgressNote(
-                    symbol: Symbol.race, title: presenter.racesStay,
+                    symbol: presenter.staysSymbol, title: presenter.staysTitle,
                     detail: String(localized: "It starts from what you did and builds from there.")
                 )
                 ProgressNote(

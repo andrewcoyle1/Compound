@@ -93,7 +93,7 @@ struct PlanProgress {
         var season = answers
         season.from = from
         season.races = answers.races.filter { $0.day >= from }
-        season.crossTrain = answers.keepsCrossTraining(settings)
+        if !answers.races.isEmpty { season.crossTrain = answers.keepsCrossTraining(settings) }
         season.racedBefore = answers.racedBefore || answers.mainRaces.contains { $0.day < from && settings[$0.distance].bricks }
         return season
     }

@@ -38,6 +38,14 @@ final class MakeRacePlanPresenter {
     private(set) var step = Step.races
     private(set) var season: TrainingSeason?
     private(set) var isSaving = false
+    /// Without a race the plan is a year of the sports picked.
+    private(set) var isForRace = true
+    /// Without a race: it stays at a usual week, rather than building up.
+    private(set) var isSteady = false
+    /// The answers left behind by changing between the two, so that going back brings them back.
+    private var otherRaces: [SeasonRace] = []
+    private var otherSports: [PlanSport]?
+    private var otherMost: Int?
     var raceDraft: RaceDraft?
 
     init(
@@ -49,8 +57,13 @@ final class MakeRacePlanPresenter {
         self.now = now
         self.calendar = calendar
         old = interactor.racePlan?.record
-        initial = Self.start(from: old, done: interactor.cardioSessions, today: now().dayKey)
-        input = initial
+        var start = Self.start(from: old, done: interactor.cardioSessions, today: now().dayKey)
+        let wasSteady = start.sports != nil && (old?.input).map { $0.mostMinutes <= $0.usualTotal } ?? false
+        if wasSteady { start.mostMinutes = start.usualMinutes }
+        initial = start
+        input = start
+        isForRace = start.sports == nil
+        isSteady = wasSteady
     }
 
     func onViewAppear() {
@@ -80,6 +93,7 @@ final class MakeRacePlanPresenter {
         input.racedBefore = input.racedBefore || passed.contains { $0.distance.isTriathlon }
         input.from = today
         input.races.removeAll { $0.day < today }
+        if !input.races.isEmpty { input.sports = nil }
         input.usualMinutes = input.usualTotal
         input.usualBySport = nil
         input.afterBreak = false
@@ -104,7 +118,7 @@ final class MakeRacePlanPresenter {
 
     var canGoOn: Bool {
         switch step {
-        case .races: !input.races.isEmpty
+        case .races: isForRace ? !input.races.isEmpty : !(input.sports ?? []).isEmpty
         case .now, .days, .you: true
         case .summary: !isSaving && !(season?.weeks.isEmpty ?? true)
         }
@@ -131,6 +145,52 @@ final class MakeRacePlanPresenter {
             return
         }
         router.showDiscardChangesDialog { Task { @MainActor in self.router.dismissEnvironment() } }
+    }
+
+    // MARK: - With or without a race
+
+    func onForRacePressed(_ isRace: Bool) {
+        guard isRace != isForRace else { return }
+        // What the plan had, or all three for a first one.
+        let before = input.races.isEmpty ? PlanSport.allCases : sports
+        isForRace = isRace
+        if isRace {
+            otherSports = input.sports
+            input.sports = nil
+            input.races = otherRaces
+            if isSteady { build() }
+        } else {
+            otherRaces = input.races
+            input.races = []
+            input.sports = otherSports ?? before
+        }
+        interactor.playHaptic(option: .selection)
+    }
+
+    /// In the order they are always said in.
+    func onSportPressed(_ sport: PlanSport) {
+        let picked = input.sports ?? []
+        input.sports = PlanSport.allCases.filter { picked.contains($0) != ($0 == sport) }
+        interactor.playHaptic(option: .selection)
+    }
+
+    func onSteadyPressed(_ steady: Bool) {
+        guard steady != isSteady else { return }
+        if steady {
+            otherMost = input.mostMinutes
+            input.mostMinutes = input.usualMinutes
+            isSteady = true
+        } else {
+            build()
+        }
+        interactor.playHaptic(option: .selection)
+    }
+
+    /// Back to the most they said before, or a quarter more than a usual week.
+    private func build() {
+        isSteady = false
+        let quarterMore = stepped(input.usualMinutes * 5 / 4, 1)
+        input.mostMinutes = min(Self.mostMinutes, max(input.usualMinutes, otherMost ?? quarterMore))
     }
 
     // MARK: - Races
@@ -169,12 +229,21 @@ final class MakeRacePlanPresenter {
     }
 
     /// The plan has all three sports: for a triathlon, or because someone wants to keep them.
-    var keepsAllThree: Bool { input.keepsCrossTraining(settings) }
+    var keepsAllThree: Bool { sports.count == PlanSport.allCases.count }
 
     /// Only a plan for running races can leave the other two out.
-    var offersCrossTraining: Bool { !input.mainRaces.contains { $0.distance.isTriathlon } }
+    var offersCrossTraining: Bool { isForRace && !input.mainRaces.contains { $0.distance.isTriathlon } }
 
-    var sports: [PlanSport] { keepsAllThree ? PlanSport.allCases : [.run] }
+    var sports: [PlanSport] {
+        guard isForRace else { return input.sports ?? [] }
+        return input.keepsCrossTraining(settings) ? PlanSport.allCases : [.run]
+    }
+
+    /// The sports it has, said once.
+    var sportsDetail: String {
+        if keepsAllThree { return String(localized: "Swimming, riding and running, without lifting") }
+        return sports == [.run] ? String(localized: "Running, without lifting") : String(localized: "In the sports you picked, without lifting")
+    }
 
     var crossTrains: Bool {
         get { input.crossTrain ?? false }
@@ -195,7 +264,7 @@ final class MakeRacePlanPresenter {
     func onUsualStep(_ step: Int) {
         guard canStepUsual(step) else { return }
         input.usualMinutes = stepped(input.usualMinutes, step)
-        input.mostMinutes = max(input.mostMinutes, input.usualMinutes)
+        input.mostMinutes = isSteady ? input.usualMinutes : max(input.mostMinutes, input.usualMinutes)
     }
 
     func onMostStep(_ step: Int) {
@@ -223,7 +292,16 @@ final class MakeRacePlanPresenter {
         case longRide, longRun, pool, lift, rest
     }
 
-    var dayUses: [DayUse] { keepsAllThree ? DayUse.allCases : [.longRun, .lift, .rest] }
+    var dayUses: [DayUse] {
+        DayUse.allCases.filter { use in
+            switch use {
+            case .longRide: sports.contains(.ride)
+            case .longRun: sports.contains(.run)
+            case .pool: sports.contains(.swim)
+            case .lift, .rest: true
+            }
+        }
+    }
 
     /// 1 is Monday, from the first day of their own week.
     var weekdays: [Int] {
@@ -257,7 +335,7 @@ final class MakeRacePlanPresenter {
         case .pool: input.poolDays = toggled(day, in: input.poolDays)
         case .lift: input.liftDays = toggled(day, in: input.liftDays)
         case .rest:
-            guard day != input.longRunDay, !(keepsAllThree && day == input.longRideDay) else {
+            guard !(sports.contains(.run) && day == input.longRunDay), !(sports.contains(.ride) && day == input.longRideDay) else {
                 router.showSimpleAlert(
                     title: String(localized: "\(name(day)) has a long session"),
                     subtitle: String(localized: "Move it to another day first, then rest on this one.")
@@ -298,9 +376,8 @@ final class MakeRacePlanPresenter {
     /// "260 hours of swimming, riding and running"
     var hoursWords: String {
         let hours = Int((Double(season?.weeks.reduce(0) { $0 + $1.minutes } ?? 0) / 60).rounded())
-        return keepsAllThree
-            ? String(localized: "\(hours) hours of swimming, riding and running")
-            : String(localized: "\(hours) hours of running")
+        if keepsAllThree { return String(localized: "\(hours) hours of swimming, riding and running") }
+        return sports == [.run] ? String(localized: "\(hours) hours of running") : String(localized: "\(hours) hours of training")
     }
 
     var biggest: PlanWeek? { season?.weeks.max { $0.minutes < $1.minutes } }
@@ -310,7 +387,7 @@ final class MakeRacePlanPresenter {
     /// What the answers leave short, each said once.
     var warnings: [PlanWarningWords] {
         guard let season else { return [] }
-        let distance = season.blocks.first.map(\.race.distance) ?? .half
+        let distance = season.mainRaces.first?.distance ?? .half
         var words = season.warnings.map { PlanWarningWords($0, leastWeeks: settings[distance].leastWeeks) }
         for warning in season.blocks.flatMap(\.warnings) { words.append(PlanWarningWords(warning)) }
         var seen: Set<String> = []

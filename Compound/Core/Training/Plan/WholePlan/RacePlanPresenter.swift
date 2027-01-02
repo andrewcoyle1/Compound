@@ -16,7 +16,7 @@ final class RacePlanPresenter {
     private var pickedPlace: Int?
 
     struct ToGo: Equatable {
-        /// "16", and "weeks to the 70.3".
+        /// "16", and "weeks to the 70.3". Without a race, "6:15" and "hours this week".
         let figure: String
         let words: String
     }
@@ -40,15 +40,33 @@ final class RacePlanPresenter {
 
     // MARK: - The race
 
-    /// Counted from this week. Nil once the last race is over.
+    /// Counted from this week. Nil once the last race, or the year, is over.
     func toGo(in plan: RacePlan) -> ToGo? {
+        guard !plan.isOver(on: today) else { return nil }
+        guard plan.isForRace else {
+            let week = plan.weeks[plan.place(on: today)]
+            let hasStarted = week.week.monday <= today
+            return ToGo(
+                figure: wording.hours(interactor.shownWeek(week, of: plan).plannedMinutes),
+                words: hasStarted ? String(localized: "hours this week") : String(localized: "hours in your first week")
+            )
+        }
         guard let race = plan.nextRace(from: today) else { return nil }
         let days = PlanDay.days(from: PlanDay.monday(of: today), to: race.day)
         let weeks = max(1, (days + 6) / 7)
         return ToGo(figure: weeks.formatted(.number.locale(wording.locale)), words: race.distance.toGo(weeks: weeks))
     }
 
-    func races(in plan: RacePlan) -> [SeasonRace] { plan.season.blocks.map(\.race) }
+    func races(in plan: RacePlan) -> [SeasonRace] { plan.season.mainRaces }
+
+    func overTitle(of plan: RacePlan) -> String {
+        plan.isForRace ? String(localized: "Your season is done") : String(localized: "Your year is done")
+    }
+
+    /// The long sessions worth a row: every one in a plan for a race, and only the sports of one without.
+    func shows(_ sport: PlanSport, in plan: RacePlan) -> Bool {
+        plan.isForRace || plan.record.answers.sports?.contains(.known(sport)) ?? true
+    }
 
     // MARK: - The picked week
 
@@ -102,7 +120,7 @@ final class RacePlanPresenter {
     }
 
     func stop() async {
-        let isOver = plan.map { $0.nextRace(from: today) == nil } ?? false
+        let isOver = plan?.isOver(on: today) ?? false
         let isSaved = await router.saving("Stop", for: interactor) {
             try await interactor.endRacePlan(as: isOver ? .finished : .abandoned, on: today)
         }

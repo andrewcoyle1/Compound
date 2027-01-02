@@ -88,7 +88,7 @@ final class RacePlanProposalPresenter {
 
     // MARK: - What changes
 
-    /// The two plans' weeks side by side, from the new one's first to the next main race.
+    /// The two plans' weeks side by side, from the new one's first to the next main race, or to the end without one.
     private var weeks: (old: [PlanWeek], new: [PlanWeek]) {
         guard let plan, let season, let first = season.weeks.first else { return ([], []) }
         let race = plan.nextRace(from: first.monday)?.day
@@ -118,8 +118,13 @@ final class RacePlanProposalPresenter {
         ].compactMap(\.self)
     }
 
-    var racesStay: String {
-        (proposal?.answers.races.count ?? 0) == 1 ? String(localized: "Your race day stays") : String(localized: "Your race days stay")
+    var method: MethodInfo { plan?.isForRace ?? true ? .racePlan : .planWithoutRace }
+    var staysSymbol: String { plan?.isForRace ?? true ? Symbol.race : Symbol.calendar }
+
+    /// What the new plan is still for.
+    var staysTitle: String {
+        guard plan?.isForRace ?? true else { return String(localized: "Your sports and days stay") }
+        return (proposal?.answers.races.count ?? 0) == 1 ? String(localized: "Your race day stays") : String(localized: "Your race days stay")
     }
 
     // MARK: - Choosing

@@ -87,7 +87,7 @@ struct PlanParityTests {
     private struct Changes: Decodable {
         let from: String
         let races: [SeasonRace]
-        let crossTrain: Bool
+        let crossTrain: Bool?
         let racedBefore: Bool
         let usualMinutes: Int?
         let usualBySport: BySport<Int>?
@@ -99,7 +99,7 @@ struct PlanParityTests {
             var answers = answers
             answers.from = from
             answers.races = races
-            answers.crossTrain = crossTrain
+            answers.crossTrain = crossTrain ?? answers.crossTrain
             answers.racedBefore = racedBefore
             answers.usualMinutes = usualMinutes ?? answers.usualMinutes
             answers.usualBySport = usualBySport ?? answers.usualBySport

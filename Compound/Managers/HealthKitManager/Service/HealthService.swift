@@ -18,7 +18,7 @@ import HealthKit
 enum HealthDataScope: CaseIterable, Sendable {
     /// Starting a workout: saves the workout with its heart rate and active energy, and reads them live.
     case workouts
-    /// Runs and rides in Past Workouts: reads workouts other apps saved, with their distance and heart rate.
+    /// Runs, rides and swims in Past Workouts: reads workouts other apps saved, with their distance and heart rate.
     case runs
     /// The Steps screen: reads step counts.
     case steps
@@ -45,7 +45,8 @@ enum HealthDataScope: CaseIterable, Sendable {
         switch self {
         case .workouts: [HKObjectType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate)]
         case .runs: [
-            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)
+            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling),
+            HKQuantityType(.distanceSwimming), HKQuantityType(.heartRate)
         ]
         case .steps: [HKQuantityType(.stepCount)]
         case .nutrition: Set(ProductionHealthKitNutritionService.types)

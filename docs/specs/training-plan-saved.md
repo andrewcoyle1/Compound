@@ -4,7 +4,8 @@ The owner read this design on 1 Jan 2027 and said "This all looks good", which a
 [Decisions for the owner](#decisions-for-the-owner). The generator it builds on is in `training-plan.md`.
 
 **Built so far:** prompt 1 (`planCheck`, `PLAN_GENERATOR` and the fixture) and prompt 2 (the three collections, their rules and
-`TrainingPlanManager`, switched off), and prompt 3 (the Swift copy, held to the fixture by `PlanParityTests`). Where the build had to settle something this
+`TrainingPlanManager`, switched off), and prompt 3 (the Swift copy, held to the fixture by `PlanParityTests`) and prompt 4
+(swims in Past Workouts, and `PlanMatches`). Where the build had to settle something this
 design left open, `training-plan.md`, "When the plan is written again", is the rule.
 
 ## Summary
@@ -131,7 +132,7 @@ Rules that hold throughout:
 | Source | What it gives | State |
 | --- | --- | --- |
 | Apple Health | Runs and rides with minutes, distance, climb and average heart rate. A Garmin watch writes them there through Garmin Connect. | Read today by `HealthKitService+Activities` into `HealthActivity`, shown in Past Workouts, never saved. `HealthActivity.Kind` has `run`, `ride` and `lift` only. |
-| Apple Health, swims | The same for pool and open-water swims. | Not read. The build adds `swim` to `HealthActivity.Kind` and to the kinds the service asks for. |
+| Apple Health, swims | Minutes, distance and average heart rate for pool and open-water swims. | Read since prompt 4, in Past Workouts beside runs and rides. Someone who connected Health before isn’t asked again for swimming distance, so a swim can come without one. |
 | By hand | Sport, minutes and how hard it felt. | New: “Mark as Done” on a planned session. |
 | Garmin’s own API | Laps, power, and sending workouts to the watch. | Stage 5. It needs Garmin’s approval of the owner’s application. Nothing in stage 4 depends on it. |
 | Strava | Nothing. | Compound only posts to Strava (owner, 30 Dec 2026). |

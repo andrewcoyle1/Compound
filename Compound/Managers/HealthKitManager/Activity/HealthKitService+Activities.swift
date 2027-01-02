@@ -10,6 +10,7 @@ extension HealthKitService {
     private nonisolated static let kinds: [HKWorkoutActivityType: HealthActivity.Kind] = [
         .running: .run,
         .cycling: .ride,
+        .swimming: .swim,
         .traditionalStrengthTraining: .lift,
         .functionalStrengthTraining: .lift
     ]
@@ -37,6 +38,7 @@ extension HealthKitService {
         let distance: HKQuantityType? = switch kind {
         case .run: HKQuantityType(.distanceWalkingRunning)
         case .ride: HKQuantityType(.distanceCycling)
+        case .swim: HKQuantityType(.distanceSwimming)
         case .lift: nil
         }
         let beats = HKUnit.count().unitDivided(by: .minute())

@@ -76000,12 +76000,12 @@
         }
       }
     },
-    "They don’t say what they use or what they train." : {
+    "Equipment or muscles are missing." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No dicen qué usan ni qué trabajan."
+            "value" : "Falta su equipo o sus músculos."
           }
         }
       }

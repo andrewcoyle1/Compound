@@ -27,7 +27,7 @@ struct ExercisesView: View {
                     ProgressNote(
                         symbol: Symbol.edit,
                         title: String(localized: "\(presenter.gapCount) exercises have blanks"),
-                        detail: String(localized: "They don’t say what they use or what they train.")
+                        detail: String(localized: "Equipment or muscles are missing.")
                     )
                 }
                 .buttonStyle(.platePress)

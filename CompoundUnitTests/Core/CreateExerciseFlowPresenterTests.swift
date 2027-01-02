@@ -304,7 +304,7 @@ struct CreateExercisePresenterTests {
 
     // MARK: - Changing one
 
-    private func edit(_ exercise: ExerciseModel, onSave: (@MainActor (ExerciseModel) -> Void)? = nil) -> Screen {
+    private func edit(_ exercise: ExerciseModel, onSave: (@MainActor @Sendable (ExerciseModel) -> Void)? = nil) -> Screen {
         let interactor = Interactor()
         let router = Router()
         let delegate = EditExerciseDelegate(exercise: exercise, onSave: onSave)

@@ -93,7 +93,7 @@ export function releaseFaults({ notes, versions, releasedVersion }) {
 }
 
 function main([mode, base]) {
-  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28 });
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
   const at = (ref, path) => { try { return git('show', `${ref}:${path}`); } catch { return null; } };
   const notes = JSON.parse(readFileSync(FILE, 'utf8'));
   const found = faults(notes);

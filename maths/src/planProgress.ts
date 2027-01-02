@@ -84,7 +84,7 @@ export function planCheck(
   const season = {
     from,
     races: answers.races.filter((r) => r.day >= from),
-    crossTrain: keepsCrossTraining(answers, settings),
+    ...(mains.length > 0 ? { crossTrain: keepsCrossTraining(answers, settings) } : {}),
     racedBefore: answers.racedBefore || past.some((r) => settings.distances[r.distance].bricks),
   };
 

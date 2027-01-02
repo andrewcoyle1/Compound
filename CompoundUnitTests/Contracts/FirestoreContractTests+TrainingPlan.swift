@@ -90,7 +90,8 @@ extension Samples {
             afterBreak: true,
             weakSport: .known(.swim),
             fixed: [PlanFixedSession(day: 3, kind: .known(.ride), minutes: 60, effort: .known(.hard))],
-            crossTrain: true
+            crossTrain: true,
+            sports: [.known(.run), .known(.ride)]
         ),
         profile: .known(.gentle),
         settings: ["hardShare.base": 0.12, "distances.half.longest.ride": 175.5],

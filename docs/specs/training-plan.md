@@ -52,6 +52,33 @@ lower than 22% but never higher.
 All of this is Compound's own choice. I found no trial of how to join two builds, so the 75% is a cautious guess, and the
 race itself is counted as the long run that the 4-week rule looks back to.
 
+## Without a race
+
+With no races and a list of `sports`, `trainingSeason` writes a year of training for those sports. The owner asked for it
+on 2 Jan 2027. A race in the answers always comes first: `sports` is then ignored.
+
+- **It builds, then stays.** It starts at the usual week and grows by about 5% of it in each week that grows, over at least
+  eight of them, to the most the person gives. Then it stays there. The first two full weeks are the same.
+- **Or it only stays.** Someone who gives no more than a usual week keeps those hours and those long sessions from the start.
+- Every fourth week is easier, at 65% of the hours. There is no taper, no race effort and no run off the bike.
+- The first eight weeks are the `base` phase (steady repeats, 88% easy). After that it is `build` for good (threshold and
+  short repeats in turn, 84% easy), so a year that only stays still has hard work in it.
+- **The split** is an Olympic triathlon's, with the time of a sport that isn't picked shared among the others. Its longest
+  ride is 2:30 and its longest run 1:30. Running alone goes to 2:00 and riding alone to 3:30, and one sport alone has a
+  long session of up to 40% of the week.
+- Every other rule is the same: the long-run limit, the days, the leg day, the limit on hours, tests, `adjustWeek` and
+  `planCheck`. A proposal keeps the sports and starts another year.
+- The warnings about a race are left out. It can still say that the hours grow fast, that some are left over, that there
+  are few pool days, or that days clash.
+
+| Rule | What it rests on | Limits |
+|---|---|---|
+| The hard sessions stay when the hours don't grow. | [Spiering 2021](https://doi.org/10.1519/JSC.0000000000003964) (abstract only), a review: endurance held for up to 15 weeks on two sessions a week, or with a third to two thirds less volume, as long as the intensity was kept. [Hickson 1985](https://doi.org/10.1152/jappl.1985.58.2.492) (abstract only): 12 people who cut only the intensity, by a third or two thirds, lost oxygen uptake over 15 weeks. | 15 weeks, not a year, and small groups. |
+| No claim that a slow rise prevents injury. | [Buist 2008](https://doi.org/10.1177/0363546507307505) (abstract only): 532 new runners, 20.8% injured on a program with a 10% limit and 20.3% on a faster one. | New runners only. |
+
+**Compound's own choices:** the 5%, the eight weeks that grow, the eight base weeks, the year, the split, the longest
+sessions and the 40%. `PlanSettings.ongoing` holds the numbers.
+
 ## Workouts and zones
 
 `maths/src/planWorkout.ts` turns each planned session into a workout, and a zone into a target for one person.
@@ -173,6 +200,7 @@ its weeks (`training-plan-saved.md`), so a change here that alters an existing p
 
 | Answer | What it changes |
 |---|---|
+| A race, or none | With none, the sports to train, and whether to build up or stay (the biggest week is then the usual one). |
 | Race day and distance | The number of weeks and the table above. Under 12 weeks the taper is two weeks, not three. |
 | A usual week, and the biggest that fits | Where the hours start and where they peak. The usual week can be given sport by sport (`usualBySport`), which is better: a sport already past its share stays there. |
 | Longest swim, ride and run in the last 4 weeks | Where each starts. The run also sets how fast the long run may grow. |
@@ -238,7 +266,7 @@ No source settles these. Each must be listed under `ownChoices` in the method no
 
 ## How it is checked
 
-`contracts/fixtures/plan-parity.json` holds 46 made-up people: every distance under every profile, with their weeks, some
+`contracts/fixtures/plan-parity.json` holds 54 made-up people: every distance under every profile and eight without a race, with their weeks, some
 of their workouts, changed weeks and proposals, and the zones and settings. `npm run plan-parity` in `maths/` writes it, a
 test there fails when it is out of date, and the Swift copy is held to it. Write it again only for a deliberate change.
 
@@ -254,7 +282,7 @@ session, each hard one stays within what the plan counted as hard, and each week
 included.
 
 `maths/test/trainingPlan.test.ts` writes plans for 4,000 made-up people at every distance, 2,000 more under settings changed
-at random (many to values far outside their ranges), and 1,000 seasons. It holds each to the rules: the long-run limit, the
+at random (many to values far outside their ranges), 1,000 seasons and 2,000 people without a race. It holds each to the rules: the long-run limit, the
 easy share, the chosen days, the number of sessions, and the taper's cut (for plans that peak at five hours or more, with
 a weekend race, a pool and no fixed sessions).
 

@@ -57,6 +57,20 @@ struct HardShare: Codable, Equatable, Sendable {
     }
 }
 
+/// How a plan without a race goes. All of it is Compound's own choice.
+struct OngoingSettings: Codable, Equatable, Sendable {
+    /// How many weeks are written. Then the person is asked again.
+    var weeks = 52
+    /// The weeks before the harder ones start.
+    var baseWeeks = 8
+    /// Weekly hours grow by about this share of a usual week, each week that grows.
+    var growth = 0.05
+    /// The biggest week is reached after at least this many weeks that grow.
+    var leastSteps = 8
+    /// The long session's share of the week when there is one sport.
+    var aloneLongShare = 0.4
+}
+
 /// The numbers a plan is written with. `docs/specs/training-plan.md` has the sources; `maths/src/trainingPlan.ts` is the
 /// reference, and `PlanParityTests` holds this copy to it.
 struct PlanSettings: Codable, Equatable, Sendable {
@@ -98,6 +112,7 @@ struct PlanSettings: Codable, Equatable, Sendable {
     var recovery = [0.4, 0.6, 0.75, 0.9]
     var leftOver = 60
     var liftMinutes = 50
+    var ongoing = OngoingSettings()
     var distances = Dictionary(uniqueKeysWithValues: RaceDistance.allCases.map { ($0, DistanceSettings.standard(for: $0)) })
 
     subscript(distance: RaceDistance) -> DistanceSettings {
@@ -108,6 +123,25 @@ struct PlanSettings: Codable, Equatable, Sendable {
 
 /// So that a dictionary by distance is stored under the distances' own words.
 extension RaceDistance: CodingKeyRepresentable {}
+
+extension PlanSettings {
+    /// What a plan without a race has in place of a distance's settings: an Olympic triathlon's split and longest sessions,
+    /// with the time of a sport it doesn't have shared among the others. Running alone has a half marathon's longest run, and
+    /// riding alone a 70.3's longest ride.
+    func withoutRace(_ sports: [PlanSport]) -> DistanceSettings {
+        let isAlone = Set(sports).count == 1
+        var distance = self[!isAlone ? .olympic : sports.first == .run ? .halfMarathon : .half]
+        let share = distance.share
+        let all = PlanSport.allCases.reduce(0) { $0 + (sports.contains($1) ? share[$1] : 0) }
+        distance.share = .each { sports.contains($0) ? share[$0] / all : 0 }
+        distance.crossShare = nil
+        if isAlone { distance.longShare = RideAndRun(ride: ongoing.aloneLongShare, run: ongoing.aloneLongShare) }
+        distance.enough = RideAndRun(ride: 0, run: 0)
+        distance.bricks = false
+        distance.hardFirst = sports.contains(.ride) ? .ride : .run
+        return distance
+    }
+}
 
 extension DistanceSettings {
 

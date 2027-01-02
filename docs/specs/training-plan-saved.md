@@ -41,8 +41,8 @@ Plans are in `race_plans` because `users/{uid}/training_plans` is taken: it hold
 | `from` | day | Required. Frozen. The generator’s `from`. |
 | `generator` | int | Required. Frozen. Starts at 1. See below. |
 | `status` | `active`, `replaced`, `finished`, `abandoned` | Required. One active plan at a time. |
-| `races` | array of `{day, distance, priority}` | Required. `SeasonRace` as it is. |
-| `answers` | map | Required. The rest of `TrainingSeasonInput`: `usual_minutes`, `most_minutes`, `longest`, `usual_by_sport`, `long_ride_day`, `long_run_day`, `pool_days`, `lift_days`, `rest_days`, `goal`, `raced_before`, `careful`, `after_break`, `weak_sport`, `fixed`, `cross_train`. |
+| `races` | array of `{day, distance, priority}` | Required. `SeasonRace` as it is. Empty in a plan without a race. |
+| `answers` | map | Required. The rest of `TrainingSeasonInput`: `usual_minutes`, `most_minutes`, `longest`, `usual_by_sport`, `long_ride_day`, `long_run_day`, `pool_days`, `lift_days`, `rest_days`, `goal`, `raced_before`, `careful`, `after_break`, `weak_sport`, `fixed`, `cross_train`, `sports`. `sports` is the plan's own when `races` is empty (2 Jan 2027). |
 | `profile` | `standard`, `gentle`, `littleTime` | Required. |
 | `settings` | map of number | Only the settings changed from the profile, by their `PLAN_LIMITS` path. |
 | `thresholds` | map | `run_pace_s`, `ftp_w`, `swim_pace_s`, `heart_rest`, `heart_max`. The only part of a plan that is edited in place. |
@@ -274,6 +274,9 @@ The boards are on the page "The training plan's screens". What they and this des
 - **Weeks are numbered** by their place among all the weeks trained, those of the plans before this one included.
 - **A session from Apple Health** is counted with one tap. It does not ask how hard it felt, as this design first had it:
   `effort` stays empty, and nothing reads it yet.
+- **A plan without a race** (owner, 2 Jan 2027) has no board. The first step asks for a race or none. With none it asks for the
+  sports, and whether to build up or stay. The plan page then opens on this week's hours instead of the weeks to go, and the
+  chart has the year's first and last day where the races were. The plan ends, and can be made again, after its 52 weeks.
 - **Not on a board:** the sheet for one race, what was done and not planned, the offers from Apple Health, no plan yet, and
   a plan that a newer Compound wrote.
 

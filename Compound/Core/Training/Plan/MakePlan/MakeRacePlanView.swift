@@ -97,8 +97,22 @@ private struct RacesStep: View {
     @Bindable var presenter: MakeRacePlanPresenter
 
     var body: some View {
-        StageTitle(title: String(localized: "Your races"))
-        StageMessage(String(localized: "The plan is built back from each one."))
+        StageTitle(title: String(localized: "What are you training for?"))
+        VStack(spacing: Spacing.s) {
+            ChoiceRow(
+                title: String(localized: "plan.for.race", defaultValue: "A race"), detail: String(localized: "The plan is built back from race day"),
+                symbol: Symbol.race, isPicked: presenter.isForRace
+            ) { presenter.onForRacePressed(true) }
+            ChoiceRow(
+                title: String(localized: "No race"), detail: String(localized: "A year of training, week by week"), symbol: Symbol.calendar,
+                isPicked: !presenter.isForRace
+            ) { presenter.onForRacePressed(false) }
+        }
+        if presenter.isForRace { races } else { withoutRace }
+    }
+
+    @ViewBuilder
+    private var races: some View {
         if !presenter.races.isEmpty {
             PlateRows {
                 ForEach(presenter.races, id: \.self) { race in
@@ -113,6 +127,28 @@ private struct RacesStep: View {
             symbol: Symbol.info, title: String(localized: "Main, or on the way"),
             detail: String(localized: "A race on the way gets a short rest before it, not a full build.")
         )
+    }
+
+    @ViewBuilder
+    private var withoutRace: some View {
+        AnswerPlate(title: String(localized: "Your sports"), detail: String(localized: "Your lifting stays in your program")) {
+            FlowLayout(spacing: Spacing.s) {
+                ForEach(PlanSport.allCases, id: \.self) { sport in
+                    Button(sport.title) { presenter.onSportPressed(sport) }
+                        .buttonStyle(PickStyle(isPicked: presenter.sports.contains(sport), isOnCanvas: false))
+                }
+            }
+        }
+        VStack(spacing: Spacing.s) {
+            ChoiceRow(
+                title: String(localized: "Build up"), detail: String(localized: "Grow to the most you can give, then stay there"),
+                symbol: Symbol.goHigher, isPicked: !presenter.isSteady
+            ) { presenter.onSteadyPressed(false) }
+            ChoiceRow(
+                title: String(localized: "Stay where I am"), detail: String(localized: "The same hours every week, with easier weeks"),
+                symbol: Symbol.hold, isPicked: presenter.isSteady
+            ) { presenter.onSteadyPressed(true) }
+        }
     }
 }
 
@@ -165,20 +201,21 @@ private struct NowStep: View {
         StageMessage(String(localized: "The first week starts from here, not from a table."))
         AnswerPlate(
             title: String(localized: "A usual week"),
-            detail: presenter.keepsAllThree
-                ? String(localized: "Swimming, riding and running, without lifting") : String(localized: "Running, without lifting")
+            detail: presenter.sportsDetail
         ) {
             HoursStepper(
                 minutes: presenter.input.usualMinutes, wording: presenter.wording, title: String(localized: "A usual week"),
                 canStep: presenter.canStepUsual, onStep: presenter.onUsualStep
             )
         }
-        AnswerPlate(title: String(localized: "The most you can give"), detail: String(localized: "In your biggest week")) {
-            HoursStepper(
-                minutes: presenter.input.mostMinutes, wording: presenter.wording, title: String(localized: "The most you can give"),
-                canStep: { $0 > 0 ? presenter.canStepMost($0) : presenter.input.mostMinutes > presenter.input.usualMinutes },
-                onStep: presenter.onMostStep
-            )
+        if !presenter.isSteady {
+            AnswerPlate(title: String(localized: "The most you can give"), detail: String(localized: "In your biggest week")) {
+                HoursStepper(
+                    minutes: presenter.input.mostMinutes, wording: presenter.wording, title: String(localized: "The most you can give"),
+                    canStep: { $0 > 0 ? presenter.canStepMost($0) : presenter.input.mostMinutes > presenter.input.usualMinutes },
+                    onStep: presenter.onMostStep
+                )
+            }
         }
         PlateRows(title: String(localized: "Your longest in the last month")) {
             ForEach(presenter.sports, id: \.self) { sport in
@@ -281,13 +318,22 @@ private struct YouStep: View {
         let input = presenter.input
         StageTitle(title: String(localized: "About you"))
         StageMessage(String(localized: "These answers change how fast it builds."))
-        AnswerPlate(title: String(localized: "What you want from race day")) {
-            picks([
-                pick(String(localized: "To finish"), input.goal == .finish) { presenter.onGoalPressed(.finish) },
-                pick(String(localized: "A time"), input.goal == .time) { presenter.onGoalPressed(.time) }
-            ])
+        if presenter.isForRace {
+            AnswerPlate(title: String(localized: "What you want from race day")) {
+                picks([
+                    pick(String(localized: "To finish"), input.goal == .finish) { presenter.onGoalPressed(.finish) },
+                    pick(String(localized: "A time"), input.goal == .time) { presenter.onGoalPressed(.time) }
+                ])
+            }
+            AnswerPlate(title: String(localized: "Raced this distance before?")) { yesOrNo(input.racedBefore, presenter.onRacedBeforePressed) }
+        } else {
+            AnswerPlate(title: String(localized: "What you want from it")) {
+                picks([
+                    pick(String(localized: "To feel fit"), input.goal == .finish) { presenter.onGoalPressed(.finish) },
+                    pick(String(localized: "To get faster"), input.goal == .time) { presenter.onGoalPressed(.time) }
+                ])
+            }
         }
-        AnswerPlate(title: String(localized: "Raced this distance before?")) { yesOrNo(input.racedBefore, presenter.onRacedBeforePressed) }
         AnswerPlate(
             title: String(localized: "Anything to be careful with?"),
             detail: String(localized: "It holds that sport where it is, and keeps it easy")
@@ -297,9 +343,12 @@ private struct YouStep: View {
             })
         }
         AnswerPlate(title: String(localized: "Coming back from a break?")) { yesOrNo(input.afterBreak, presenter.onAfterBreakPressed) }
-        if presenter.keepsAllThree {
-            AnswerPlate(title: String(localized: "Your weakest of the three"), detail: String(localized: "It gets a little more of the week")) {
-                picks(PlanSport.allCases.map { sport in
+        if presenter.sports.count > 1 {
+            AnswerPlate(
+                title: presenter.keepsAllThree ? String(localized: "Your weakest of the three") : String(localized: "Your weaker of the two"),
+                detail: String(localized: "It gets a little more of the week")
+            ) {
+                picks(presenter.sports.map { sport in
                     pick(sport.title, input.weakSport == sport) { presenter.onWeakSportPressed(sport) }
                 } + [pick(String(localized: "plan.weakest.none", defaultValue: "None"), input.weakSport == nil) { presenter.onWeakSportPressed(nil) }])
             }
@@ -341,7 +390,7 @@ private struct SummaryStep: View {
                 StageTitle(title: presenter.weeksWords)
                 Text(verbatim: presenter.hoursWords).plateFont(.body).foregroundStyle(.inkSecondary)
             }
-            SeasonBars(weeks: season.weeks, races: season.blocks.map(\.race), picked: nil, wording: presenter.wording)
+            SeasonBars(weeks: season.weeks, races: season.mainRaces, picked: nil, wording: presenter.wording)
             PlateRows {
                 ValueRow(
                     name: String(localized: "First week"), detail: presenter.wording.fullDate(first.monday), value: presenter.wording.hours(first.minutes)
@@ -353,7 +402,15 @@ private struct SummaryStep: View {
                 if presenter.longest(.ride) > 0 {
                     ValueRow(name: String(localized: "Longest ride"), value: presenter.wording.hours(presenter.longest(.ride)))
                 }
-                ValueRow(name: String(localized: "Longest run"), value: presenter.wording.hours(presenter.longest(.run)))
+                if presenter.longest(.run) > 0 {
+                    ValueRow(name: String(localized: "Longest run"), value: presenter.wording.hours(presenter.longest(.run)))
+                }
+            }
+            if !presenter.isForRace {
+                ProgressNote(
+                    symbol: Symbol.calendar, title: String(localized: "It runs for a year"),
+                    detail: String(localized: "Change it, stop it or add a race whenever you like.")
+                )
             }
         } else {
             StageTitle(title: String(localized: "No plan fits yet"))
@@ -369,7 +426,8 @@ private struct SummaryStep: View {
         }
         ProgressNote(
             title: String(localized: "Written by fixed rules"),
-            detail: String(localized: "The same answers always give the same plan."), method: .racePlan
+            detail: String(localized: "The same answers always give the same plan."),
+            method: presenter.isForRace ? .racePlan : .planWithoutRace
         )
     }
 }

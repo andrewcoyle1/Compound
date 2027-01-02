@@ -50,6 +50,8 @@ struct TrainingSeasonInput: Codable, Hashable, Sendable {
     var fixed: [FixedSession]?
     /// A plan for a running race keeps some riding and swimming.
     var crossTrain: Bool?
+    /// The sports of a plan without a race: one, two or all three. It is used only when there are no races.
+    var sports: [PlanSport]?
 
     /// Minutes in a usual week, by whichever answer says it best.
     var usualTotal: Int { usualBySport?.total ?? usualMinutes }
@@ -124,8 +126,8 @@ struct PlanWeek: Codable, Equatable, Sendable {
     var number: Int
     let monday: String
     let phase: PlanPhase
-    /// The distance of the race the week builds to. After a race, the next one's.
-    let toward: RaceDistance
+    /// The distance of the race the week builds to. After a race, the next one's. Nil without a race.
+    let toward: RaceDistance?
     let isEasier: Bool
     /// Swimming, riding and running. Lifting and races are left out.
     private(set) var minutes: Int
@@ -164,19 +166,23 @@ enum SeasonWarning: String, Codable, Sendable {
 
 /// The weeks that build to one main race.
 struct SeasonBlock: Codable, Equatable, Sendable {
-    let race: SeasonRace
+    /// Nil in a plan without a race, which is one block.
+    let race: SeasonRace?
     /// The number of the block's first week.
     let firstWeek: Int
     let warnings: [PlanWarning]
 }
 
 struct TrainingSeason: Codable, Equatable, Sendable {
-    /// Every week from the start to the last main race, recovery weeks included.
+    /// Every week from the start to the last main race, recovery weeks included. Without a race, a year of them.
     var weeks: [PlanWeek] = []
     /// One for each main race, in order. A race that is too soon has one with no weeks.
     var blocks: [SeasonBlock] = []
     var warnings: [SeasonWarning] = []
     var legDay: Int?
+
+    /// The races it is written for, in order.
+    var mainRaces: [SeasonRace] { blocks.compactMap(\.race) }
 }
 
 // MARK: - Writing one
@@ -184,10 +190,17 @@ struct TrainingSeason: Codable, Equatable, Sendable {
 extension TrainingSeason {
 
     /// One plan for every race of a season. Each main race has its own build, with easy weeks after it, and the next
-    /// build starts from what the last one reached. Other races are fitted into the weeks they fall in.
+    /// build starts from what the last one reached. Other races are fitted into the weeks they fall in. With no race at all it
+    /// is a year of the sports asked for, or nothing where there are none.
     init(_ input: TrainingSeasonInput, settings: PlanSettings = PlanSettings()) {
         legDay = input.legDay(settings)
         let mains = input.mainRaces
+        if mains.isEmpty, let sports = input.sports, !sports.isEmpty {
+            let plan = PlanWriter(input, sports: sports, settings: settings).ongoing()
+            weeks = plan.weeks
+            blocks = [SeasonBlock(race: nil, firstWeek: 1, warnings: plan.warnings)]
+            return
+        }
         var answers = input
         answers.crossTrain = input.keepsCrossTraining(settings)
         for (index, race) in mains.enumerated() {

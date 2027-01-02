@@ -270,4 +270,80 @@ struct RacePlanPresenterTests {
         presenter.onDayPressed(5, .pool)
         #expect(presenter.input.restDays == [1])
     }
+
+    // MARK: - Without a race
+
+    @Test("With no race it asks for the sports, and only those are in the plan")
+    func withoutARace() async throws {
+        interactor.record = nil
+        let presenter = MakeRacePlanPresenter(interactor: interactor, router: router, now: now)
+        presenter.onForRacePressed(false)
+        #expect(presenter.sports == [.swim, .ride, .run])
+        for sport in [PlanSport.swim, .ride, .run] { presenter.onSportPressed(sport) }
+        #expect(!presenter.canGoOn)
+        presenter.onSportPressed(.run)
+        presenter.onSportPressed(.ride)
+        #expect(presenter.sports == [.ride, .run])
+        #expect(presenter.dayUses == [.longRide, .longRun, .lift, .rest])
+        for _ in 0..<4 { presenter.onNextPressed() }
+        #expect(presenter.weeksWords == "52 weeks")
+        #expect(presenter.longest(.swim) == 0)
+        await presenter.onSavePressed()
+        #expect(interactor.record?.races == [])
+        #expect(interactor.record?.answers.sports == [.known(.ride), .known(.run)])
+        #expect(interactor.racePlan?.isForRace == false)
+    }
+
+    @Test("Staying where they are keeps the hours level, and building up brings back the most they gave")
+    func stayingSteady() {
+        let presenter = MakeRacePlanPresenter(interactor: interactor, router: router, now: now)
+        presenter.onForRacePressed(false)
+        presenter.onSteadyPressed(true)
+        presenter.onUsualStep(1)
+        #expect(presenter.input.usualMinutes == 345)
+        #expect(presenter.input.mostMinutes == 345)
+        presenter.onSteadyPressed(false)
+        #expect(presenter.input.mostMinutes == 540)
+    }
+
+    @Test("Going back to a race brings the races back, and nothing has changed")
+    func backToARace() {
+        let presenter = MakeRacePlanPresenter(interactor: interactor, router: router, now: now)
+        presenter.onForRacePressed(false)
+        #expect(presenter.hasChanges)
+        presenter.onForRacePressed(true)
+        #expect(!presenter.hasChanges)
+        #expect(presenter.races.map(\.day) == ["2027-06-27"])
+    }
+
+    @Test("A plan without a race shows this week's hours, and ends finished after its year")
+    func aYear() async throws {
+        interactor.record = .mockWithoutRace
+        let presenter = RacePlanPresenter(interactor: interactor, router: router, now: now)
+        let plan = try #require(presenter.plan)
+        #expect(plan.weeks.count == 52)
+        #expect(presenter.toGo(in: plan)?.words == "hours planned this week")
+        #expect(presenter.wording.span(from: "2027-01-04", to: "2028-01-02").contains("2028"))
+        #expect(presenter.races(in: plan).isEmpty)
+        #expect(!presenter.shows(.swim, in: plan))
+        #expect(plan.weeks.allSatisfy { $0.week.toward == nil })
+
+        let later = RacePlanPresenter(interactor: interactor, router: router) { Date(dayKey: "2028-01-10") ?? .now }
+        #expect(later.toGo(in: plan) == nil)
+        await later.stop()
+        #expect(interactor.endedAs == .finished)
+    }
+
+    @Test("Falling behind without a race offers a plan for the same sports")
+    func behindWithoutARace() async {
+        interactor.record = .mockWithoutRace
+        interactor.train(1, in: "2027-01-04"..."2027-02-08")
+        interactor.train(0.4, in: "2027-02-15"..."2027-03-01")
+        let presenter = RacePlanProposalPresenter(interactor: interactor, router: router, now: now)
+        #expect(presenter.isOffered)
+        #expect(presenter.staysTitle == "Your sports and days stay")
+        await presenter.onUsePressed()
+        #expect(interactor.record?.races == [])
+        #expect(interactor.record?.answers.sports == TrainingPlanRecord.mockWithoutRace.answers.sports)
+    }
 }

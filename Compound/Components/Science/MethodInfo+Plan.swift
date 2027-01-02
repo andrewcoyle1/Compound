@@ -12,7 +12,7 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allPlan: [MethodInfo] {
-        [racePlan, planZones, planThreshold, planHealth]
+        [racePlan, planWithoutRace, planZones, planThreshold, planHealth]
     }
 
     static let racePlan = MethodInfo(
@@ -28,6 +28,21 @@ extension MethodInfo {
         limitations: "No plan can promise a result or prevent an injury. The long-run limit comes from runners who were watched, not from a trial, and it measured distance where the plan uses minutes. The easy share comes from a small trial of 13 men. Studies do not show that one way of sharing out the hard work is best for race times.",
         ownChoices: "How fast the hours grow, the easier week every fourth week and its 65%, how the time is split between sports, how long the taper is for each race, the longest sessions, and the 70%, two weeks and 28 days for a new plan are Compound's own choices. No study sets them.",
         citations: [.frandsen2025, .sellesPerez2019, .silvaOliveira2024, .luckinBaldwin2021, .schumann2022, .doma2019, .wang2023taper]
+    )
+
+    static let planWithoutRace = MethodInfo(
+        id: "plan.ongoing",
+        title: "Training Without a Race",
+        summary: "A plan without a race is written by the same fixed rules, for the sports you pick, and it runs for a year. It starts from the hours you train now and grows by about 5% of them in each week that grows, until it reaches the most you can give. Then it stays there. If you would rather stay where you are, it keeps your usual hours from the start. Every fourth week is easier. Each long run is less than 10% longer than your longest in the last four weeks. At least 88% of the time is easy in the first eight weeks, and 84% after that. The hard sessions stay in, because how hard you train is what keeps fitness when the hours don't grow.",
+        formula: """
+        hours = usual week + about 5% a week, up to the most you can give
+        long run ≤ 1.10 × longest run of the last 4 weeks
+        easier week = every 4th week, 65% of the hours
+        easy time ≥ 88% in weeks 1–8, then 84%
+        """,
+        limitations: "No plan can promise a result or prevent an injury. Fitness was held on less training for up to 15 weeks when the sessions stayed as hard, and nobody has shown the same for a year. In 532 new runners, a program built on a 10% limit brought no fewer injuries than a faster one, so a slow rise is caution and not protection.",
+        ownChoices: "The 5%, the eight weeks before the harder repeats, the easier week every fourth week and its 65%, how the time is split between sports, the longest sessions, and the year itself are Compound's own choices. No study sets them.",
+        citations: [.spiering2021, .hickson1985, .buist2008, .frandsen2025, .sellesPerez2019]
     )
 
     static let planZones = MethodInfo(

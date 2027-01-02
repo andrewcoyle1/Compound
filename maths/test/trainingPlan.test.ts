@@ -42,10 +42,10 @@ const phases = (weeks: PlanWeek[], phase: PlanWeek['phase']) => weeks.filter((w)
 const RUNNING: readonly RaceDistance[] = ['tenK', 'halfMarathon', 'marathon'];
 
 /** The rules that hold for every week of one plan, whatever the answers and the settings. `runs` carries the long runs so far. */
-function weeksHold(input: TrainingPlanInput, S: PlanSettings, weeks: readonly PlanWeek[], runs: number[], why: string): void {
+function weeksHold(input: TrainingPlanInput, S: PlanSettings, weeks: readonly PlanWeek[], runs: number[], why: string, hasRace = true): void {
   const swims = RUNNING.includes(input.distance) && !input.crossTrain;
   weeks.forEach((w, i) => {
-    const isRaceWeek = i === weeks.length - 1;
+    const isRaceWeek = hasRace && i === weeks.length - 1;
     assert.equal(isoWeekday(w.monday), 1, why);
     assert.equal(cardio(w).reduce((sum, s) => sum + s.minutes, 0), w.minutes, why);
     for (const s of w.sessions) {
@@ -382,7 +382,7 @@ const marathon: SeasonRace = { day: '2027-10-24', distance: 'marathon', priority
 
 test('a season is one plan for each main race, with easy weeks between', () => {
   const { weeks, blocks, warnings, legDay } = season([marathon, half]);
-  assert.deepEqual(blocks.map((b) => [b.race.distance, b.firstWeek, b.warnings]), [['half', 1, []], ['marathon', 30, []]]);
+  assert.deepEqual(blocks.map((b) => [b.race!.distance, b.firstWeek, b.warnings]), [['half', 1, []], ['marathon', 30, []]]);
   assert.deepEqual([weeks.length, warnings, legDay], [42, [], 1]);
   assert.deepEqual(weeks.map((w) => w.number), Array.from({ length: 42 }, (_, i) => i + 1));
   assert.deepEqual(weeks.slice(0, 27).map((w) => ({ ...w, races: [] })), plan().weeks.map((w) => ({ ...w, races: [] })));
@@ -399,7 +399,7 @@ test('a season is one plan for each main race, with easy weeks between', () => {
 
 test('with no main race the last one is planned for, and with no race there is no plan', () => {
   const late = season([{ ...half, priority: 'B' }, { day: '2027-04-18', distance: 'tenK', priority: 'C' }]);
-  assert.deepEqual([late.blocks.length, late.blocks[0]!.race.distance, late.weeks.length], [1, 'half', 27]);
+  assert.deepEqual([late.blocks.length, late.blocks[0]!.race!.distance, late.weeks.length], [1, 'half', 27]);
   assert.deepEqual(season([]), { weeks: [], blocks: [], warnings: [], legDay: 1 });
 });
 
@@ -455,11 +455,70 @@ test('the rules hold for a thousand different seasons', () => {
       assert.ok(w.phase !== 'recovery' || w.sessions.every((s) => s.effort === 'easy' || s.effort === 'light'), why);
     });
     // The first main race's weeks hold every rule of a plan for that race alone.
-    const first = blocks.find((b) => b.race.priority === 'A');
+    const first = blocks.find((b) => b.race?.priority === 'A');
     if (!first || first.firstWeek !== 1) continue;
-    const end = weeks.findIndex((w) => w.races.includes(first.race));
+    const end = weeks.findIndex((w) => w.races.includes(first.race!));
     const crossTrain = person.crossTrain ?? false;
-    const input = { ...person, raceDay: first.race.day, distance: first.race.distance, crossTrain };
+    const input = { ...person, raceDay: first.race!.day, distance: first.race!.distance, crossTrain };
     if (end >= 0) weeksHold(input, S, weeks.slice(0, end + 1), [Math.max(person.longest.run, S.shortest)], why);
+  }
+});
+
+const year = (sports: readonly ('swim' | 'ride' | 'run')[], change: Partial<TrainingSeasonInput> = {}, settings?: PlanSettings) =>
+  season([], { goal: 'finish', sports, ...change }, settings);
+
+test('without a race the plan is a year that builds to the most someone gives, and stays there', () => {
+  const { weeks, blocks, warnings } = year(SPORTS);
+  assert.deepEqual([weeks.length, weeks[0]!.monday, blocks, warnings], [52, '2027-01-04', [{ firstWeek: 1, warnings: [] }], []]);
+  assert.ok(weeks.every((w) => w.toward === undefined && w.races.length === 0));
+  assert.deepEqual(weeks.filter((w) => w.isEasier).map((w) => w.number), [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52]);
+  assert.deepEqual([phases(weeks, 'base').length, phases(weeks, 'build').length, bricks(weeks)], [8, 44, []]);
+  const full = weeks.filter((w) => !w.isEasier).map((w) => w.minutes);
+  assert.equal(full[0], full[1]);
+  // Twelve weeks that grow by about 5% of a usual week, and then the same week again and again.
+  assert.ok(full.slice(13).every((minutes) => minutes === full[13]) && full[12]! < full[13]!);
+  assert.ok(full[13]! <= 600 && full[13]! >= 570);
+  assert.deepEqual([long(weeks[0]!, 'ride'), long(weeks[20]!, 'ride'), long(weeks[0]!, 'run'), long(weeks[20]!, 'run')], [120, 150, 75, 90]);
+});
+
+test('someone who gives no more than a usual week stays where they are', () => {
+  const { weeks } = year(SPORTS, { mostMinutes: base.usualMinutes });
+  const full = weeks.filter((w) => !w.isEasier);
+  assert.ok(full.every((w) => w.minutes === full[0]!.minutes && long(w, 'ride') === 120 && long(w, 'run') === 75));
+  // Something hard stays in every full week: fitness is held by how hard the training is.
+  assert.ok(full.every((w) => w.sessions.some((s) => s.effort === 'hard')));
+});
+
+test('a plan without a race has only the sports asked for', () => {
+  const kinds = (sports: readonly ('swim' | 'ride' | 'run')[]) => [...new Set(year(sports).weeks.flatMap((w) => cardio(w).map((s) => s.kind)))].sort();
+  for (const sports of [['run'], ['ride'], ['swim'], ['ride', 'run'], ['ride', 'swim'], ['run', 'swim'], ['ride', 'run', 'swim']] as const) {
+    assert.deepEqual(kinds(sports), sports);
+  }
+  assert.deepEqual(year([]).weeks, []);
+  // Alone, the longest run is a half marathon plan's and the longest ride a 70.3 plan's.
+  assert.equal(Math.max(...year(['run']).weeks.map((w) => long(w, 'run'))), 120);
+  assert.equal(Math.max(...year(['ride']).weeks.map((w) => long(w, 'ride'))), 210);
+  // The long run's day says nothing about the other two.
+  assert.deepEqual(year(['ride', 'swim'], { longRideDay: 7, liftDays: [6] }).blocks[0]!.warnings, []);
+  // A race comes first.
+  assert.deepEqual(season([half], { sports: ['swim'] }), season([half]));
+});
+
+test('a plan without a race that grows fast says so', () => {
+  assert.deepEqual(year(SPORTS, { usualMinutes: 120, mostMinutes: 900 }).blocks[0]!.warnings, ['hoursGrowFast', 'hoursLeftOver']);
+});
+
+test('the rules hold for two thousand people without a race', () => {
+  for (let i = 0; i < 2000; i++) {
+    const S = i % 2 ? P : someSettings();
+    const person = someone();
+    const sports = SPORTS.filter(() => random() < 0.6);
+    const why = JSON.stringify({ person, sports });
+    const { weeks } = trainingSeason({ ...person, races: [], sports }, S);
+    assert.equal(weeks.length, sports.length > 0 ? 52 : 0, why);
+    assert.ok(weeks.every((w, n) => w.number === n + 1 && cardio(w).every((s) => sports.includes(s.kind as 'run'))), why);
+    // Nothing here is near a race, so every rule for a plan's ordinary weeks holds for all of them.
+    const like: RaceDistance = sports.length > 1 ? 'olympic' : sports[0] === 'run' ? 'halfMarathon' : 'half';
+    weeksHold({ ...person, crossTrain: true, distance: like, raceDay: '2099-01-01' }, S, weeks, [Math.max(person.longest.run, S.shortest)], why, false);
   }
 });

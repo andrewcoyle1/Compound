@@ -93,6 +93,8 @@ struct PlanAnswers: Codable, Hashable, Sendable {
     var fixed: [PlanFixedSession]?
     /// A plan for a running race keeps some riding and swimming.
     var crossTrain: Bool?
+    /// The sports of a plan without a race. It is used only when `races` is empty.
+    var sports: [StoredWord<PlanSport>]?
 
     enum CodingKeys: String, CodingKey {
         case usualMinutes = "usual_minutes"
@@ -111,10 +113,12 @@ struct PlanAnswers: Codable, Hashable, Sendable {
         case weakSport = "weak_sport"
         case fixed
         case crossTrain = "cross_train"
+        case sports
     }
 
     var isReadable: Bool {
         goal.known != nil && careful.allSatisfy { $0.known != nil } && (weakSport.map { $0.known != nil } ?? true)
+            && (sports ?? []).allSatisfy { $0.known != nil }
             && (fixed ?? []).allSatisfy { $0.kind.known != nil && $0.effort.known != nil }
     }
 }
@@ -141,7 +145,8 @@ extension PlanAnswers {
             afterBreak: try isOn(.afterBreak),
             weakSport: try container.decodeIfPresent(StoredWord<PlanSport>.self, forKey: .weakSport),
             fixed: try container.decodeIfPresent([PlanFixedSession].self, forKey: .fixed),
-            crossTrain: try container.decodeIfPresent(Bool.self, forKey: .crossTrain)
+            crossTrain: try container.decodeIfPresent(Bool.self, forKey: .crossTrain),
+            sports: try container.decodeIfPresent([StoredWord<PlanSport>].self, forKey: .sports)
         )
     }
 }
@@ -222,6 +227,25 @@ extension TrainingPlanRecord {
             ),
             profile: .known(.standard),
             thresholds: PlanThresholdsRecord(runPaceSeconds: 300, ftpWatts: 210, swimPaceSeconds: 115)
+        )
+    }
+
+    /// The same person, with no race: rides and runs for a year.
+    static var mockWithoutRace: Self {
+        var answers = mock.answers
+        answers.sports = [.known(.ride), .known(.run)]
+        answers.goal = .known(.finish)
+        return TrainingPlanRecord(
+            id: "plan-2",
+            userId: mock.userId,
+            createdAt: mock.createdAt,
+            from: mock.from,
+            generator: currentGenerator,
+            status: .known(.active),
+            races: [],
+            answers: answers,
+            profile: mock.profile,
+            thresholds: mock.thresholds
         )
     }
 }

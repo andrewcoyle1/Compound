@@ -34,7 +34,8 @@ extension TrainingPlanRecord {
                 guard let kind = session.kind.known, let effort = session.effort.known else { return nil }
                 return FixedSession(day: session.day, kind: kind, minutes: session.minutes, effort: effort)
             },
-            crossTrain: answers.crossTrain
+            crossTrain: answers.crossTrain,
+            sports: answers.sports?.compactMap(\.known)
         )
     }
 
@@ -66,7 +67,8 @@ extension PlanAnswers {
             afterBreak: input.afterBreak,
             weakSport: input.weakSport.map { .known($0) },
             fixed: input.fixed?.map { PlanFixedSession(day: $0.day, kind: .known($0.kind), minutes: $0.minutes, effort: .known($0.effort)) },
-            crossTrain: input.crossTrain
+            crossTrain: input.crossTrain,
+            sports: input.sports.map { $0.map { .known($0) } }
         )
     }
 }

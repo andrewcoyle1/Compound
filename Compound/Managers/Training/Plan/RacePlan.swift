@@ -57,6 +57,14 @@ struct RacePlan: Equatable, Sendable {
             .map { Week(planId: plan.record.id, index: $0, week: $1, isEarlier: isEarlier) }
     }
 
+    /// It is for a race, rather than a year of training without one.
+    var isForRace: Bool { !season.mainRaces.isEmpty }
+
+    /// Whether its last race, or its year without one, is behind this day.
+    func isOver(on day: String) -> Bool {
+        isForRace ? nextRace(from: day) == nil : weeks.allSatisfy { $0.week.sunday < day }
+    }
+
     // MARK: - Finding a week
 
     func week(of day: String) -> Week? {
@@ -70,7 +78,7 @@ struct RacePlan: Equatable, Sendable {
 
     /// The next race the plan is written for, from this day on.
     func nextRace(from day: String) -> SeasonRace? {
-        season.blocks.map(\.race).filter { $0.day >= day }.min { $0.day < $1.day }
+        season.mainRaces.filter { $0.day >= day }.min { $0.day < $1.day }
     }
 
     // MARK: - What a session is made of

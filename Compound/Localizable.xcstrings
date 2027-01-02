@@ -560,6 +560,16 @@
         }
       }
     },
+    "%@ hours planned this week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ horas previstas esta semana"
+          }
+        }
+      }
+    },
     "%@ in %lld minutes" : {
       "localizations" : {
         "en" : {
@@ -3285,6 +3295,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld horas de natación, bici y carrera"
+          }
+        }
+      }
+    },
+    "%lld hours of training" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld horas de entrenamiento"
           }
         }
       }
@@ -6935,6 +6955,16 @@
         }
       }
     },
+    "A plan without a race is written by the same fixed rules, for the sports you pick, and it runs for a year. It starts from the hours you train now and grows by about 5% of them in each week that grows, until it reaches the most you can give. Then it stays there. If you would rather stay where you are, it keeps your usual hours from the start. Every fourth week is easier. Each long run is less than 10% longer than your longest in the last four weeks. At least 88% of the time is easy in the first eight weeks, and 84% after that. The hard sessions stay in, because how hard you train is what keeps fitness when the hours don't grow." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan sin competición se escribe con las mismas reglas fijas, para los deportes que eliges, y dura un año. Parte de las horas que entrenas ahora y crece cerca de un 5% de ellas en cada semana que crece, hasta llegar a lo máximo que puedes dar. Después se queda ahí. Si prefieres quedarte donde estás, mantiene tus horas habituales desde el principio. Una de cada cuatro semanas es más suave. Cada carrera larga es menos de un 10% más larga que la más larga de las últimas cuatro semanas. Al menos el 88% del tiempo es suave en las primeras ocho semanas, y el 84% después. Las sesiones duras se quedan, porque lo duro que entrenas es lo que mantiene la forma cuando las horas no crecen."
+          }
+        }
+      }
+    },
     "A program is its blocks, one after another: a macrocycle. A block is a few weeks of the same workouts: a mesocycle. A round is each workout of the block once: a microcycle." : {
       "localizations" : {
         "es" : {
@@ -7461,6 +7491,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un entrenamiento que guardas para ti no aparece"
+          }
+        }
+      }
+    },
+    "A year of training, week by week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un año de entrenamiento, semana a semana"
           }
         }
       }
@@ -8801,6 +8841,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo enviado"
+          }
+        }
+      }
+    },
+    "All together" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En total"
           }
         }
       }
@@ -10455,6 +10505,16 @@
         }
       }
     },
+    "Build up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir a más"
+          }
+        }
+      }
+    },
     "Burned" : {
       "localizations" : {
         "es" : {
@@ -10771,6 +10831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cambiarlo allí también?"
+          }
+        }
+      }
+    },
+    "Change it, stop it or add a race whenever you like." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámbialo, páralo o añade una competición cuando quieras."
           }
         }
       }
@@ -18480,16 +18550,6 @@
         }
       }
     },
-    "Give it your races and your days, and it works out every week until then." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dale tus carreras y tus días, y calcula cada semana hasta entonces."
-          }
-        }
-      }
-    },
     "Give or take %@" : {
       "localizations" : {
         "es" : {
@@ -18756,6 +18816,16 @@
         }
       }
     },
+    "Grow to the most you can give, then stay there" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crecer hasta lo máximo que puedes dar y quedarte ahí"
+          }
+        }
+      }
+    },
     "Gyms" : {
       "localizations" : {
         "es" : {
@@ -18902,6 +18972,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "series efectivas en los últimos 7 días"
+          }
+        }
+      }
+    },
+    "harder repeats" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repeticiones más duras"
           }
         }
       }
@@ -19292,6 +19372,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "horas"
+          }
+        }
+      }
+    },
+    "hours in your first week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "horas en tu primera semana"
+          }
+        }
+      }
+    },
+    "hours planned this week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "horas previstas esta semana"
           }
         }
       }
@@ -19966,6 +20066,16 @@
         }
       }
     },
+    "In the sports you picked, without lifting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los deportes que elegiste, sin las pesas"
+          }
+        }
+      }
+    },
     "In training" : {
       "localizations" : {
         "es" : {
@@ -20162,6 +20272,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo quita entrenamiento, nunca añade."
+          }
+        }
+      }
+    },
+    "It runs for a year" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dura un año"
           }
         }
       }
@@ -23428,6 +23548,16 @@
         }
       }
     },
+    "Make a Training Plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer un plan de entrenamiento"
+          }
+        }
+      }
+    },
     "Make It %@" : {
       "localizations" : {
         "es" : {
@@ -25148,6 +25278,16 @@
         }
       }
     },
+    "No plan can promise a result or prevent an injury. Fitness was held on less training for up to 15 weeks when the sessions stayed as hard, and nobody has shown the same for a year. In 532 new runners, a program built on a 10% limit brought no fewer injuries than a faster one, so a slow rise is caution and not protection." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún plan puede prometer un resultado ni evitar una lesión. La forma se mantuvo con menos entrenamiento hasta 15 semanas cuando las sesiones seguían siendo igual de duras, y nadie ha demostrado lo mismo durante un año. En 532 corredores nuevos, un programa basado en un límite del 10% no trajo menos lesiones que uno más rápido, así que subir despacio es prudencia y no protección."
+          }
+        }
+      }
+    },
     "No plan can promise a result or prevent an injury. The long-run limit comes from runners who were watched, not from a trial, and it measured distance where the plan uses minutes. The easy share comes from a small trial of 13 men. Studies do not show that one way of sharing out the hard work is best for race times." : {
       "localizations" : {
         "es" : {
@@ -25214,6 +25354,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin plan, usamos semanas"
+          }
+        }
+      }
+    },
+    "No race" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin competición"
           }
         }
       }
@@ -29092,6 +29242,22 @@
         }
       }
     },
+    "plan.for.race" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A race"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una competición"
+          }
+        }
+      }
+    },
     "plan.ill" : {
       "localizations" : {
         "en" : {
@@ -31210,6 +31376,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indica qué registras"
+          }
+        }
+      }
+    },
+    "Say what you train for and when, and it works out every week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di para qué entrenas y cuándo, y calcula cada semana."
           }
         }
       }
@@ -33571,6 +33747,16 @@
         }
       }
     },
+    "Starts %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza el %@"
+          }
+        }
+      }
+    },
     "starts from your new weights" : {
       "localizations" : {
         "es" : {
@@ -33641,6 +33827,16 @@
         }
       }
     },
+    "Stay where I am" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedarme donde estoy"
+          }
+        }
+      }
+    },
     "stay where you are" : {
       "localizations" : {
         "es" : {
@@ -33707,6 +33903,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repeticiones a ritmo constante"
+          }
+        }
+      }
+    },
+    "steady repeats" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repeticiones a ritmo constante"
           }
         }
       }
@@ -35601,6 +35807,16 @@
         }
       }
     },
+    "The 5%, the eight weeks before the harder repeats, the easier week every fourth week and its 65%, how the time is split between sports, the longest sessions, and the year itself are Compound's own choices. No study sets them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El 5%, las ocho semanas antes de las repeticiones más duras, la semana más suave cada cuatro y su 65%, cómo se reparte el tiempo entre deportes, las sesiones más largas y el propio año son decisiones de Compound. Ningún estudio las fija."
+          }
+        }
+      }
+    },
     "The 60%, the 85%, the 70%, the 14, 28 and 7 days, the two weeks of quiet and the hours of each meal are Compound's own choices. They were picked on made-up histories to catch most forgotten dinners for a few questions a month. No study sets them." : {
       "localizations" : {
         "es" : {
@@ -36521,12 +36737,12 @@
         }
       }
     },
-    "The plan is built back from each one." : {
+    "The plan is built back from race day" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El plan se construye hacia atrás desde cada una."
+            "value" : "El plan se construye hacia atrás desde ese día"
           }
         }
       }
@@ -36687,6 +36903,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los mismos alimentos, con minutos de diferencia."
+          }
+        }
+      }
+    },
+    "The same hours every week, with easier weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las mismas horas cada semana, con semanas más suaves"
           }
         }
       }
@@ -38051,6 +38277,16 @@
         }
       }
     },
+    "To feel fit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estar en forma"
+          }
+        }
+      }
+    },
     "To finish" : {
       "localizations" : {
         "es" : {
@@ -38067,6 +38303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "para ganar %@ por semana"
+          }
+        }
+      }
+    },
+    "To get faster" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ser más rápido"
           }
         }
       }
@@ -38371,16 +38617,6 @@
         }
       }
     },
-    "Train for a Race" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrena para una carrera"
-          }
-        }
-      }
-    },
     "Train Here" : {
       "localizations" : {
         "es" : {
@@ -38483,6 +38719,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plan de entrenamiento"
+          }
+        }
+      }
+    },
+    "Training Without a Race" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenar sin competición"
           }
         }
       }
@@ -40647,6 +40893,16 @@
         }
       }
     },
+    "What are you training for?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Para qué entrenas?"
+          }
+        }
+      }
+    },
     "What came with it" : {
       "localizations" : {
         "es" : {
@@ -41193,6 +41449,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que usas"
+          }
+        }
+      }
+    },
+    "What you want from it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que buscas"
           }
         }
       }
@@ -44369,6 +44635,16 @@
         }
       }
     },
+    "Your lifting stays in your program" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus pesas siguen en tu programa"
+          }
+        }
+      }
+    },
     "Your lifts" : {
       "localizations" : {
         "es" : {
@@ -44819,16 +45095,6 @@
         }
       }
     },
-    "Your races" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus carreras"
-          }
-        }
-      }
-    },
     "Your races are done" : {
       "localizations" : {
         "es" : {
@@ -45025,6 +45291,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus tentempiés"
+          }
+        }
+      }
+    },
+    "Your sports" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus deportes"
+          }
+        }
+      }
+    },
+    "Your sports and days stay" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus deportes y tus días no cambian"
           }
         }
       }
@@ -45359,6 +45645,16 @@
         }
       }
     },
+    "Your weaker of the two" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El que peor se te da de los dos"
+          }
+        }
+      }
+    },
     "Your weakest of the three" : {
       "localizations" : {
         "es" : {
@@ -45665,6 +45961,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus entrenamientos, comidas y cuenta se quedan."
+          }
+        }
+      }
+    },
+    "Your year is done" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu año ha terminado"
           }
         }
       }

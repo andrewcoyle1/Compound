@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol NotificationsInteractor: FollowInteractor {
+protocol NotificationsInteractor: FollowInteractor, GroupSharing {
     var activityNotifications: [ActivityNotificationModel] { get }
     var incomingFollowRequests: [FollowRequestModel] { get }
     func fetchActivityNotifications() async throws

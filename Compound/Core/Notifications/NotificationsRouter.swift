@@ -15,6 +15,7 @@ protocol NotificationsRouter: GlobalRouter {
     func showGoneView(delegate: GoneDelegate)
     // MARK: - Challenges
     func showChallengeDetailView(delegate: ChallengeDetailDelegate)
+    func showGroupInvitationView(delegate: GroupInvitationDelegate)
 
     // MARK: - Settings
     func showNotificationSettingsView(delegate: NotificationSettingsDelegate)

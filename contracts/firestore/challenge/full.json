@@ -6,6 +6,10 @@
     "$timestamp": "2026-10-31T00:00:00.000Z"
   },
   "id": "challenge_contract_full",
+  "invited_ids": [
+    "user_contract_asked"
+  ],
+  "kind": "together",
   "member_ids": [
     "user_contract_full",
     "user_contract_friend"

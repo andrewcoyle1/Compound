@@ -5,7 +5,57 @@
 
 import Foundation
 
-extension CoreInteractor {
+/// A screen with something to say yes or no to.
+@MainActor
+protocol InvitationAnswering {
+    /// Kept by the reader alone: whoever asked isn't told.
+    func declineInvitation(id: String) async throws
+}
+
+extension InvitationAnswering {
+    func declineInvitation(id: String) async throws { }
+}
+
+/// A screen that shows challenges the reader was asked into.
+@MainActor
+protocol ChallengeJoining: InvitationAnswering {
+    /// Those still waiting for an answer.
+    var challengeInvitations: [ChallengeModel] { get }
+    func joinChallenge(_ challenge: ChallengeModel) async throws
+    /// When the last workout counted.
+    func challengeLastCountedAt(challengeId: String) -> Date?
+}
+
+extension ChallengeJoining {
+    /// For a conformer nobody asks.
+    var challengeInvitations: [ChallengeModel] { [] }
+    func joinChallenge(_ challenge: ChallengeModel) async throws { }
+    func challengeLastCountedAt(challengeId: String) -> Date? { nil }
+}
+
+extension CoreInteractor: ChallengeJoining {
+
+    var challengeInvitations: [ChallengeModel] {
+        guard let userId, challengeManager.userId == userId else { return [] }
+        let now = Date()
+        return challengeManager.invitations.filter { $0.endsAt > now && isWaiting(id: $0.id, askedBy: $0.ownerId) }
+    }
+
+    /// Not said no to, and not from somebody the reader blocked since.
+    func isWaiting(id: String, askedBy ownerId: String) -> Bool {
+        !privateUserSettings.hasDeclined(id) && currentUser?.hasBlocked(ownerId) != true
+    }
+
+    func challengeLastCountedAt(challengeId: String) -> Date? { challengeManager.lastCountedAt[challengeId] }
+
+    func joinChallenge(_ challenge: ChallengeModel) async throws {
+        guard let userId else { throw AppError("Not signed in.") }
+        try await challengeManager.join(challenge, userId: userId)
+    }
+
+    func declineInvitation(id: String) async throws {
+        try await updatePrivateUserSettings { $0.decline(id) }
+    }
 
     /// The signed-in user's challenges; empty until the first refresh for this account.
     var challenges: [ChallengeModel] {
@@ -31,19 +81,21 @@ extension CoreInteractor {
         try await challengeManager.fetchChallenge(id: id)
     }
 
-    /// Starts now and runs `durationDays` whole days. The owner is always a member.
+    /// Starts now and runs whole days, with only its owner in it: everyone else is asked.
     @discardableResult
-    func createChallenge(title: String, targetSessions: Int, durationDays: Int, memberIds: [String]) async throws -> ChallengeModel {
+    func createChallenge(_ plan: ChallengePlan) async throws -> ChallengeModel {
         guard let owner = userManager.currentUser else { throw AppError("Not signed in.") }
         let start = Date()
-        let end = Calendar.current.date(byAdding: .day, value: durationDays, to: start) ?? start
+        let end = Calendar.current.date(byAdding: .day, value: plan.durationDays, to: start) ?? start
         let challenge = ChallengeModel(
             ownerId: owner.userId,
-            title: title,
-            targetSessions: targetSessions,
+            title: plan.title,
+            targetSessions: plan.targetSessions,
             startsAt: start,
             endsAt: end,
-            memberIds: [owner.userId] + memberIds.filter { $0 != owner.userId }
+            memberIds: [owner.userId],
+            kind: plan.isTogether ? ChallengeModel.together : nil,
+            invitedIds: plan.askedIds.filter { $0 != owner.userId }
         )
         try await challengeManager.createChallenge(challenge)
         return challenge

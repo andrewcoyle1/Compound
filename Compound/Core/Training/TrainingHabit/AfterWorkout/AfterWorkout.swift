@@ -27,15 +27,15 @@ struct AfterWorkout: Equatable {
     /// Nil for a workout that isn't this week's: there is no bar to put it on.
     init?(
         session: WorkoutSessionModel, sessions: [WorkoutSessionModel], goal: Int, identity: String?,
-        now: Date = Date(), calendar: Calendar = .current
+        breaks: [TrainingBreak] = [], now: Date = Date(), calendar: Calendar = .current
     ) {
         guard session.isFinishedWorkout,
               calendar.isDate(session.dateCreated, equalTo: now, toGranularity: .weekOfYear) else { return nil }
         let userId = session.authorId
         // It may still be on its way into the saved ones.
         let others = sessions.filter { $0.id != session.id && $0.authorId == userId }
-        let streak = WeeklyStreak.make(sessions: others + [session], userId: userId, goal: goal, now: now, calendar: calendar)
-        let before = WeeklyStreak.make(sessions: others, userId: userId, goal: goal, now: now, calendar: calendar)
+        let streak = WeeklyStreak.make(sessions: others + [session], userId: userId, goal: goal, breaks: breaks, now: now, calendar: calendar)
+        let before = WeeklyStreak.make(sessions: others, userId: userId, goal: goal, breaks: breaks, now: now, calendar: calendar)
         self.session = session
         self.streak = streak
         self.identity = identity

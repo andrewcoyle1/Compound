@@ -67,6 +67,8 @@ struct CoreInteractor: GlobalInteractor {
     let shareManager: ShareManager
     // MARK: - Challenges
     let challengeManager: ChallengeManager
+    let friendStatusManager: FriendStatusManager
+    let groupManager: GroupManager
     // MARK: - Invites
     let inviteManager: InviteManager
     // MARK: - ProgressPhotos
@@ -75,6 +77,8 @@ struct CoreInteractor: GlobalInteractor {
     /// Shared by every copy of this struct, as the managers are.
     let remembered = RememberedFigures()
 
+    // One line for each manager, as in `Dependencies.init`.
+    // swiftlint:disable:next function_body_length
     init(container: DependencyContainer) {
         // Safe: Dependencies registers every one of these for every BuildConfiguration.
         self.authManager = container.resolve(AuthManager.self)!
@@ -127,6 +131,8 @@ struct CoreInteractor: GlobalInteractor {
         self.shareManager = container.resolve(ShareManager.self)!
         // MARK: - Challenges
         self.challengeManager = container.resolve(ChallengeManager.self)!
+        self.friendStatusManager = container.resolve(FriendStatusManager.self)!
+        self.groupManager = container.resolve(GroupManager.self)!
         // MARK: - Invites
         self.inviteManager = container.resolve(InviteManager.self)!
         // MARK: - ProgressPhotos

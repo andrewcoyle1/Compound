@@ -85,6 +85,39 @@ struct MesocycleScheduleTests {
         #expect(item?.isCompleted == true)
     }
 
+    // MARK: - Past midnight
+
+    /// Began at 11:30 PM on `dayOffset`, and ended 55 minutes later.
+    private func lateSession(_ templateId: String, dayOffset: Int) -> WorkoutSessionModel {
+        let began = session(templateId, dayOffset: dayOffset, hour: 23).dateCreated.addingTimeInterval(1_800)
+        return WorkoutSessionModel(
+            id: "\(templateId)-late", authorId: "me", name: templateId.uppercased(), workoutTemplateId: templateId,
+            mesocycleId: "program-1", dateCreated: began, endedAt: began.addingTimeInterval(3_300), exercises: []
+        )
+    }
+
+    @Test("Test A Workout That Ended Past Midnight Counts For The Day It Began")
+    func testALateWorkoutCountsForTheDayItBegan() {
+        let late = lateSession("a", dayOffset: 0)
+        #expect(today(run(), [late])?.completedSessionId == late.id)
+        let next = today(run(), [late], dayOffset: 1)
+        #expect(next?.dayPlan.id == "b")
+        #expect(next?.isCompleted == false)
+    }
+
+    @Test("Test The Rest Day After A Late Workout Is Its Own Day's")
+    func testTheRestDayAfterALateWorkout() {
+        let late = lateSession("a", dayOffset: 0)
+        let midnight = Self.calendar.startOfDay(for: late.endedAt ?? .distantPast)
+        let rest = WorkoutSessionModel(
+            id: "rest", authorId: "me", name: "Rest 1", workoutTemplateId: "rest 1", mesocycleId: "program-1",
+            dateCreated: midnight, endedAt: midnight, exercises: [], isRestDay: true
+        )
+        let progress = MesocycleSchedule.progress(of: run(), sessions: [late, rest], now: midnight.addingTimeInterval(43_200))
+        #expect(progress.cycles[0][1].completedSessionId == "rest")
+        #expect(today(run(), [late, rest], dayOffset: 1)?.completedSessionId == "rest")
+    }
+
     @Test("Test Two Workouts In One Day Fill Two Slots")
     func testTwoWorkoutsInOneDayFillTwoSlots() {
         let sessions = [session("a", dayOffset: 0, hour: 10), session("b", dayOffset: 0, hour: 18)]

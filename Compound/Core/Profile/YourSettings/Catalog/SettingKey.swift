@@ -151,7 +151,7 @@ enum SettingKey: String, CaseIterable, Identifiable {
         case .followers: String(localized: "and people asking to follow")
         case .nudges: String(localized: "a friend saying: time to train")
         case .shares: String(localized: "workouts friends send you")
-        case .challenges: String(localized: "when you're added to one, or finish it")
+        case .challenges: String(localized: "when you're asked into one or a group, or finish one")
         case .streak: String(localized: "only on a day this week's goal needs")
         case .reminderHour: String(localized: "the time of day it comes")
         case .weeklyDigest: String(localized: "your week, on Sunday evening")

@@ -241,6 +241,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `FoodManager` / `RecipeTemplateManager` | Food and recipe library |
 | `BodyMeasurementsManager` | Body measurements and scale weight |
 | `StepsManager` | Daily step history |
+| `ChallengeManager` / `GroupManager` | Challenges (a race, or one target together) and named groups. People are asked, never added. Spec: `docs/specs/swiftui/social-additions.md` |
 | `GoalManager` | The weight goal. Each goal is its own document in `users/{uid}/goals` (`goal_id`), and the user's `currentGoalId` names the running one; documents from before goal ids sit under the user id. The rules freeze where a goal started (`starting_weight_kg`, `created_at`), so editing changes only objective, target and rate, and a fresh start is a new goal with the old one marked abandoned (`WeightGoalChoices`) |
 | `TrainingPlanManager` (`Managers/Training/Plan`) | The saved training plan: its answers in `users/{uid}/race_plans`, never its weeks; done swims, rides and runs in `cardio_sessions`; how each week went in `plan_weeks`. Other answers are a new plan. **Switched off** by `TrainingPlanAccess.isReleased`: nothing is read or saved until then. Spec: `docs/specs/training-plan-saved.md` |
 | `WeeklyStreak` (`Core/Social/CircleGoals`) | The one streak: consecutive weeks meeting the weekly session goal (`CircleWeek.goal`). Every fourth met week earns a spare week, two at most, which fills a week that came up short; `maths/src/weeklyStreak.ts` is the reference, and spares are counted, never stored. Stamped on sessions as `week_streak_count`, and copied to `users/{uid}/private/settings` (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`, `week_spares`) for the streak reminder. SwiftfulGamification (+Firebase) is still linked in the project but nothing imports it; remove it from the project when convenient |
@@ -623,6 +624,8 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
 - The apps only set `deleted_at` on a deleted comment. `onCommentDeleted` then empties its `text` (never removes it: every
   app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
+- `users/{uid}/shared/status` holds the day someone on a break is back, for whoever may see their workouts. The breaks
+  themselves are `training_breaks` in the private settings, which `streakReminder` and the nudges read.
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
 - `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
   works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel

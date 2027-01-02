@@ -31,8 +31,7 @@ enum MuscleGroupSetsAggregator {
             var total: Double = 0
 
             for session in sessions {
-                let sessionDate = session.endedAt ?? session.dateCreated
-                let day = calendar.startOfDay(for: sessionDate)
+                let day = calendar.startOfDay(for: session.dateCreated)
 
                 for exercise in session.exercises {
                     guard let template = templates[exercise.templateId] else { continue }

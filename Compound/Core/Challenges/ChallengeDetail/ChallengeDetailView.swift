@@ -9,21 +9,21 @@ struct ChallengeDetailDelegate {
     let challenge: ChallengeModel
 }
 
-/// Everyone's workouts toward the same number, a block to each, and what is left for you.
+/// A race, with a block to each workout and what is left for you; the one bar everyone fills together; or the
+/// question whether to join either.
 struct ChallengeDetailView: View {
 
     @State var presenter: ChallengeDetailPresenter
     @State var today: TodaysWorkoutCardPresenter
 
     var body: some View {
-        PlanPage(title: presenter.challenge.title, subtitle: presenter.daysLeftText) {
-            if presenter.isOver { ending }
-            ForEach(presenter.standings) { entry in
-                Button { presenter.onMemberPressed(entry) } label: { row(entry) }
-                    .buttonStyle(.platePress)
-            }
-            if let note = presenter.myNote {
-                ProgressNote(symbol: Symbol.challenge, title: note.title, detail: note.detail)
+        let stage = presenter.stage
+        PlanPage(title: stage == .asked || stage == .filled ? "" : presenter.challenge.title, subtitle: stage == .race ? presenter.daysLeftText : "") {
+            switch stage {
+            case .asked: ChallengeAskedPage(presenter: presenter)
+            case .race: race
+            case .together: ChallengeTogetherPage(presenter: presenter)
+            case .filled: ChallengeFilledPage(presenter: presenter)
             }
         }
         .toolbar {
@@ -40,16 +40,52 @@ struct ChallengeDetailView: View {
                 }
             }
         }
-        .footActions(foldsBesideTab: true, staysWhole: !presenter.isOver && !presenter.isMember) {
-            if presenter.isOver {
-                Button("Go Again", systemImage: Symbol.logAgain) { presenter.onGoAgainPressed() }.buttonStyle(.platePrimaryWide)
-            } else if presenter.isMember {
-                StartTodayButton(today: today)
-            }
-        }
+        .footActions(foldsBesideTab: true, staysWhole: stage == .asked || (!presenter.isOver && !presenter.isMember)) { foot(stage) }
+        .reducedMotionAnimation(.plate, value: stage)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .task { await presenter.loadStandings() }
+    }
+
+    @ViewBuilder
+    private func foot(_ stage: ChallengeStage) -> some View {
+        if stage == .asked, presenter.isOver {
+            Button("New Challenge", systemImage: Symbol.challenge) { presenter.onGoAgainPressed() }.buttonStyle(.plateQuietWide)
+        } else if stage == .asked {
+            AskedFoot(isAnswering: presenter.isAnswering, onJoin: presenter.onJoinPressed, onNotNow: presenter.onNotNowPressed)
+        } else if stage == .filled {
+            HStack(spacing: Spacing.s) {
+                goAgain
+                Button("Share", systemImage: Symbol.share) { presenter.onSharePressed() }
+                    .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
+                    .leftOutWhenFolded()
+            }
+        } else if presenter.isOver {
+            goAgain
+        } else if presenter.isMember {
+            StartTodayButton(today: today)
+        }
+    }
+
+    private var goAgain: some View {
+        Button("Go Again", systemImage: Symbol.logAgain) { presenter.onGoAgainPressed() }.buttonStyle(.platePrimaryWide)
+    }
+
+    // MARK: - A race
+
+    @ViewBuilder
+    private var race: some View {
+        if presenter.isOver { ending }
+        ForEach(presenter.standings) { entry in
+            Button { presenter.onMemberPressed(entry) } label: { row(entry) }
+                .buttonStyle(.platePress)
+        }
+        if let note = presenter.waitingNote {
+            ProgressNote(symbol: Symbol.waiting, title: note.title, detail: note.detail)
+        }
+        if let note = presenter.myNote {
+            ProgressNote(symbol: Symbol.challenge, title: note.title, detail: note.detail)
+        }
     }
 
     private var ending: some View {

@@ -21,6 +21,8 @@ enum WorkoutFixSheet: String, Identifiable {
     /// Weights that look like pounds.
     case pounds
     case note
+    /// Friends, or only its author.
+    case whoSees
     case delete
     /// The last set is being taken out.
     case nothingLeft

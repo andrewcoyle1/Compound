@@ -41,7 +41,7 @@ export const habitKinds: readonly ReminderKind[] = ['comeBack1', 'comeBack3', 'c
 /** What a switch that was never touched reads as. */
 export const switchDefaults = {
   socialPushLikes: true, socialPushComments: true, socialPushMentions: true, socialPushFollows: true, socialPushNudges: true, socialPushShares: true, socialPushChallenges: true,
-  socialPushStreakReminder: false, socialPushWeeklyDigest: true, pushComeBackReminders: true, pushMealReminders: false,
+  socialPushStreakReminder: false, socialPushWeeklyDigest: false, pushComeBackReminders: true, pushMealReminders: false,
 } as const satisfies Partial<Record<keyof PrivateUserSettings, boolean>>;
 export type PushSwitch = keyof typeof switchDefaults;
 export const isOn = (settings: PrivateUserSettings | undefined, key: PushSwitch) => settings?.[key] ?? switchDefaults[key];
@@ -65,7 +65,7 @@ export const idleWorkout = (lastSetAt: Date): Reminder => ({
 });
 
 /** What `functions/lib.js` sends for what others do, which the app shows itself. */
-const social = new Set(['like', 'comment', 'mention', 'follow', 'followAccepted', 'follow_request', 'nudge', 'share', 'challenge_complete']);
+const social = new Set(['like', 'comment', 'mention', 'follow', 'followAccepted', 'follow_request', 'nudge', 'share', 'challenge_complete', 'challenge_added']);
 
 /** How one shows while the app is in front. The end of a rest makes its own sound and haptic. */
 export function shownInFront({ kind, type }: { kind?: string; type?: unknown }): 'none' | 'list' | 'banner' {

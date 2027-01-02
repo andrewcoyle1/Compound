@@ -114,6 +114,32 @@
         }
       }
     },
+    "%@ added you to \"%@\"" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ added you to \"%2$@\""
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te añadió a \"%2$@\""
+          }
+        }
+      }
+    },
+    "%@ added you to a challenge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te añadió a un reto"
+          }
+        }
+      }
+    },
     "%@ again" : {
       "localizations" : {
         "es" : {
@@ -1010,6 +1036,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ aprueba a cada seguidor"
+          }
+        }
+      }
+    },
+    "%@ shared \"%@\"" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ shared \"%2$@\""
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ compartió \"%2$@\""
           }
         }
       }
@@ -5913,6 +5955,16 @@
         }
       }
     },
+    "A friend shared something" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un amigo compartió algo"
+          }
+        }
+      }
+    },
     "A full gym" : {
       "localizations" : {
         "es" : {
@@ -6179,6 +6231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "un cuaderno o una captura"
+          }
+        }
+      }
+    },
+    "A nudge to train" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un empujón para entrenar"
           }
         }
       }
@@ -6739,6 +6801,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más o menos lo habitual"
+          }
+        }
+      }
+    },
+    "About your week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre tu semana"
           }
         }
       }
@@ -7539,26 +7611,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "after 1, 3 and 5 days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "después de 1, 3 y 5 días"
-          }
-        }
-      }
-    },
-    "After a few days away" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tras unos días sin venir"
           }
         }
       }
@@ -8623,6 +8675,16 @@
         }
       }
     },
+    "at the time you pick" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a la hora que elijas"
+          }
+        }
+      }
+    },
     "Ate Part of It" : {
       "localizations" : {
         "es" : {
@@ -9413,6 +9475,16 @@
         }
       }
     },
+    "Challenge finished" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reto terminado"
+          }
+        }
+      }
+    },
     "change" : {
       "localizations" : {
         "es" : {
@@ -9979,16 +10051,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contraído"
-          }
-        }
-      }
-    },
-    "come back, miss you, nag, guilt, away, holiday, notification, alert, bothering" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "volver, te echamos de menos, insistir, culpa, fuera, vacaciones, notificacion, aviso, molesta"
           }
         }
       }
@@ -12520,6 +12582,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguir también"
+          }
+        }
+      }
+    },
+    "Follow request accepted" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud de seguimiento aceptada"
           }
         }
       }
@@ -19084,16 +19156,6 @@
         }
       }
     },
-    "It's been three days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Han pasado tres días"
-          }
-        }
-      }
-    },
     "It's left out of the average, and never counted as zero." : {
       "localizations" : {
         "es" : {
@@ -22166,6 +22228,36 @@
         }
       }
     },
+    "New comment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo comentario"
+          }
+        }
+      }
+    },
+    "New follow request" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva solicitud de seguimiento"
+          }
+        }
+      }
+    },
+    "New follower" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo seguidor"
+          }
+        }
+      }
+    },
     "New Gym" : {
       "localizations" : {
         "es" : {
@@ -22186,12 +22278,32 @@
         }
       }
     },
+    "New like" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo me gusta"
+          }
+        }
+      }
+    },
     "New look" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspecto nuevo"
+          }
+        }
+      }
+    },
+    "New mention" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva mención"
           }
         }
       }
@@ -24372,6 +24484,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El día que termine, si las notificaciones están activadas."
+          }
+        }
+      }
+    },
+    "on the days you pick" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "los días que elijas"
           }
         }
       }
@@ -29557,6 +29679,156 @@
         }
       }
     },
+    "Someone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien"
+          }
+        }
+      }
+    },
+    "Someone accepted your follow request" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien aceptó tu solicitud de seguimiento"
+          }
+        }
+      }
+    },
+    "Someone added you to \"%@\"" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te añadió a \"%@\""
+          }
+        }
+      }
+    },
+    "Someone added you to a challenge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te añadió a un reto"
+          }
+        }
+      }
+    },
+    "Someone commented" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien comentó"
+          }
+        }
+      }
+    },
+    "Someone commented: \"%@\"" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien comentó: \"%@\""
+          }
+        }
+      }
+    },
+    "Someone liked your workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A alguien le gustó tu entrenamiento"
+          }
+        }
+      }
+    },
+    "Someone mentioned you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te mencionó"
+          }
+        }
+      }
+    },
+    "Someone mentioned you: \"%@\"" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te mencionó: \"%@\""
+          }
+        }
+      }
+    },
+    "Someone nudged you to train" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien te animó a entrenar"
+          }
+        }
+      }
+    },
+    "Someone replied to your comment: \"%@\"" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien respondió a tu comentario: \"%@\""
+          }
+        }
+      }
+    },
+    "Someone shared \"%@\"" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien compartió \"%@\""
+          }
+        }
+      }
+    },
+    "Someone shared a workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien compartió un entrenamiento"
+          }
+        }
+      }
+    },
+    "Someone started following you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien empezó a seguirte"
+          }
+        }
+      }
+    },
+    "Someone wants to follow you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien quiere seguirte"
+          }
+        }
+      }
+    },
     "Someone you blocked" : {
       "localizations" : {
         "es" : {
@@ -30203,6 +30475,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Súbete a la báscula"
+          }
+        }
+      }
+    },
+    "Step on the scale and log it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbete a la báscula y regístralo."
           }
         }
       }
@@ -36703,6 +36985,16 @@
         }
       }
     },
+    "What you ate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que comiste"
+          }
+        }
+      }
+    },
     "What you burn" : {
       "localizations" : {
         "es" : {
@@ -36993,16 +37285,6 @@
         }
       }
     },
-    "when one is finished" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cuando termina uno"
-          }
-        }
-      }
-    },
     "When other people are around" : {
       "localizations" : {
         "es" : {
@@ -37063,12 +37345,12 @@
         }
       }
     },
-    "when you've been away 1, 3 and 5 days" : {
+    "when you're added to one, or finish it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cuando lleves 1, 3 y 5 días fuera"
+            "value" : "cuando te añaden a uno o lo terminas"
           }
         }
       }
@@ -41525,32 +41807,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ series · %2$@ kg"
-          }
-        }
-      }
-    },
-    "%@ shared %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ shared %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ compartió %2$@"
-          }
-        }
-      }
-    },
-    "%@ shared %@ with you" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ compartió %2$@ contigo"
           }
         }
       }
@@ -53397,16 +53653,6 @@
         }
       }
     },
-    "It's been a few days since you opened Compound. Your plan is ready when you are." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hace unos días que no abres Compound. Tu plan está listo cuando tú lo estés."
-          }
-        }
-      }
-    },
     "It's time to create a custom mesocycle." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -53515,16 +53761,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantiene la estimación donde está hasta que la cambies tú."
-          }
-        }
-      }
-    },
-    "Keep the Momentum" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén el ritmo"
           }
         }
       }
@@ -55866,7 +56102,6 @@
       }
     },
     "New challenge" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -62379,16 +62614,6 @@
     "Status and sets" : {
       "shouldTranslate" : false
     },
-    "Stay Consistent" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén la constancia"
-          }
-        }
-      }
-    },
     "Stay informed about workouts, nutrition tracking, and important updates. Enable notifications to never miss a beat." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -62568,16 +62793,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strava está ocupado. Tus entrenamientos se subirán más tarde."
-          }
-        }
-      }
-    },
-    "Streak at Risk" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Racha en riesgo"
           }
         }
       }
@@ -68682,7 +68897,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has terminado %@"
+            "value" : "Terminaste %@"
           }
         }
       }
@@ -68692,7 +68907,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminaste un desafío"
+            "value" : "Terminaste un reto"
           }
         }
       }
@@ -69092,16 +69307,6 @@
         }
       }
     },
-    "Your Progress Is Waiting" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu progreso te espera"
-          }
-        }
-      }
-    },
     "Your progress will no longer count." : {
       "localizations" : {
         "es" : {
@@ -69174,16 +69379,6 @@
         }
       }
     },
-    "Your training plan is ready for your next session." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan de entrenamiento está listo para tu próxima sesión."
-          }
-        }
-      }
-    },
     "Your trend weight is what your weight is doing once day-to-day water and food swings are filtered out. Compound runs a Kalman filter over your weigh-ins that tracks a level and a rate of change, and uses the real number of days between readings, so weighing daily or weekly gives the same kind of line. Each weigh-in is assumed to carry about half a percent of your body weight in noise. A reading that disagrees with the trend counts for less the further off it is, and one more than 3 kg (or 4%) away is set aside unless your next weigh-in agrees with it. Only your first weigh-in of a day counts. On the chart, each past point is also smoothed using the readings that came after it." : {
       "localizations" : {
         "es" : {
@@ -69230,16 +69425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu resumen semanal está listo"
-          }
-        }
-      }
-    },
-    "Your workouts and history are right where you left them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus entrenamientos y tu historial están donde los dejaste."
           }
         }
       }

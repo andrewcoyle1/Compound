@@ -68,7 +68,7 @@ enum FindMoment: String, CaseIterable, Identifiable {
         case .food:
             [.place(.foodLook)] + SettingKey.all(in: .eat).map(SettingFind.setting)
         case .pocket:
-            [SettingKey.restTap, .restSound, .lockScreen, .streak, .reminderHour, .meals, .daysAway, .weeklyDigest].map(SettingFind.setting)
+            [SettingKey.restTap, .restSound, .lockScreen, .streak, .reminderHour, .meals, .weeklyDigest].map(SettingFind.setting)
         case .number:
             [SettingKey.weight, .height, .distance, .setStartsWith, .goesUpFirst].map(SettingFind.setting) + [.place(.plan), .place(.goal), .place(.burn)]
         case .people:
@@ -192,7 +192,6 @@ struct FindSceneView: View {
         alert(.lockScreen, String(localized: "Rest is over"))
         alert(.likes, String(localized: "Mia cheered your squat"))
         alert(.meals, String(localized: "Time to log lunch"))
-        alert(.daysAway, String(localized: "It's been three days"))
     }
 
     private func alert(_ key: SettingKey, _ title: String) -> some View {

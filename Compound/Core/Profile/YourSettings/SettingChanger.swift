@@ -22,7 +22,6 @@ protocol SettingChangerInteractor: GlobalInteractor {
     func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws
     func updateUnitPreferences(length: LengthUnitPreference, weight: WeightUnitPreference, distance: DistanceUnitPreference) async throws
     func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws
-    func setComeBackReminders(isEnabled: Bool) async throws
     func setMealReminders(isEnabled: Bool) async throws
     func requestPushAuthorisation() async throws -> Bool
     func coachSetIsOn(_ isOn: Bool) async throws
@@ -186,7 +185,6 @@ final class SettingChanger {
     private func writeAlert(_ value: SettingValue, for key: SettingKey) async throws {
         if value == .flag(true), key.isSentByUs { await askForAlerts() }
         switch (key, value) {
-        case (.daysAway, .flag(let isOn)): try await interactor.setComeBackReminders(isEnabled: isOn)
         case (.meals, .flag(let isOn)): try await interactor.setMealReminders(isEnabled: isOn)
         case (.coachOn, .flag(let isOn)): try await interactor.coachSetIsOn(isOn)
         case (.coachReads, _): try await interactor.coachWithdrawConsent()
@@ -219,5 +217,5 @@ private extension SettingValue {
 
 private extension SettingKey {
     /// Arrives as a notification.
-    var isSentByUs: Bool { alert != nil || [.streak, .weeklyDigest, .daysAway, .meals].contains(self) }
+    var isSentByUs: Bool { alert != nil || [.streak, .weeklyDigest, .meals].contains(self) }
 }

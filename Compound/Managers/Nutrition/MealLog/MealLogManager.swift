@@ -263,6 +263,7 @@ extension CoreInteractor {
     
     func saveMeal(_ meal: MealLogModel) async throws {
         try await mealLogManager.saveMeal(meal)
+        mealsChanged(logged: meal)
     }
     
     func deleteDraftMeal() throws {
@@ -271,6 +272,7 @@ extension CoreInteractor {
 
     func addMeal(_ meal: MealLogModel) async throws {
         try await mealLogManager.saveMeal(meal)
+        mealsChanged(logged: meal)
         requestReviewIfEarned(.foodLogged(
             daysInARow: ReviewMoment.daysInARow(endingOn: .now, loggedDays: userMeals.map(\.date) + [meal.date])
         ))
@@ -278,6 +280,7 @@ extension CoreInteractor {
 
     func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws {
         try await mealLogManager.deleteMeal(id: id)
+        mealsChanged(deleted: id)
     }
 
     func getMeals(for dayKey: String) throws -> [MealLogModel] {

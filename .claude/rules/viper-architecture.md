@@ -25,6 +25,9 @@ describes the four files of a screen. These are the rules between them.
 - **Routes.** `showFooView` and `fooView` are defined once, at the bottom of `FooView.swift`, on `CoreRouter` and
   `CoreBuilder`. Search for `func showFooView` before writing one. `FooRouter.swift` holds only the protocol and the
   conformance.
+- **Pages that share a presenter** share the first page's router, and a push goes straight after the page whose router
+  asked. So push them with `location: .append`, and close one with `dismissLastScreen()`: `dismissScreen()` closes the
+  first page too. A test's router can't see this, so walk three pages in a row in `PagesInARowUITests`.
 - **Alerts** go through the router (`showAlert`, `showConfirmationDialog`, `showDiscardChangesDialog` in
   `GlobalRouter.swift`), so that a test can press their buttons. The title says what failed.
 - **Delegates** carry data to a screen, and only what a manager cannot supply: a choice made in a flow, or a callback.

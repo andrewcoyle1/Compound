@@ -393,8 +393,9 @@ extension CoreRouter {
         }
     }
 
+    /// On top of whichever page is showing. They share the first page's router, which would put the third under the second.
     func showHabitSetUpPage(_ page: HabitSetUpPage, presenter: HabitSetUpPresenter) {
-        router.showScreen(.push) { _ in HabitSetUpView(presenter: presenter, page: page) }
+        router.showScreen(.push, location: .append) { _ in HabitSetUpView(presenter: presenter, page: page) }
     }
 }
 

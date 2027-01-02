@@ -267,6 +267,9 @@ extension AppViewForUITesting {
             ("STARTSCREEN_EXERCISE_EDIT", {
                 builder.editExerciseView(router: $0, delegate: EditExerciseDelegate(exercise: ExerciseModel.userMocks[2])).any()
             }),
+            ("STARTSCREEN_EQUIPMENT_PICKER", {
+                builder.equipmentPickerView(router: $0, delegate: EquipmentPickerDelegate(items: interactor.allEquipmentTypes, chosenItem: .constant([]))).any()
+            }),
             ("STARTSCREEN_EXERCISES", { builder.exercisesView(router: $0).any() }),
             ("STARTSCREEN_WORKOUT_HISTORY", { builder.workoutHistoryView(router: $0).any() }),
             ("STARTSCREEN_SESSION_DETAIL", {

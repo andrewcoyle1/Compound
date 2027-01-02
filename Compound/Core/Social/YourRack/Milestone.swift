@@ -62,3 +62,48 @@ struct Milestone: Identifiable, Equatable {
         }
     }
 }
+
+/// A plate on someone's own bar: the day and the workout that earned it, or how far off it is.
+struct ProfilePlate: Identifiable, Equatable {
+    let milestone: Milestone
+    /// Nil until it is earned.
+    var day: Date?
+    var workoutName: String?
+    var left = 1
+
+    var id: String { milestone.id }
+
+    /// Every plate earned, in the order they came, then the next of each kind. `streak` is the run under way, which the
+    /// next plate for weeks is counted from.
+    static func bar(sessions: [WorkoutSessionModel], streak: Int) -> [ProfilePlate] {
+        let sessions = sessions.sorted { $0.dateCreated < $1.dateCreated }
+        let workouts = Milestone.rack(.workouts, done: sessions.count).map { milestone in
+            let session = milestone.isEarned ? sessions[milestone.count - 1] : nil
+            return ProfilePlate(
+                milestone: milestone, day: session?.dateCreated, workoutName: session?.name, left: max(1, milestone.count - sessions.count)
+            )
+        }
+        let best = sessions.compactMap(\.weekStreakCount).max() ?? 0
+        let weeks = Milestone.rack(.weeks, done: best).map { milestone in
+            let session = milestone.isEarned ? sessions.first { ($0.weekStreakCount ?? 0) >= milestone.count } : nil
+            return ProfilePlate(milestone: milestone, day: session?.dateCreated, workoutName: session?.name, left: max(1, milestone.count - streak))
+        }
+        let all = workouts + weeks
+        return all.filter(\.milestone.isEarned).sorted { ($0.day ?? .distantPast) < ($1.day ?? .distantPast) } + all.filter { !$0.milestone.isEarned }
+    }
+
+    /// "December 8, Leg Day", "In a row, on November 29", or "88 to go".
+    func caption(now: Date = .now, calendar: Calendar = .current) -> String {
+        guard milestone.isEarned, let day else {
+            return milestone.kind == .workouts && milestone.count == 1 ? String(localized: "It takes one workout") : String(localized: "\(left) to go")
+        }
+        let isToday = calendar.isDate(day, inSameDayAs: now)
+        switch milestone.kind {
+        case .workouts:
+            let words = isToday ? String(localized: "Today") : ProfileWords.date(day, now: now, calendar: calendar)
+            return [words, workoutName].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+        case .weeks:
+            return isToday ? String(localized: "In a row, today") : String(localized: "In a row, on \(ProfileWords.date(day, now: now, calendar: calendar))")
+        }
+    }
+}

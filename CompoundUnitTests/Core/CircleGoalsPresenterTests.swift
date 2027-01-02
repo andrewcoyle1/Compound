@@ -176,9 +176,9 @@ struct SocialProfileWeeklyGoalTests {
         let presenter = SocialProfilePresenter(interactor: interactor, router: router)
 
         presenter.onViewAppear(delegate: SocialProfileDelegate(user: DashboardFixture.user("me")))
-        #expect(presenter.weeklyGoalText == "Set a weekly goal")
+        #expect(presenter.weeklyGoalText == "3 a Week")
         interactor.currentUser = UserModel(userId: "me", weeklySessionGoal: 4)
-        #expect(presenter.weeklyGoalText == "Goal: 4 sessions a week")
+        #expect(presenter.weeklyGoalText == "4 a Week")
         presenter.onWeeklyGoalPressed()
         #expect(router.weeklyGoalShownCount == 1)
 

@@ -88,6 +88,15 @@ struct SessionsByAuthorServiceTests {
         #expect(plan.query == QueryBuilder().where("id", isEqualTo: "s").limit(to: 1))
     }
 
+    @Test("A profile's weeks are asked for from a day on, with no limit")
+    func keepsTheFirstDay() {
+        let day = Date(timeIntervalSince1970: 1_790_000_000)
+        let asked = QueryBuilder().where("author_id", isEqualTo: "a").where("date_created", isGreaterThanOrEqualTo: day).order(by: "date_created", descending: true)
+        let plan = SessionsByAuthorQuery(asked)
+        #expect(plan.authorIds == ["a"])
+        #expect(plan.query == QueryBuilder().where("date_created", isGreaterThanOrEqualTo: day).order(by: "date_created", descending: true))
+    }
+
     // MARK: Reading
 
     @Test("A refused author has no sessions, and any other failure is passed on")

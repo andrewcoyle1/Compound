@@ -232,6 +232,18 @@ class WorkoutSessionManager {
         .filter { $0.authorId == authorId }
     }
 
+    /// Anyone's sessions from `since` on, newest first. A count falls short for someone who trains often: thirty
+    /// workouts are ten weeks at three a week, and six at five.
+    func getWorkoutSessionsForAuthor(authorId: String, since: Date) async throws -> [WorkoutSessionModel] {
+        try await followingWorkoutSessionSyncEngine.getDocumentsAsync { query in
+            query
+                .where("author_id", isEqualTo: authorId)
+                .where("date_created", isGreaterThanOrEqualTo: since)
+                .order(by: "date_created", descending: true)
+        }
+        .filter { $0.authorId == authorId && $0.dateCreated >= since }
+    }
+
     /// One session by anyone, for a notification tap. Already-synced sessions (the reader's own and
     /// those of people they follow) answer straight away; anything else is read through the same
     /// remote as `getWorkoutSessionsForAuthor`. The filter repeats the query's because the mock remote ignores it.
@@ -408,8 +420,11 @@ extension CoreInteractor {
         try await workoutSessionManager.fetchWorkoutSession(id: id, authorId: authorId)
     }
 
-    func fetchWorkoutSessions(authorId: String, limit: Int) async throws -> [WorkoutSessionModel] {
-        try await workoutSessionManager.getWorkoutSessionsForAuthor(authorId: authorId, limitTo: limit)
+    /// From a day on, or when there are none since then, the last few: enough to show when they last trained.
+    func fetchWorkoutSessions(authorId: String, since: Date) async throws -> [WorkoutSessionModel] {
+        let found = try await workoutSessionManager.getWorkoutSessionsForAuthor(authorId: authorId, since: since)
+        guard found.isEmpty else { return found }
+        return try await workoutSessionManager.getWorkoutSessionsForAuthor(authorId: authorId, limitTo: 5)
     }
 
     func getLastCompletedSessionForTemplate(

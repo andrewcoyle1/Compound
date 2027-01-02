@@ -47,7 +47,7 @@ struct PersonFace: View {
     }
 }
 
-/// A few people side by side, for who cheered.
+/// A few people side by side: who cheered, or the friends on a profile.
 struct FaceStack: View {
     struct Face: Identifiable, Equatable {
         let id: String
@@ -57,12 +57,13 @@ struct FaceStack: View {
     }
 
     let faces: [Face]
-    private static let size: CGFloat = 26
+    var size: CGFloat = 26
+    var most = 3
 
     var body: some View {
         HStack(spacing: -Spacing.s) {
-            ForEach(faces.prefix(3)) { face in
-                PersonFace(name: face.name, imageUrl: face.imageUrl, hue: face.hue, size: Self.size)
+            ForEach(faces.prefix(most)) { face in
+                PersonFace(name: face.name, imageUrl: face.imageUrl, hue: face.hue, size: size)
                     .padding(2)
                     .background(Color.surface, in: .circle)
             }

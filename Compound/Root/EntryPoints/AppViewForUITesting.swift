@@ -599,6 +599,14 @@ extension AppViewForUITesting {
         return { SocialMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// A profile at one moment, with a made-up person.
+    private var profileMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = ProfileMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { ProfileMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// The first days, for somebody with nothing in the app yet.
     private var firstRunMomentScreen: ((AnyRouter) -> AnyView)? {
         let arguments = ProcessInfo.processInfo.arguments
@@ -677,6 +685,7 @@ extension AppViewForUITesting {
         if let screen = firstRunMomentScreen ?? sheetMomentScreen ?? todayMomentScreen { return screen }
         if let screen = settingsMomentScreen ?? runsMomentScreen ?? movedMomentScreen ?? habitMomentScreen { return screen }
         if let screen = programMomentScreen ?? blockMomentScreen ?? racePlanMomentScreen ?? whatsNewMomentScreen { return screen }
+        if let screen = profileMomentScreen { return screen }
         return trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen
     }
 }

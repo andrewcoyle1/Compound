@@ -13,6 +13,10 @@ class SocialProfilePresenter {
 
     private var profileUser: UserModel?
     private var fetchedSessions: [WorkoutSessionModel] = []
+    /// The week tapped in the weeks; nil until one is.
+    var pickedWeekId: Date?
+    /// Cheers a friend's last workout.
+    private(set) var cheerRow: WorkoutSessionRowPresenter?
 
     /// The profile as shown. The reader's own reads live off `currentUser`, so the header changes
     /// when Edit Profile saves rather than showing the copy the screen opened with.
@@ -72,11 +76,15 @@ class SocialProfilePresenter {
     }
 
     /// Finished, non-rest sessions, newest first. The reader's own come from the local collection
-    /// rather than a fetch; a locked profile shows none.
+    /// rather than a fetch; a locked profile shows none. One hidden by moderation is its author's alone, and as a
+    /// friend sees the reader's page, so are the ones kept private.
     var sessions: [WorkoutSessionModel] {
         guard !isLocked else { return [] }
         return (isOwnProfile ? interactor.workoutSessions : fetchedSessions)
-            .filter { $0.isFinishedWorkout && !(isAsFriend && $0.isHidden(from: nil)) }
+            .filter {
+                $0.isFinishedWorkout && !$0.isHidden(from: isAsFriend ? nil : interactor.currentUser?.userId)
+                    && !(isAsFriend && $0.isKeptPrivate == true)
+            }
             .sorted { $0.dateCreated > $1.dateCreated }
     }
 
@@ -97,11 +105,6 @@ class SocialProfilePresenter {
         return count
     }
 
-    /// One entry per calendar day with a finished session, for the consistency grid.
-    var trainingDays: Set<Date> {
-        Set(sessions.map { Calendar.current.startOfDay(for: $0.dateCreated) })
-    }
-
     /// Only the reader's own mesocycle resolves without fetching someone else's mesocycles, which
     /// live under their own user document.
     var mesocycleName: String? {
@@ -120,8 +123,21 @@ class SocialProfilePresenter {
         isAsFriend = delegate.isAsFriend
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         if !isLocked, !isOwnProfile {
+            if isFollowing, fetchedSessions.isEmpty { take(interactor.workoutSessions(authoredBy: delegate.user.userId)) }
             loadSessions(userId: delegate.user.userId)
+            Task { await interactor.refreshFriendStatuses() }
         }
+    }
+
+    /// What is on the phone first, and then every workout of the weeks shown.
+    private func take(_ sessions: [WorkoutSessionModel]) {
+        fetchedSessions = sessions
+        guard let last = self.sessions.first, let user else { return cheerRow = nil }
+        // The one on screen keeps its own cheer.
+        guard cheerRow?.session.id != last.id else { return }
+        cheerRow = WorkoutSessionRowPresenter(
+            interactor: interactor, router: router, delegate: WorkoutSessionRowDelegate(session: last, author: user)
+        )
     }
 
     private func loadSessions(userId: String) {
@@ -130,7 +146,8 @@ class SocialProfilePresenter {
         Task {
             defer { isLoadingSessions = false }
             do {
-                fetchedSessions = try await interactor.fetchWorkoutSessions(authorId: userId, limit: 30)
+                take(try await interactor.fetchWorkoutSessions(authorId: userId, since: TrainingWeek.firstDay()))
+                hasLoadedSessions = true
             } catch {
                 interactor.trackEvent(event: Event.loadSessionsFail(error: error))
                 loadSessionsFailed = true
@@ -272,9 +289,10 @@ class SocialProfilePresenter {
 
     // MARK: - Empty and loading states
 
-    /// Another user's sessions are fetched on appear; until they land the section shows a spinner
-    /// rather than "No workouts yet".
+    /// Another user's sessions are fetched on appear; until they land the weeks are drawn as loading
+    /// rather than empty.
     private(set) var isLoadingSessions = false
+    private(set) var hasLoadedSessions = false
     private(set) var loadSessionsFailed = false
 }
 
@@ -353,14 +371,10 @@ extension SocialProfilePresenter {
 
 extension SocialProfilePresenter {
 
-    /// The owner's own weekly goal, read live so it changes when the sheet saves. Nil on anyone
-    /// else's profile.
+    /// "4 a Week": the owner's own goal, read live so it changes when the sheet saves. Nil on anyone else's profile.
     var weeklyGoalText: String? {
         guard showsOwnThings, let user = interactor.currentUser else { return nil }
-        let goal = CircleWeek.goal(for: user)
-        return user.weeklySessionGoal == nil
-            ? String(localized: "Set a weekly goal")
-            : String(AttributedString(localized: "Goal: ^[\(goal) session](inflect: true) a week").characters)
+        return String(localized: "\(CircleWeek.goal(for: user)) a Week", comment: "A button: how many workouts a week someone aims for")
     }
 
     func onWeeklyGoalPressed() {
@@ -381,11 +395,12 @@ extension SocialProfilePresenter {
 
     var firstName: String { user?.firstNameCalculated ?? name }
 
-    /// "@mayalifts, follows you"
+    /// "@mayalifts, follows you", and "Follows you" for someone with no handle.
     var subtitle: String {
-        [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil, isMuted ? String(localized: "muted") : nil]
+        let words = [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil, isMuted ? String(localized: "muted") : nil]
             .compactMap { $0 }
             .joined(separator: ", ")
+        return words.prefix(1).localizedUppercase + words.dropFirst()
     }
 
     /// A friend of the reader's who follows them, for a page there is nothing else to say on.
@@ -398,44 +413,6 @@ extension SocialProfilePresenter {
     var weekFraction: Double? {
         guard let user, !isLocked, !isBlocked else { return nil }
         return CircleWeek.progress(sessions: thisWeekWorkouts, goal: CircleWeek.goal(for: user))
-    }
-
-    /// The big figure over the grid: the weeks in a row, or with no streak this week against their goal.
-    var headline: (figure: String, unit: String) {
-        if let streak = latestStreak { return (streak.formatted(), String(localized: "weeks in a row")) }
-        let goal = user.map(CircleWeek.goal) ?? CircleWeek.defaultGoal
-        return (thisWeekWorkouts.formatted(), String(localized: "of \(goal) this week"))
-    }
-
-    var rackedWorkouts: Int { sessions.count }
-
-    /// The longest run of weeks any workout was stamped with.
-    var bestStreak: Int { sessions.compactMap(\.weekStreakCount).max() ?? 0 }
-
-    /// "today", "yesterday", "Friday", "December 12"
-    func when(_ session: WorkoutSessionModel) -> String {
-        if Calendar.current.isDateInToday(session.dateCreated) { return String(localized: "today") }
-        if Calendar.current.isDateInYesterday(session.dateCreated) { return String(localized: "yesterday") }
-        return CircleWords.day(session.dateCreated)
-    }
-
-    /// The weight lifted in the reader's unit, or the sets where nothing was.
-    func figure(of session: WorkoutSessionModel) -> (value: String, unit: String) {
-        guard session.loggedVolumeKg > 0 else { return (session.loggedSetCount.formatted(), String(localized: "sets")) }
-        let isPounds = interactor.currentUser?.submittedWeightUnitPreference == .pounds
-        let value = UnitConversion.convertWeight(session.loggedVolumeKg, to: isPounds ? ExerciseWeightUnit.pounds : .kilograms)
-        return (
-            value.formatted(.number.precision(.fractionLength(0))),
-            (isPounds ? ExerciseWeightUnit.pounds : .kilograms).abbreviation
-        )
-    }
-
-    func imageName(of session: WorkoutSessionModel) -> String? {
-        session.exercises.lazy.compactMap { $0.imageName(in: self.interactor.allExercises) }.first
-    }
-
-    func onSessionPressed(_ session: WorkoutSessionModel) {
-        router.showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate(workoutSession: session))
     }
 
     /// Someone who follows back can be sent something; anyone else hasn't asked to hear from the reader.

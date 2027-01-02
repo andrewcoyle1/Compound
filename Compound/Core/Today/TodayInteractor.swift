@@ -6,7 +6,7 @@
 import Foundation
 
 @MainActor
-protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading, RacePlanReading, SleepReading {
+protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading, RacePlanReading, SleepReading, WhatsNewReading, TipOffering {
     var userId: String? { get }
     var userImageUrl: String? { get }
     var currentUser: UserModel? { get }

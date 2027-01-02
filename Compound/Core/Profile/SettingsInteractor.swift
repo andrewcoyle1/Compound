@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol SettingsInteractor: SettingChangerInteractor, InviteLinkInteractor {
+protocol SettingsInteractor: SettingChangerInteractor, InviteLinkInteractor, WhatsNewReading {
     var auth: UserAuthInfo? { get }
     var currentGoal: WeightGoal? { get }
     func signOut() async throws

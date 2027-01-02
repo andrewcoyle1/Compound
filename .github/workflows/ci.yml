@@ -34,6 +34,13 @@ jobs:
         run: npm ci
       - name: Test
         run: npm test
+      # In this job because main already requires it. Pull requests into development are checked by whats-new.yml.
+      - name: Check the version and its What's New
+        if: github.base_ref == 'main'
+        working-directory: .
+        run: |
+          git fetch --depth=1 origin main:refs/remotes/origin/main
+          node scripts/check-whats-new.mjs release
   maths:
     name: Shared maths
     runs-on: ubuntu-latest

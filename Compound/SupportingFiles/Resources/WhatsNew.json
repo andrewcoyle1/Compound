@@ -1,0 +1,108 @@
+{
+  "versions": [
+    {
+      "version": "1.4.0",
+      "date": "2027-01",
+      "changes": [
+        {
+          "id": "lighter-day",
+          "kind": "big",
+          "short": { "en": "A lighter day", "es": "Un día más ligero" },
+          "title": { "en": "A lighter day still counts", "es": "Un día más ligero también cuenta" },
+          "detail": {
+            "en": "Tap “Not Feeling It?” for half the sets and 10% less weight.",
+            "es": "Toca «¿Sin ganas?» para hacer la mitad de las series con un 10% menos de peso."
+          },
+          "picture": "exercise:Barbell Squat"
+        },
+        {
+          "id": "whats-next-widget",
+          "kind": "big",
+          "short": { "en": "Log from your Home Screen", "es": "Registra desde la pantalla de inicio" },
+          "title": { "en": "Log from your Home Screen", "es": "Registra desde la pantalla de inicio" },
+          "detail": {
+            "en": "The What's Next widget logs a meal you often eat in one tap.",
+            "es": "El widget Qué sigue registra con un toque una comida habitual."
+          },
+          "picture": "drawing:widget",
+          "opens": "add-widget"
+        },
+        {
+          "id": "groups",
+          "kind": "big",
+          "short": { "en": "Fill one bar together", "es": "Llenad una barra juntos" },
+          "title": { "en": "Fill one bar together", "es": "Llenad una barra juntos" },
+          "detail": {
+            "en": "Make a group of up to eight friends in Social.",
+            "es": "Crea en Social un grupo de hasta ocho amigos."
+          },
+          "picture": "drawing:group",
+          "opens": "social"
+        },
+        {
+          "id": "private-workout",
+          "kind": "small",
+          "title": { "en": "Keep one workout to yourself when you finish it", "es": "Guarda un entrenamiento solo para ti al terminarlo" }
+        },
+        {
+          "id": "body-fat-with-weight",
+          "kind": "small",
+          "title": { "en": "Body fat with a weight", "es": "Grasa corporal junto al peso" }
+        },
+        {
+          "id": "share-card-colors",
+          "kind": "small",
+          "title": { "en": "Shared cards in Compound's own colors", "es": "Tarjetas para compartir con los colores de Compound" }
+        },
+        {
+          "id": "long-sets-on-progress",
+          "kind": "fix",
+          "title": { "en": "Lifts with long sets stay on Progress", "es": "Los ejercicios con series largas siguen en Progreso" }
+        }
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2027-01",
+      "changes": [
+        {
+          "id": "blocks",
+          "kind": "big",
+          "short": { "en": "Programs made of blocks", "es": "Programas hechos de bloques" },
+          "title": { "en": "Programs made of blocks", "es": "Programas hechos de bloques" },
+          "detail": {
+            "en": "Put one block after another, and change any of them later.",
+            "es": "Pon un bloque detrás de otro y cambia cualquiera más adelante."
+          },
+          "picture": "symbol:square.3.layers.3d"
+        },
+        {
+          "id": "training-days",
+          "kind": "big",
+          "short": { "en": "Pick the days you train", "es": "Elige los días que entrenas" },
+          "title": { "en": "Pick the days you train", "es": "Elige los días que entrenas" },
+          "detail": {
+            "en": "Today and your reminders follow them.",
+            "es": "Hoy y tus recordatorios los siguen."
+          },
+          "picture": "symbol:calendar.badge.checkmark"
+        },
+        {
+          "id": "meal-on-plate",
+          "kind": "small",
+          "title": { "en": "A logged meal is drawn on its plate", "es": "Una comida registrada se dibuja en su plato" }
+        },
+        {
+          "id": "stacked-circles",
+          "kind": "small",
+          "title": { "en": "Finished meals share a circle on a busy day", "es": "Las comidas terminadas comparten un círculo en un día lleno" }
+        },
+        {
+          "id": "search-typos",
+          "kind": "small",
+          "title": { "en": "Search forgives a typo", "es": "La búsqueda perdona una errata" }
+        }
+      ]
+    }
+  ]
+}

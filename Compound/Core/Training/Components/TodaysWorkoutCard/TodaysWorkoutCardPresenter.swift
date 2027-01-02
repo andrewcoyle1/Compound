@@ -30,6 +30,9 @@ class TodaysWorkoutCardPresenter {
     /// Moving a workout and making it lighter are kept on the phone, where Observation may not see them.
     private var phoneRevision = 0
 
+    /// The tip under "Not Feeling It?" has its place on the stage.
+    var showsLighterTip = false
+
     enum ShorterChoice: Hashable { case lighter, tenMinutes, tomorrow, skip }
 
     struct SetCounts: Equatable {
@@ -183,6 +186,7 @@ class TodaysWorkoutCardPresenter {
 
     func onShorterPressed(onPutOff: @escaping () -> Void) {
         interactor.trackEvent(event: Event.shorterPressed)
+        interactor.retireTip(.lighterDay)
         shorterChoice = shorterChoices.first ?? .tomorrow
         router.showShorterView(presenter: self, onPutOff: onPutOff)
     }

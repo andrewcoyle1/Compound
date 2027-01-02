@@ -45,6 +45,7 @@ extension SettingsPresenter {
         case .subscription: subscriptionStatus
         case .goal: weightGoalStatus
         case .signOut: String(localized: "signed in with \(signInMethod)")
+        case .whatsNew: whatsNewDetail ?? place.detail
         default: place.detail
         }
     }
@@ -95,6 +96,7 @@ extension SettingsPresenter {
 
     private func openApp(_ place: SettingPlace) {
         switch place {
+        case .whatsNew: router.showWhatsNewVersionsView()
         case .connections: onIntegrationsPressed()
         case .siri: onSiriPressed()
         case .coach: onCoachPressed()

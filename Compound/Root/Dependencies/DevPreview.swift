@@ -46,6 +46,7 @@ class DevPreview {
         #endif
         container.register(AppState.self, service: appState)
         container.register(DataPermissionManager.self, service: .mock())
+        container.register(WhatsNewManager.self, service: .live(defaults: nil))
         container.register(PremiumEntitlementResolution.self, service: premiumEntitlementResolution)
         container.register(ImageUploadManager.self, service: imageUploadManager)
         container.register(SoundEffectManager.self, service: soundEffectManager)

@@ -662,13 +662,21 @@ extension AppViewForUITesting {
         return { RacePlanMomentScreen(router: $0, moment: moment).any() }
     }
 
+    /// `STARTSCREEN_WHATS_NEW_*` and `STARTSCREEN_TIP_*`: the news of a version, and the tips.
+    private var whatsNewMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = WhatsNewMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { WhatsNewMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// In steps, which the compiler reads quicker than one long chain.
     private var momentScreen: ((AnyRouter) -> AnyView)? {
         if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
         if let screen = firstRunMomentScreen ?? sheetMomentScreen ?? todayMomentScreen { return screen }
         if let screen = settingsMomentScreen ?? runsMomentScreen ?? movedMomentScreen ?? habitMomentScreen { return screen }
-        if let screen = programMomentScreen ?? blockMomentScreen ?? racePlanMomentScreen { return screen }
+        if let screen = programMomentScreen ?? blockMomentScreen ?? racePlanMomentScreen ?? whatsNewMomentScreen { return screen }
         return trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen
     }
 }

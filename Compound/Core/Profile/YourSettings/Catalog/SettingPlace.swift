@@ -11,7 +11,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
     case profile, username, whoSees, invite
     case gyms, workoutLook, restMore
     case foodLook, plan, goal, burn, foodOff
-    case progress, connections, siri, coach
+    case whatsNew, progress, connections, siri, coach
     case science, help, rate, legal, about, subscription
     case startOver, keepAccount, permission, takeOut, signOut, delete
 
@@ -26,7 +26,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .gyms, .workoutLook, .restMore: .train
         case .foodLook, .plan, .goal, .burn, .foodOff: .eat
         case .whoSees, .invite: .people
-        case .progress, .connections, .siri, .coach, .science, .help, .rate, .legal, .about, .startOver: .app
+        case .whatsNew, .progress, .connections, .siri, .coach, .science, .help, .rate, .legal, .about, .startOver: .app
         }
     }
 
@@ -44,6 +44,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .goal: String(localized: "Weight goal")
         case .burn: String(localized: "What you burn")
         case .foodOff: String(localized: "Food and weight")
+        case .whatsNew: String(localized: "What's New")
         case .progress: String(localized: "What Progress shows")
         case .connections: String(localized: "Connections")
         case .siri: String(localized: "Siri")
@@ -77,6 +78,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .goal: String(localized: "lose, hold or gain")
         case .burn: String(localized: "how we work it out")
         case .foodOff: String(localized: "on or off, if you only train")
+        case .whatsNew: String(localized: "in this version, and before it")
         case .progress: String(localized: "which sections, in what order")
         case .connections: String(localized: "Apple Health and Strava")
         case .siri: String(localized: "what you can say")
@@ -110,6 +112,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .goal: Symbol.goal
         case .burn: Symbol.expenditure
         case .foodOff: Symbol.scaleWeight
+        case .whatsNew: Symbol.whatsNew
         case .progress: Symbol.analytics
         case .connections: "app.connected.to.app.below.fill"
         case .siri: "siri"

@@ -61,6 +61,7 @@ struct CoreInteractor: GlobalInteractor {
     let openFoodFactsService: any OpenFoodFactsService
     let appState: AppState
     let dataPermissionManager: DataPermissionManager
+    let whatsNewManager: WhatsNewManager
     let premiumEntitlementResolution: PremiumEntitlementResolution
     let hapticManager: HapticManager
     let soundEffectManager: SoundEffectManager
@@ -126,6 +127,7 @@ struct CoreInteractor: GlobalInteractor {
         self.openFoodFactsService = container.resolve(OpenFoodFactsServiceContainer.self)!.service
         self.appState = container.resolve(AppState.self)!
         self.dataPermissionManager = container.resolve(DataPermissionManager.self)!
+        self.whatsNewManager = container.resolve(WhatsNewManager.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!
 
         (self.hapticManager, self.soundEffectManager) = (container.resolve(HapticManager.self)!, container.resolve(SoundEffectManager.self)!)

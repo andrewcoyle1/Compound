@@ -25,6 +25,19 @@ struct TodayPresenterTests {
         func requestSleep() async throws { if let sleepError { throw sleepError } }
         private(set) var nightsRead = 0
         func readLastNight(now: Date) async { nightsRead += 1 }
+        var news: WhatsNews?
+        private(set) var newsShown: [Date] = []
+        func whatsNews(now: Date) -> WhatsNews? { news }
+        func noteWhatsNewShown(now: Date) { newsShown.append(now) }
+        func markWhatsNewTold() { news = nil }
+        var mayOfferTips = false
+        func mayOfferTips(now: Date) -> Bool { mayOfferTips }
+        private(set) var tipsDue: Set<AppTip> = []
+        private(set) var tipsRetired: [AppTip] = []
+        func setTip(_ tip: AppTip, isDue: Bool) { if isDue { tipsDue.insert(tip) } else { tipsDue.remove(tip) } }
+        func retireTip(_ tip: AppTip) { tipsRetired.append(tip) }
+        var hasWidget = false
+        func hasWhatsNextWidget() async -> Bool { hasWidget }
         var weekNote: WeekNote?
         func weekNote(now: Date) -> WeekNote? { weekNote }
         func markWeekNoteTold(_ note: WeekNote) { weekNote = nil }
@@ -164,6 +177,8 @@ struct TodayPresenterTests {
         }
         func showRacePlanProposalView() { shown.append("racePlanProposal") }
 
+        func showWhatsNewView(delegate: WhatsNewDelegate) { shown.append("whatsNew") }
+        func showAddWidgetView() { shown.append("addWidget") }
         func showDevSettingsView() { shown.append("devSettings") }
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
         func showWorkoutTrackerView() { shown.append("workoutTracker") }

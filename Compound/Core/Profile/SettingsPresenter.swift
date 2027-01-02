@@ -100,6 +100,11 @@ class SettingsPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
+    /// "1.4.0, and before it".
+    var whatsNewDetail: String? {
+        interactor.appVersion.map { String(localized: "\($0.description), and before it") }
+    }
+
     /// The goal's objective, or "Not Set" when there is none, which is the cue to set one.
     var weightGoalStatus: String {
         currentGoal?.objective.description ?? String(localized: "Not Set")

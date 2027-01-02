@@ -80,6 +80,8 @@ struct FaceRow: View {
     /// Hidden once the bar holds all it can.
     var onInvite: (() -> Void)?
 
+    private static let awayOpacity = 0.45
+
     @ScaledMetric(relativeTo: .caption) private var cell: CGFloat = 76
 
     var body: some View {
@@ -106,24 +108,35 @@ struct FaceRow: View {
     }
 
     private func face(_ member: CircleMember) -> some View {
-        let person = bar.people.first { $0.id == member.id }
+        let hue = bar.hue(of: member.id)
         return VStack(spacing: Spacing.xs) {
             PersonFace(
                 name: member.name,
                 imageUrl: member.user.profileImageNameCalculated,
-                hue: person?.hue,
-                fraction: member.weeklyProgress,
+                hue: hue,
+                fraction: member.isAway ? 0 : member.weeklyProgress,
                 isPicked: member.id == pickedId,
                 size: 50
             )
+            .opacity(member.isAway ? Self.awayOpacity : 1)
+            .overlay(alignment: .bottomTrailing) {
+                if member.isAway {
+                    Image(systemName: Symbol.away)
+                        .plateFont(.note)
+                        .dynamicTypeSize(...DynamicTypeSize.large)
+                        .padding(Spacing.xs)
+                        .background(Color.surface, in: .circle)
+                }
+            }
             Text(verbatim: member.isCurrentUser ? String(localized: "You") : member.firstName)
                 .plateFont(.noteStrong)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             // The same color as their plates, for when there is a photo over it.
             Capsule()
-                .fill(Color.person(person?.hue))
+                .fill(Color.person(hue))
                 .frame(width: Spacing.l, height: Spacing.xs)
+                .opacity(member.isAway ? 0 : 1)
         }
         .foregroundStyle(.inkPrimary)
         .frame(width: cell)

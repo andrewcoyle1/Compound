@@ -132,6 +132,19 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal(await exists("users/r/notifications/old"), true);
         });
 
+        test("drops a nudge to someone on a break, and deletes it", async () => {
+            const ago = (hours) => new Date(Date.now() - hours * HOUR);
+            await seed({ "users/r/private/settings": { fcm_token: "tok-r", training_breaks: [{ from: ago(30), until: ago(-30) }] } });
+            const nudge = { type: "nudge", actor_id: "a", actor_name: "Ann", date_created: new Date() };
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/new", nudge, { userId: "r", notificationId: "new" });
+            assert.equal(sent.length, 0);
+            assert.equal(await exists("users/r/notifications/new"), false);
+
+            await seed({ "users/r/private/settings": { fcm_token: "tok-r", training_breaks: [{ from: ago(30), until: ago(1) }] } });
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/new", nudge, { userId: "r", notificationId: "new" });
+            assert.equal(sent.length, 1);
+        });
+
         test("pushes a nudge once the cooldown has passed", async () => {
             await seed({
                 "users/r/private/settings": { fcm_token: "tok-r" },
@@ -419,6 +432,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "reports/r3": { reporter_id: "t", target_author_id: "f" }, "moderation_queue/own": { target_author_id: "u" },
             "challenges/mine": { owner_id: "u", member_ids: ["u", "t"] }, "challenges/mine/progress/t": { sessions: 1 },
             "challenges/theirs": { owner_id: "t", member_ids: ["t", "u"] },
+            "groups/mine": { owner_id: "u", member_ids: ["u", "w"], invited_ids: [] }, "groups/alone": { owner_id: "u", member_ids: ["u"], invited_ids: ["w"] },
+            "groups/asked": { owner_id: "t", member_ids: ["t"], invited_ids: ["u"] },
+            "challenges/asked": { owner_id: "t", member_ids: ["t"], invited_ids: ["u", "w"] },
             "challenges/theirs/progress/u": { sessions: 2 }, "challenges/theirs/progress/t": { sessions: 1 },
         });
         // onDocumentDeleted wants the pre-delete snapshot as its data; the handler does the delete.
@@ -454,6 +470,10 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         ]) assert.equal(await exists(path), false, path);
         for (const path of ["shares/c", "reports/r3", "challenges/theirs/progress/t"]) assert.equal(await exists(path), true, path);
         assert.deepEqual((await read("challenges/theirs")).member_ids, ["t"]);
+        assert.deepEqual((await read("challenges/asked")).invited_ids, ["w"]);
+        assert.deepEqual(await read("groups/mine"), { owner_id: "w", member_ids: ["w"], invited_ids: [] });
+        assert.equal(await exists("groups/alone"), false);
+        assert.deepEqual((await read("groups/asked")).invited_ids, []);
         assert.deepEqual(storage.prefixes, ["users/u/"]);
         assert.deepEqual(storage.files.sort(), ["exercises/e1", "ingredient_templates/food1", "recipe_templates/rec1"]);
     });
@@ -645,6 +665,29 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal((await read("challenges/c1/progress/u")).sessions, 1);
         });
 
+        test("together, the last workout finishes it for everyone in it, and a full bar counts no more", async () => {
+            const together = { ...challenge, kind: "together", member_ids: ["u", "v"], target_sessions: 4 };
+            const done = (sessions) => ({ sessions, session_ids: Array.from({ length: sessions }, (_, index) => `x${index}`) });
+            await seed({
+                "challenges/c1": together, "users/u": { first_name: "Uma" }, "users/v": { first_name: "Vic" },
+                // Someone who has left no longer counts.
+                "challenges/c1/progress/v": done(2), "challenges/c1/progress/left": done(9), "challenges/c1/progress/u": done(0),
+                "users/u/workout_sessions/s1": { name: "Push" },
+            });
+            await finish();
+            assert.equal((await read("challenges/c1/progress/u")).sessions, 1);
+            assert.equal(await exists("users/v/notifications/challenge_complete_c1"), false);
+
+            await seed({ "challenges/c1/progress/u": done(1), "users/u/workout_sessions/s1": { name: "Push" } });
+            await finish();
+            assert.equal((await read("challenges/c1/progress/u")).sessions, 2);
+            const notes = await Promise.all(["u", "v"].map((id) => read(`users/${id}/notifications/challenge_complete_c1`)));
+            assert.deepEqual(notes.map((note) => [note.actor_id, note.actor_name, note.session_author_id]), [["u", "Uma", "u"], ["v", "Vic", "v"]]);
+
+            await seed({ "challenges/c1/progress/u": done(2), "users/u/workout_sessions/s1": { name: "Push" } });
+            await finish();
+            assert.equal((await read("challenges/c1/progress/u")).sessions, 2);
+        });
         test("a challenge that has ended is not counted", async () => {
             await seed({
                 "challenges/c1": { ...challenge, ends_at: new Date(Date.now() - HOUR) },
@@ -652,6 +695,32 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             });
             await finish();
             assert.equal(await exists("challenges/c1/progress/u"), false);
+        });
+
+        test("one kept private before this runs is not counted", async () => {
+            await seed({ "challenges/c1": challenge, "users/u/workout_sessions/s1": { ended_at: new Date() } });
+            const after = await doc("users/u/workout_sessions/s1").get();
+            await doc("users/u/workout_sessions/s1").delete();
+            const before = await doc("users/u/workout_sessions/s1").get();
+            await run(fns.onWorkoutSessionEndedForChallenges, { data: fft.makeChange(before, after), params: { uid: "u", sessionId: "s1" } });
+            assert.equal(await exists("challenges/c1/progress/u"), false);
+        });
+
+        test("one kept private later is taken off a running challenge, and no other", async () => {
+            const counted = { sessions: 2, session_ids: ["s1", "s2"] };
+            await seed({
+                "challenges/c1": challenge, "challenges/c1/progress/u": counted,
+                "challenges/over": { ...challenge, ends_at: new Date(Date.now() - HOUR) }, "challenges/over/progress/u": counted,
+                "challenges/never": challenge,
+            });
+            const keep = () => created(fns.onWorkoutKeptPrivate, "users/u/private_workouts/s1", { ended_at: new Date() }, { uid: "u", sessionId: "s1" });
+            await keep();
+            await keep();
+            const left = await read("challenges/c1/progress/u");
+            assert.equal(left.sessions, 1);
+            assert.deepEqual(left.session_ids, ["s2"]);
+            assert.equal((await read("challenges/over/progress/u")).sessions, 2);
+            assert.equal(await exists("challenges/never/progress/u"), false);
         });
     });
 
@@ -736,7 +805,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
                 "users/silent/private/settings": { fcm_token: "tok-s", timezone: "Etc/UTC" },
                 "users/u/workout_sessions/s1": { date_created: new Date(sunday.getTime() - day) },
                 "users/u/workout_sessions/old": { date_created: new Date(sunday.getTime() - 8 * day) },
+                "users/u/private_workouts/p1": { date_created: new Date(sunday.getTime() - day) },
                 "users/f/workout_sessions/s1": { date_created: new Date(sunday.getTime() - 2 * day) },
+                "users/f/private_workouts/p1": { date_created: new Date(sunday.getTime() - 2 * day) },
                 "users/f/workout_sessions/rest": { date_created: new Date(sunday.getTime() - 2 * day), is_rest_day: true },
                 "users/g/workout_sessions/s1": { date_created: new Date(sunday.getTime() - 3 * day) },
                 "users/lonely": {},
@@ -745,7 +816,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await run(fns.weeklyDigest, {});
             mock.timers.reset();
             assert.deepEqual(sent.map((m) => m.token), ["tok-u"]);
-            assert.equal(sent[0].notification.body, "Workouts this week: you 1, your circle 2.");
+            assert.equal(sent[0].notification.body, "Workouts this week: you 2, your circle 2.");
         });
     });
 
@@ -791,37 +862,107 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
 
     describe("onChallengeMembersChanged", () => {
         const write = (data) => change(fns.onChallengeMembersChanged, "challenges/c1", (ref) => ref.set(data), { challengeId: "c1" });
-        const members = async () => (await read("challenges/c1")).member_ids;
-        test("takes out whoever does not follow the owner, and keeps those already in", async () => {
-            await seed({ "users/o": {}, "users/f": { following_ids: ["o"] }, "users/stranger": { following_ids: [] } });
-            await write({ owner_id: "o", member_ids: ["o", "f", "stranger"] });
-            assert.deepEqual(await members(), ["o", "f"]);
-            // f stops following, and stays until they leave.
-            await seed({ "users/f": { following_ids: [] } });
-            await write({ owner_id: "o", member_ids: ["o", "f", "stranger"], title: "New" });
-            assert.deepEqual(await members(), ["o", "f"]);
+        const lists = async () => {
+            const { member_ids, invited_ids } = await read("challenges/c1");
+            return [member_ids, invited_ids];
+        };
+        const people = { "users/o": { first_name: "Olu" }, "users/f": { following_ids: ["o"] }, "users/g": { following_ids: ["o"] }, "users/stranger": {} };
+        const challenge = { owner_id: "o", member_ids: ["o"], title: "12 in 30", ends_at: new Date(Date.now() + HOUR) };
+        test("someone put straight in is asked instead, and whoever doesn't follow the owner isn't", async () => {
+            await seed(people);
+            await write({ ...challenge, member_ids: ["o", "f", "stranger"] });
+            assert.deepEqual(await lists(), [["o"], ["f"]]);
+            await write({ ...challenge, invited_ids: ["f", "g", "stranger"] });
+            assert.deepEqual(await lists(), [["o"], ["f", "g"]]);
         });
-        test("tells the people who were added, once, and never the owner or a stranger", async () => {
-            await seed({ "users/o": { first_name: "Olu" }, "users/f": { following_ids: ["o"] }, "users/stranger": {} });
-            const challenge = { owner_id: "o", member_ids: ["o", "f", "stranger"], title: "12 in 30", ends_at: new Date(Date.now() + HOUR) };
-            await write(challenge);
-            const told = await read("users/f/notifications/challenge_added_c1");
-            assert.equal(told.type, "challenge_added");
-            assert.equal(told.actor_name, "Olu");
-            assert.equal(told.comment_text, "12 in 30");
-            assert.equal(told.challenge_id, "c1");
-            assert.equal(await exists("users/o/notifications/challenge_added_c1"), false);
-            assert.equal(await exists("users/stranger/notifications/challenge_added_c1"), false);
-            // Out and back in: read already, and left that way.
-            await seed({ "users/f/notifications/challenge_added_c1": { ...told, is_read: true } });
-            await write({ ...challenge, member_ids: ["o"] });
-            await write({ ...challenge, member_ids: ["o", "f"] });
-            assert.equal((await read("users/f/notifications/challenge_added_c1")).is_read, true);
+        test("a yes stands, and so does someone who was in it before people were asked", async () => {
+            await seed({ ...people, "challenges/c1": { ...challenge, member_ids: ["o", "old"], invited_ids: ["f"] } });
+            await write({ ...challenge, member_ids: ["o", "old", "f"], invited_ids: [] });
+            assert.deepEqual(await lists(), [["o", "old", "f"], []]);
+            assert.equal(await exists("users/f/notifications/challenge_invited_c1"), false);
+        });
+        test("asks each person once, and never the owner or a stranger", async () => {
+            await seed(people);
+            const asking = { ...challenge, invited_ids: ["f", "stranger"] };
+            await write(asking);
+            const asked = await read("users/f/notifications/challenge_invited_c1");
+            assert.equal(asked.type, "challenge_invited");
+            assert.equal(asked.actor_name, "Olu");
+            assert.equal(asked.comment_text, undefined);
+            assert.equal(asked.challenge_id, "c1");
+            assert.equal(await exists("users/o/notifications/challenge_invited_c1"), false);
+            assert.equal(await exists("users/stranger/notifications/challenge_invited_c1"), false);
+            // Asked again: read already, and left that way.
+            await seed({ "users/f/notifications/challenge_invited_c1": { ...asked, is_read: true } });
+            await write({ ...challenge, invited_ids: [] });
+            await write(asking);
+            assert.equal((await read("users/f/notifications/challenge_invited_c1")).is_read, true);
         });
         test("says nothing about a challenge that is over", async () => {
+            await seed(people);
+            await write({ ...challenge, invited_ids: ["f"], ends_at: new Date(Date.now() - HOUR) });
+            assert.equal(await exists("users/f/notifications/challenge_invited_c1"), false);
+        });
+    });
+
+    describe("groups", () => {
+        const write = (data) => change(fns.onGroupChanged, "groups/g1", (ref) => ref.set(data), { groupId: "g1" });
+        const group = { id: "g1", owner_id: "o", name: "Garage Crew", member_ids: ["o"], invited_ids: [] };
+        test("asks the owner's followers, but nobody with a block between them and someone in it", async () => {
+            await seed({
+                "users/o": { first_name: "Olu" }, "users/m": { blocked_user_ids: ["hated"] }, "users/f": { following_ids: ["o"] },
+                "users/hated": { following_ids: ["o"] }, "users/hater": { following_ids: ["o"], blocked_user_ids: ["m"] }, "users/stranger": {},
+                "groups/g1": { ...group, member_ids: ["o", "m"] },
+            });
+            await write({ ...group, member_ids: ["o", "m"], invited_ids: ["f", "hated", "hater", "stranger"] });
+            assert.deepEqual((await read("groups/g1")).invited_ids, ["f"]);
+            const asked = await read("users/f/notifications/group_invited_g1");
+            assert.deepEqual([asked.type, asked.actor_name, asked.group_id], ["group_invited", "Olu", "g1"]);
+            assert.equal(await exists("users/hated/notifications/group_invited_g1"), false);
+        });
+        test("a yes said before this ran doesn't get past a block, and an id that is none stops nothing", async () => {
+            await seed({
+                "users/o": {}, "users/m": { blocked_user_ids: ["hated"] }, "users/hated": { following_ids: ["o"] }, "users/f": { following_ids: ["o"] },
+                "groups/g1": { ...group, member_ids: ["o", "m"] },
+            });
+            const before = await doc("groups/g1").get();
+            await doc("groups/g1").set({ ...group, member_ids: ["o", "m"], invited_ids: ["hated", "f", "", "a/b", 7] });
+            const after = await doc("groups/g1").get();
+            await doc("groups/g1").update({ member_ids: ["o", "m", "hated", "f"], invited_ids: ["", "a/b", 7] });
+            await run(fns.onGroupChanged, { data: fft.makeChange(before, after), params: { groupId: "g1" } });
+            const { member_ids, invited_ids } = await read("groups/g1");
+            assert.deepEqual([member_ids, invited_ids], [["o", "m", "f"], []]);
+        });
+        test("someone put straight in with an id that is none is asked all the same", async () => {
             await seed({ "users/o": {}, "users/f": { following_ids: ["o"] } });
-            await write({ owner_id: "o", member_ids: ["o", "f"], ends_at: new Date(Date.now() - HOUR) });
-            assert.equal(await exists("users/f/notifications/challenge_added_c1"), false);
+            await write({ ...group, member_ids: ["o", "f", ""] });
+            const { member_ids, invited_ids } = await read("groups/g1");
+            assert.deepEqual([member_ids, invited_ids], [["o"], ["f"]]);
+        });
+        test("whoever leaves takes their week with them, and a deleted group leaves none", async () => {
+            const weeks = { "groups/g1/weeks/o": { goal: 3 }, "groups/g1/weeks/m": { goal: 4 } };
+            await seed({ "groups/g1": { ...group, member_ids: ["o", "m"] }, ...weeks });
+            await write(group);
+            assert.deepEqual([await exists("groups/g1/weeks/o"), await exists("groups/g1/weeks/m")], [true, false]);
+            await change(fns.onGroupChanged, "groups/g1", (ref) => ref.delete(), { groupId: "g1" });
+            assert.equal(await exists("groups/g1/weeks/o"), false);
+        });
+        test("a block ends every group the two share", async () => {
+            await seed({
+                "users/a": {}, "users/b": {},
+                "groups/mine": { ...group, owner_id: "a", member_ids: ["a", "b", "c"] },
+                "groups/theirs": { ...group, owner_id: "b", member_ids: ["b", "a"], invited_ids: ["c"] },
+                "groups/asked": { ...group, owner_id: "b", member_ids: ["b"], invited_ids: ["a"] },
+                "groups/other": { ...group, owner_id: "c", member_ids: ["c", "a"] },
+                "groups/joining": { ...group, owner_id: "c", member_ids: ["c", "a"], invited_ids: ["b"] },
+            });
+            await change(fns.onUserBlockListChanged, "users/a", (ref) => ref.update({ blocked_user_ids: ["b"] }), { uid: "a" });
+            const people = async (id) => { const doc = await read(`groups/${id}`); return [doc.member_ids, doc.invited_ids]; };
+            assert.deepEqual(await people("mine"), [["a", "c"], []]);
+            assert.deepEqual(await people("theirs"), [["b"], ["c"]]);
+            assert.deepEqual(await people("asked"), [["b"], []]);
+            assert.deepEqual(await people("other"), [["c", "a"], []]);
+            assert.deepEqual(await people("joining"), [["c", "a"], []]);
         });
     });
 

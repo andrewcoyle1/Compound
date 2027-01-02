@@ -393,6 +393,11 @@ const SECTIONS = {
             await write(path, { title: "Live check", owner_id: ann.uid, member_ids: [ann.uid, cal.uid], target_sessions: 1, starts_at: new Date(), ends_at: new Date(Date.now() + 24 * HOUR) });
             await until("the removal", async () => (await read(path)).member_ids.join() === ann.uid);
         });
+        await check("onGroupChanged asks nobody who doesn't follow the owner", async () => {
+            const path = `groups/live-${ann.uid}`;
+            await write(path, { id: `live-${ann.uid}`, name: "Live check", owner_id: ann.uid, member_ids: [ann.uid], invited_ids: [cal.uid], date_created: new Date() });
+            await until("the removal", async () => (await read(path)).invited_ids.length === 0);
+        });
     },
 
     async invites() {
@@ -430,6 +435,22 @@ const SECTIONS = {
             made.paths.add(`challenges/${challenge}/progress/${lifter.uid}`);
             await until("the count", async () => (await read(`challenges/${challenge}/progress/${lifter.uid}`))?.sessions === 1);
             expect(!(await gone(`users/${lifter.uid}/notifications/challenge_complete_${challenge}`)), "no notification");
+        });
+        await check("onWorkoutKeptPrivate takes a workout kept private off a challenge", async () => {
+            const challenge = `live-kept-${lifter.uid}`;
+            const progress = `challenges/${challenge}/progress/${lifter.uid}`;
+            const user = db.doc(`users/${lifter.uid}`);
+            const [shared, kept] = ["workout_sessions", "private_workouts"].map((place) => user.collection(place).doc("live-kept"));
+            await write(`challenges/${challenge}`, {
+                title: "Live check", owner_id: lifter.uid, member_ids: [lifter.uid], target_sessions: 2,
+                starts_at: new Date(Date.now() - 24 * HOUR), ends_at: new Date(Date.now() + 24 * HOUR),
+            });
+            await write(shared.path, { ...session(null), id: "live-kept" });
+            await shared.update({ ended_at: new Date() });
+            made.paths.add(progress).add(kept.path);
+            await until("the count", async () => (await read(progress))?.sessions === 1);
+            await db.batch().set(kept, { ...session(new Date()), id: "live-kept", is_kept_private: true }).delete(shared).commit();
+            await until("the count to fall", async () => (await read(progress)).sessions === 0);
         });
         await check("sessionPage shows a shared workout, and not a private account's", async () => {
             const shown = await page();

@@ -56,7 +56,7 @@ class TabBarPresenter {
             // Social is where a session opens from; it hears the request and fetches it.
             selectedTab = .social
             deepLink.post()
-        case .person, .share, .challenge:
+        case .person, .share, .challenge, .group:
             interactor.trackEvent(eventName: "TabBarView_DeepLink_FriendsItem", parameters: nil, type: .analytic)
             selectedTab = .social
             deepLink.post()

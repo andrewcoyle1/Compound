@@ -9,10 +9,13 @@ import Foundation
 protocol ChallengeService: AnyObject {
     /// Every challenge `userId` is a member of.
     func fetchChallenges(userId: String) async throws -> [ChallengeModel]
+    /// Every challenge `userId` is asked into and isn't in.
+    func fetchInvitations(userId: String) async throws -> [ChallengeModel]
     func fetchChallenge(id: String) async throws -> ChallengeModel
-    /// Sessions per member id.
-    func fetchProgress(challengeId: String) async throws -> [String: Int]
+    /// By member id.
+    func fetchProgress(challengeId: String) async throws -> [String: ChallengeProgressModel]
     func createChallenge(_ challenge: ChallengeModel) async throws
+    func joinChallenge(id: String, userId: String) async throws
     func leaveChallenge(id: String, userId: String) async throws
 }
 
@@ -31,6 +34,10 @@ final class ChallengeManager {
     private(set) var challenges: [ChallengeModel] = []
     /// Sessions per member id, keyed by challenge id.
     private(set) var progress: [String: [String: Int]] = [:]
+    /// When the last workout counted, keyed by challenge id.
+    private(set) var lastCountedAt: [String: Date] = [:]
+    /// Challenges the user was asked into, soonest to end first. Some may have been said no to.
+    private(set) var invitations: [ChallengeModel] = []
 
     init(service: ChallengeService) {
         self.service = service
@@ -38,17 +45,39 @@ final class ChallengeManager {
 
     func refresh(userId: String) async throws {
         let fetched = try await service.fetchChallenges(userId: userId)
-        var fetchedProgress: [String: [String: Int]] = [:]
+        let asked = try await service.fetchInvitations(userId: userId)
+        var fetchedProgress: [String: [String: ChallengeProgressModel]] = [:]
         for challenge in fetched {
             fetchedProgress[challenge.id] = try await service.fetchProgress(challengeId: challenge.id)
         }
         self.userId = userId
         challenges = fetched.sorted { $0.endsAt < $1.endsAt }
-        progress = fetchedProgress
+        invitations = asked.filter { $0.asks(userId) }.sorted { $0.endsAt < $1.endsAt }
+        progress = [:]
+        lastCountedAt = [:]
+        for (id, counts) in fetchedProgress { keep(counts, of: id) }
     }
 
     func refreshProgress(challengeId: String) async throws {
-        progress[challengeId] = try await service.fetchProgress(challengeId: challengeId)
+        keep(try await service.fetchProgress(challengeId: challengeId), of: challengeId)
+    }
+
+    private func keep(_ counts: [String: ChallengeProgressModel], of challengeId: String) {
+        progress[challengeId] = counts.mapValues(\.sessions)
+        lastCountedAt[challengeId] = counts.values.compactMap(\.updatedAt).max()
+    }
+
+    /// The reader says yes. `challenge` is the one they were shown, which may not have been fetched here.
+    func join(_ challenge: ChallengeModel, userId: String) async throws {
+        try await service.joinChallenge(id: challenge.id, userId: userId)
+        var joined = challenge
+        joined.memberIds.append(userId)
+        joined.invitedIds?.removeAll { $0 == userId }
+        invitations.removeAll { $0.id == challenge.id }
+        challenges.removeAll { $0.id == challenge.id }
+        challenges.append(joined)
+        challenges.sort { $0.endsAt < $1.endsAt }
+        if self.userId == nil { self.userId = userId }
     }
 
     func fetchChallenge(id: String) async throws -> ChallengeModel {
@@ -72,7 +101,7 @@ final class ChallengeManager {
 @MainActor
 final class MockChallengeService: ChallengeService {
     private(set) var challenges: [ChallengeModel]
-    private(set) var progress: [String: [String: Int]]
+    private let progress: [String: [String: Int]]
 
     init(challenges: [ChallengeModel] = ChallengeModel.mocks, progress: [String: [String: Int]] = ChallengeModel.mockProgress) {
         self.challenges = challenges
@@ -88,8 +117,18 @@ final class MockChallengeService: ChallengeService {
         return challenge
     }
 
-    func fetchProgress(challengeId: String) async throws -> [String: Int] {
-        progress[challengeId] ?? [:]
+    func fetchInvitations(userId: String) async throws -> [ChallengeModel] {
+        challenges.filter { $0.asks(userId) }
+    }
+
+    func fetchProgress(challengeId: String) async throws -> [String: ChallengeProgressModel] {
+        (progress[challengeId] ?? [:]).mapValues { ChallengeProgressModel(sessions: $0, updatedAt: nil) }
+    }
+
+    func joinChallenge(id: String, userId: String) async throws {
+        guard let index = challenges.firstIndex(where: { $0.id == id }) else { throw URLError(.fileDoesNotExist) }
+        challenges[index].memberIds.append(userId)
+        challenges[index].invitedIds?.removeAll { $0 == userId }
     }
 
     func createChallenge(_ challenge: ChallengeModel) async throws {

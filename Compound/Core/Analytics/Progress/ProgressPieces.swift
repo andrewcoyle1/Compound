@@ -157,7 +157,9 @@ struct ProgressPlateText {
         if case .needs(let count) = series.verdict {
             figure = series.isEmpty ? nil : stands
             unit = series.isEmpty ? nil : figures.label(series.unit)
-            if case .lift = series.metric {
+            if series.lacksMax {
+                detail = ProgressSeries.lacksMaxText
+            } else if case .lift = series.metric {
                 detail = String(localized: "\(count) more workouts")
             } else {
                 detail = String(localized: "\(count) more readings")

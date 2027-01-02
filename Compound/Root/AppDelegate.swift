@@ -106,7 +106,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             macrocycleManager: container.resolve(MacrocycleManager.self),
             stravaManager: container.resolve(StravaManager.self),
             logManager: container.resolve(LogManager.self)!,
-            willFinish: { [weak self] session in await self?.builder.interactor.refreshTrainingReminders(with: session) }
+            willFinish: { [weak self] session in
+                await self?.builder.interactor.refreshTrainingReminders(with: session)
+                self?.builder.interactor.putOnGroupBars(session)
+            }
         )
         liveActivityIntentHandler = handler
         LiveActivityIntentHandler.current = handler

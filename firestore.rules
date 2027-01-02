@@ -41,6 +41,20 @@ service cloud.firestore {
       return exists(user) && request.auth.uid in get(user).data.get('following_ids', []);
     }
 
+    // A workout its author keeps to themselves. It may only be stored in private_workouts.
+    function keptPrivate(workout) {
+      return workout.get('is_kept_private', false) == true;
+    }
+
+    // Whether the caller may read what is said under a workout: its author always, and anyone else who may
+    // see it for as long as it is there to be seen.
+    function canSeeWorkout(authorId, sessionId) {
+      return request.auth.uid == authorId || (
+        canSeeWorkoutsOf(authorId)
+        && exists(/databases/$(database)/documents/users/$(authorId)/workout_sessions/$(sessionId))
+      );
+    }
+
     // An update may not hand the document to someone else.
     function authorUnchanged() {
       return request.resource.data.author_id == resource.data.author_id;
@@ -199,12 +213,17 @@ service cloud.firestore {
       match /workout_sessions/{workout_session_id} {
         allow read: if isAuthed() && canSeeWorkoutsOf(user_id);
         // A session hidden by report moderation cannot come back by being deleted and saved again.
+        // Nor can one its author keeps to themselves come back through an older version's save, or one
+        // queued on another device: it has to leave private_workouts in the same write.
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id
+                      && !keptPrivate(request.resource.data)
+                      && !existsAfter(/databases/$(database)/documents/users/$(user_id)/private_workouts/$(workout_session_id))
                       && (request.resource.data.get('hidden', false) == true
                           || !exists(/databases/$(database)/documents/moderation_queue/$(workout_session_id)));
         allow update: if isAuthed() && (
           // Owner can update any field but `hidden`, which only report moderation sets
           (request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged()
+            && !keptPrivate(request.resource.data)
             && request.resource.data.get('hidden', false) == resource.data.get('hidden', false)) ||
           // Any authenticated user can toggle their own like (only their id in liked_by_user_ids
           // may change) on a session they may see.
@@ -215,6 +234,27 @@ service cloud.firestore {
         allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
       
+      // What someone tells the people who may see their workouts: that they are on a break, and the day they
+      // are back. Nothing says why.
+      match /shared/status {
+        allow read: if isAuthed() && canSeeWorkoutsOf(user_id);
+        allow create, update: if isAuthed() && request.auth.uid == user_id
+                              && request.resource.data.keys().hasOnly(['away_until'])
+                              && request.resource.data.away_until is timestamp
+                              && request.resource.data.away_until < request.time + duration.value(367, 'd');
+        allow delete: if isAuthed() && request.auth.uid == user_id;
+      }
+
+      // Workouts their author keeps to themselves, in the shape of workout_sessions. A workout is in one
+      // collection or the other, never both, so moving one is a single batch.
+      match /private_workouts/{workout_session_id} {
+        allow read, delete: if isAuthed() && request.auth.uid == user_id;
+        allow create, update: if isAuthed() && request.auth.uid == user_id
+                              && request.resource.data.author_id == user_id
+                              && keptPrivate(request.resource.data)
+                              && !existsAfter(/databases/$(database)/documents/users/$(user_id)/workout_sessions/$(workout_session_id));
+      }
+
       // A workout's notes, apart from the workout because its readers would download them with it.
       match /workout_notes/{session_id} {
         allow read, delete: if isAuthed() && request.auth.uid == user_id;
@@ -358,15 +398,18 @@ service cloud.firestore {
                 || (data.comment_text is string && data.comment_text.size() <= 5000))
             && (data.type != 'nudge' || followsCaller(user_id));
         }
+        // Whoever asked can't take one back or write over it, or they could ask again and again.
+        function isInvitation() { return resource.data.get('type', '') in ['challenge_invited', 'group_invited']; }
+
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow delete: if isAuthed() && (
           request.auth.uid == user_id ||
-          resource.data.actor_id == request.auth.uid
+          (resource.data.actor_id == request.auth.uid && !isInvitation())
         );
         allow create: if isAuthed() && isValidActivity(request.resource.data) && !isBlockedBy(user_id);
         allow update: if isAuthed() && (
           request.auth.uid == user_id ||
-          (resource.data.actor_id == request.auth.uid && isValidActivity(request.resource.data) && !isBlockedBy(user_id))
+          (resource.data.actor_id == request.auth.uid && !isInvitation() && isValidActivity(request.resource.data) && !isBlockedBy(user_id))
         );
       }
 
@@ -574,7 +617,7 @@ service cloud.firestore {
     match /workout_session_comments/{comment_id} {
       // Read by whoever may see the workout. A query must name the workout's author as well as the
       // workout (session_author_id == ...), or the rules cannot tell whose comments it asks for.
-      allow read: if isAuthed() && canSeeWorkoutsOf(resource.data.session_author_id);
+      allow read: if isAuthed() && canSeeWorkout(resource.data.session_author_id, resource.data.session_id);
       // Author can create their own comment on a workout they may see. The workout must be the named
       // author's, so a false session_author_id cannot get round a block or a private account.
       // Its name and picture are put right by onCommentCreated. Likes and moderation are not the author's to set.
@@ -602,7 +645,7 @@ service cloud.firestore {
       allow update: if isAuthed()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liked_by_user_ids'])
         && isOwnLikeToggle(resource.data.get('liked_by_user_ids', []), request.resource.data.liked_by_user_ids)
-        && canSeeWorkoutsOf(resource.data.session_author_id)
+        && canSeeWorkout(resource.data.session_author_id, resource.data.session_id)
         && !isBlockedBy(resource.data.author_id);
     }
 
@@ -656,21 +699,31 @@ service cloud.firestore {
     }
 
     // MARK: - Challenges
-    // challenges/{id}: members read; the owner creates it (as a member) and may edit the title and
-    // members; any member may take only themselves out. progress/{uid} is written only by the
-    // onWorkoutSessionEndedForChallenges Cloud Function (the Admin SDK bypasses these rules).
+    // challenges/{id}: members and the people asked (invited_ids) read it; the owner creates it (as a member)
+    // and may edit the title, who is in it and who is asked. Nobody is in it without their own yes: only the
+    // person asked moves themselves from invited_ids to member_ids, and onChallengeMembersChanged moves anyone
+    // the owner of a race put straight into member_ids (an older app) back to invited_ids. One done together has
+    // no older app to make room for, so its owner can put nobody in at all. Any member may take only
+    // themselves out. `kind` is 'together' (one target for everyone) or a race, and is never changed.
+    // progress/{uid} is written only by the functions (the Admin SDK bypasses these rules), and read by members.
     match /challenges/{challenge_id} {
       function isValidChallenge(data) {
         return data.title is string && data.title.size() > 0 && data.title.size() <= 60
-            && data.member_ids is list && data.member_ids.size() <= 50
-            && data.owner_id in data.member_ids;
+            && data.member_ids is list && invited(data) is list
+            && data.member_ids.size() + invited(data).size() <= 50
+            && data.owner_id in data.member_ids && !(data.owner_id in invited(data))
+            && data.get('kind', 'race') in ['race', 'together'];
       }
+      function invited(data) { return data.get('invited_ids', []); }
+      function isTogether(data) { return data.get('kind', 'race') == 'together'; }
 
-      allow read: if isAuthed() && request.auth.uid in resource.data.member_ids;
+      // Not through invited(): a list query has to name the field itself.
+      allow read: if isAuthed() && (request.auth.uid in resource.data.member_ids || request.auth.uid in resource.data.invited_ids);
       allow create: if isAuthed()
                     && request.resource.data.id == challenge_id
                     && request.resource.data.owner_id == request.auth.uid
                     && isValidChallenge(request.resource.data)
+                    && (!isTogether(request.resource.data) || request.resource.data.member_ids == [request.auth.uid])
                     && request.resource.data.target_sessions is int
                     && request.resource.data.target_sessions >= 1
                     && request.resource.data.target_sessions <= 100
@@ -680,8 +733,16 @@ service cloud.firestore {
                     && request.resource.data.date_created is timestamp;
       allow update: if isAuthed() && (
         (resource.data.owner_id == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'member_ids'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'member_ids', 'invited_ids'])
+          && !request.resource.data.member_ids.toSet().hasAny(invited(resource.data).toSet().difference(resource.data.member_ids.toSet()))
+          && (!isTogether(resource.data) || resource.data.member_ids.toSet().hasAll(request.resource.data.member_ids.toSet()))
           && isValidChallenge(request.resource.data))
+        ||
+        (request.auth.uid in invited(resource.data) && request.time < resource.data.ends_at
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids', 'invited_ids'])
+          && request.resource.data.member_ids.toSet() == resource.data.member_ids.toSet().union([request.auth.uid].toSet())
+          && request.resource.data.member_ids.size() <= 50
+          && request.resource.data.invited_ids.toSet() == invited(resource.data).toSet().difference([request.auth.uid].toSet()))
         ||
         (request.auth.uid in resource.data.member_ids
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids'])
@@ -694,6 +755,65 @@ service cloud.firestore {
         allow read: if isAuthed()
                     && request.auth.uid in get(/databases/$(database)/documents/challenges/$(challenge_id)).data.member_ids;
         allow write: if false;
+      }
+    }
+
+    // MARK: - Groups
+    // groups/{id} = { id, owner_id, name, member_ids, invited_ids, date_created }: up to eight people on one shared
+    // bar. Asked, joined and left as a challenge is: nobody is in one without their own yes. It starts with its owner
+    // alone, who can take members out and put none in. The owner may leave it to another member.
+    // weeks/{uid} = { trained_at, goal } is all a group shows of somebody: when they trained this week, out of how
+    // many. Each member writes their own, every member reads it, and it opens nobody's workouts.
+    match /groups/{group_id} {
+      function isValidGroup(data) {
+        return data.keys().hasOnly(['id', 'owner_id', 'name', 'member_ids', 'invited_ids', 'date_created'])
+            && data.name is string && data.name.size() > 0 && data.name.size() <= 30
+            && data.member_ids is list && data.invited_ids is list
+            && data.member_ids.size() + data.invited_ids.size() <= 8
+            && data.owner_id in data.member_ids && !(data.owner_id in data.invited_ids);
+      }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function onlyMe() { return [request.auth.uid].toSet(); }
+      function membersBecome(members) { return request.resource.data.member_ids.toSet() == members; }
+
+      allow read: if isAuthed() && (request.auth.uid in resource.data.member_ids || request.auth.uid in resource.data.invited_ids);
+      allow create: if isAuthed()
+                    && request.resource.data.id == group_id
+                    && request.resource.data.owner_id == request.auth.uid
+                    && request.resource.data.member_ids == [request.auth.uid]
+                    && request.resource.data.date_created is timestamp
+                    && isValidGroup(request.resource.data);
+      allow update: if isAuthed() && isValidGroup(request.resource.data) && (
+        (resource.data.owner_id == request.auth.uid
+          && changed().hasOnly(['name', 'member_ids', 'invited_ids'])
+          && resource.data.member_ids.toSet().hasAll(request.resource.data.member_ids.toSet()))
+        ||
+        (resource.data.owner_id == request.auth.uid
+          && changed().hasOnly(['owner_id', 'member_ids'])
+          && membersBecome(resource.data.member_ids.toSet().difference(onlyMe())))
+        ||
+        (request.auth.uid in resource.data.invited_ids
+          && changed().hasOnly(['member_ids', 'invited_ids'])
+          && membersBecome(resource.data.member_ids.toSet().union(onlyMe()))
+          && request.resource.data.invited_ids.toSet() == resource.data.invited_ids.toSet().difference(onlyMe()))
+        ||
+        (request.auth.uid in resource.data.member_ids
+          && changed().hasOnly(['member_ids'])
+          && membersBecome(resource.data.member_ids.toSet().difference(onlyMe())))
+      );
+      allow delete: if isAuthed() && resource.data.owner_id == request.auth.uid;
+
+      match /weeks/{member_id} {
+        function isMember() {
+          return request.auth.uid in get(/databases/$(database)/documents/groups/$(group_id)).data.member_ids;
+        }
+        allow read: if isAuthed() && isMember();
+        allow create, update: if isAuthed() && request.auth.uid == member_id && isMember()
+                              && request.resource.data.keys().hasOnly(['trained_at', 'goal'])
+                              && request.resource.data.trained_at is list && request.resource.data.trained_at.size() <= 50
+                              && request.resource.data.goal is int
+                              && request.resource.data.goal >= 1 && request.resource.data.goal <= 50;
+        allow delete: if isAuthed() && request.auth.uid == member_id;
       }
     }
 

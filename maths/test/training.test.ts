@@ -110,6 +110,8 @@ test('the weekly streak', () => {
   assert.deepEqual(facts(streak([...week(7, 2), ...week(0, 3)])), [0, 1, 'none'], 'a missed week ends it');
   assert.deepEqual(facts(streak([...week(7, 3), ...[-27, -20, -13, -6].flatMap((of) => week(of, 3))])), [5, 5, 'onTrack'], 'empty weeks neither count nor end it');
   assert.deepEqual(facts(streak([march(10), ...week(0, 3), ...week(-13, 3)])), [2, 2, 'atRisk']);
+  const away = weeklyStreak({ sessionDays: [march(10), ...week(0, 3), ...week(-13, 3)], today: '2026-03-14', goal: 3, firstWeekday: 1, breaks: [{ from: '2026-03-14', until: '2026-03-20' }] });
+  assert.equal(away.state, 'onTrack', 'a break keeps the week safe');
   assert.deepEqual(facts(streak([])), [0, 0, 'none']);
   const owing = streak([march(10), ...week(7, 3)]);
   assert.deepEqual([owing.daysRemaining, owing.sessionsRemaining, owing.state], [2, 2, 'atRisk']);
@@ -122,11 +124,15 @@ test('the weekly streak', () => {
 
 test('spare weeks match the fixture the Swift app reads too', () => {
   // Each case's weeks are oldest first and end with this one; a week's sessions are on its first days.
-  for (const { name, goal, sessionsByWeek, expected } of fixture('weekly-streak').cases!) {
+  for (const { name, goal, sessionsByWeek, breaks = [], expected } of fixture('weekly-streak').cases!) {
     const weekAgo = (ago: number) => addDays(weekStartOf('2026-03-15', 1), -7 * ago);
     const sessionDays = sessionsByWeek.flatMap((count: number, i: number) =>
       Array.from({ length: count }, (_, day) => addDays(weekAgo(sessionsByWeek.length - 1 - i), day)));
-    const { weeks, best, spares, filledWeeks, earnedSpare, weeksToNextSpare, endedLastWeek } = weeklyStreak({ sessionDays, today: '2026-03-15', goal, firstWeekday: 1 });
+    const { weeks, best, spares, filledWeeks, earnedSpare, weeksToNextSpare, endedLastWeek } = weeklyStreak({
+      sessionDays, today: '2026-03-15', goal, firstWeekday: 1,
+      // In days from the first of this week.
+      breaks: breaks.map(({ fromDay, untilDay }: { fromDay: number; untilDay: number }) => ({ from: addDays(weekAgo(0), fromDay), until: addDays(weekAgo(0), untilDay) })),
+    });
     const { filledWeeksAgo, ...rest } = expected;
     assert.deepEqual({ weeks, best, spares, filledWeeks, earnedSpare, weeksToNextSpare, endedLastWeek }, { ...rest, filledWeeks: filledWeeksAgo.map(weekAgo) }, name);
   }

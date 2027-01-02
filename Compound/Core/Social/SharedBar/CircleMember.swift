@@ -18,6 +18,10 @@ struct CircleMember: Identifiable {
     var sessionsThisWeek = 0
     var weeklyGoal = CircleWeek.defaultGoal
     var isCurrentUser = false
+    /// The day they are back, while they are on a break: their plates are off the bar.
+    var awayUntil: Date?
+
+    var isAway: Bool { awayUntil != nil }
 
     var weeklyProgress: Double {
         CircleWeek.progress(sessions: sessionsThisWeek, goal: weeklyGoal)

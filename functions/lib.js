@@ -53,7 +53,8 @@ export const SOCIAL_PUSH_PREFERENCE_KEYS = {
     follow_request: "social_push_follows",
     share: "social_push_shares",
     challenge_complete: "social_push_challenges",
-    challenge_added: "social_push_challenges",
+    challenge_invited: "social_push_challenges",
+    group_invited: "social_push_challenges",
 };
 
 // The token and preferences moved from the public user doc to users/{uid}/private/settings. Each
@@ -119,7 +120,8 @@ export const INTERRUPTION_LEVELS = {
     nudge: "active",
     share: "active",
     challenge_complete: "active",
-    challenge_added: "active",
+    challenge_invited: "active",
+    group_invited: "active",
 };
 
 // How long APNs keeps trying a phone that is off. Without it, that is up to a month.
@@ -158,8 +160,9 @@ export function activityAlert(notification) {
     case "follow_request": return by("%@ wants to follow you");
     // comment_text: the name of the workout or plan.
     case "share": return preview ? by("%@ shared \"%@\"", preview) : by("%@ shared a workout");
+    case "challenge_invited": return by("%@ asks you to join a challenge");
+    case "group_invited": return by("%@ asks you to join a group");
     // comment_text: the challenge's title.
-    case "challenge_added": return preview ? by("%@ added you to \"%@\"", preview) : by("%@ added you to a challenge");
     case "challenge_complete":
         return notification.comment_text
             ? { key: "You finished %@", args: [notification.comment_text] }
@@ -211,6 +214,7 @@ export function buildActivityPush(notification, recipient, badge = 1, now = new 
             actor_id: notification.actor_id || "",
             share_id: notification.share_id || "",
             challenge_id: notification.challenge_id || "",
+            group_id: notification.group_id || "",
         },
     };
 }
@@ -383,17 +387,32 @@ export function isStreakReminderDue(settings, now) {
     return !!local && local.hour === (settings.reminder_hour ?? DEFAULT_REMINDER_HOUR);
 }
 
+// Whether any of the person's breaks from training (training_breaks in the private settings, each up to the
+// day they are back) has time in common with [start, end).
+function touchesBreak(settings, start, end) {
+    return (settings?.training_breaks ?? []).some(({ from, until } = {}) => {
+        const [first, back] = [toDate(from), toDate(until)];
+        return !!first && !!back && first < back && first < end && back > start;
+    });
+}
+
+// Whether someone is away from training now. Nobody may nudge them then.
+export function isOnTrainingBreak(settings, now) {
+    return touchesBreak(settings, now, new Date(now.getTime() + 1));
+}
+
 // This week as the server can know it, from the app's WeeklyStreak copy in the private settings
 // (week_streak, week_sessions, week_goal, week_ends_at, week_spares), or null when nothing would be lost by
 // stopping now (maths/src/weeklyStreak.ts): a week with nothing in it never ends a streak, so neither does one
-// the app hasn't been opened in, and a spare week fills one that comes up short. An older app writes no
-// week_spares, and is taken to hold none.
+// the app hasn't been opened in, a spare week fills one that comes up short, and one with a day of a break in
+// it changes nothing. An older app writes no week_spares, and is taken to hold none.
 export function streakWeek(settings, now) {
     const endsAt = toDate(settings?.week_ends_at);
     const sessions = settings?.week_sessions ?? 0;
     const goal = settings?.week_goal ?? 0;
     const weeks = settings?.week_streak ?? 0;
     if (!endsAt || now >= endsAt || goal <= 0 || weeks <= 0 || sessions <= 0 || (settings.week_spares ?? 0) > 0) return null;
+    if (touchesBreak(settings, new Date(endsAt.getTime() - 7 * DAY_MS), endsAt)) return null;
     return { weeks, remaining: Math.max(goal - sessions, 0), daysLeft: Math.ceil((endsAt - now) / DAY_MS) };
 }
 
@@ -523,6 +542,7 @@ export function planUserDeletion(uid, lists = {}) {
     for (const path of lists.owned ?? []) remove(path);
     // A challenge someone else runs goes on without them.
     pull(lists.joinedChallenges, "member_ids");
+    pull(lists.invitedChallenges, "invited_ids");
     for (const path of new Set(lists.joinedChallenges ?? [])) remove(`${path}/progress/${uid}`);
 
     const batches = [];
@@ -613,22 +633,31 @@ export function activeChallengesFor(challenges, uid, endedAt) {
     });
 }
 
+// The `kind` of a challenge with one target between everyone. Any other, or none, is a race.
+export const TOGETHER = "together";
+
 // One member's progress write for one finished session, or null when that session was already
 // counted (a trigger retry). `progress` is the current progress doc or undefined. When this session
 // takes the member to the target, `notification` is the challenge_complete doc for
 // users/{uid}/notifications/{notificationId}, in the shape FirebaseActivityNotificationService parses.
-export function planChallengeProgress(challenge, uid, sessionId, progress, user, now = new Date()) {
+// A challenge together has one target for everyone: `othersSessions` is what the other members have done, a full
+// bar counts no more, and the last workout finishes it for everybody in `completedFor`.
+export function planChallengeProgress(challenge, uid, sessionId, progress, user, now = new Date(), othersSessions = 0) {
     const counted = progress?.session_ids ?? [];
     if (counted.includes(sessionId)) return null;
-    const previous = progress?.sessions ?? 0;
-    const sessions = previous + 1;
+    const isTogether = challenge.kind === TOGETHER;
+    const own = progress?.sessions ?? 0;
+    const previous = isTogether ? own + othersSessions : own;
     const target = challenge.target_sessions ?? 0;
+    if (isTogether && previous >= target) return null;
     const plan = {
-        progress: { sessions, updated_at: now, session_ids: [...counted, sessionId] },
+        progress: { sessions: own + 1, updated_at: now, session_ids: [...counted, sessionId] },
         notificationId: null,
         notification: null,
+        completedFor: [],
     };
-    if (target > 0 && previous < target && sessions >= target) {
+    if (target > 0 && previous < target && previous + 1 >= target) {
+        plan.completedFor = isTogether ? [...new Set(challenge.member_ids ?? [])].filter(isUsableId) : [uid];
         plan.notificationId = `challenge_complete_${challenge.id}`;
         plan.notification = {
             type: "challenge_complete",
@@ -643,6 +672,18 @@ export function planChallengeProgress(challenge, uid, sessionId, progress, user,
         };
     }
     return plan;
+}
+
+// One member's progress without a workout they have since kept to themselves, or null when it was never
+// counted. A challenge that is over keeps its result.
+export function withoutChallengeSession(challenge, sessionId, progress, now = new Date()) {
+    const counted = progress?.session_ids ?? [];
+    const end = toDate(challenge.ends_at);
+    if (!counted.includes(sessionId) || !end || end <= now) return null;
+    return {
+        ...progress, sessions: Math.max((progress.sessions ?? 0) - 1, 0), updated_at: now,
+        session_ids: counted.filter((id) => id !== sessionId),
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -663,35 +704,80 @@ export function normaliseInviteCode(raw) {
     return [...code].every((c) => INVITE_CODE_ALPHABET.includes(c)) ? code : null;
 }
 
-// The people a write to a challenge added who do not follow its owner, so never agreed to be in it.
-// Someone already in it stays, whoever they follow now.
-export function uninvitedMembers(before, after, followerIds) {
-    const known = new Set([...(before?.member_ids ?? []), ...followerIds, after?.owner_id]);
-    return (after?.member_ids ?? []).filter((id) => !known.has(id));
+// Whether `id` can name a document. A client's list can hold anything, and one bad id must not stop the rest.
+export function isUsableId(id) {
+    return typeof id === "string" && id.length > 0 && id.length <= 128 && !id.includes("/") && id !== "." && id !== ".." && !/^__.*__$/.test(id);
 }
 
-// The people a write to a challenge really added: not its owner, and not the `uninvited`.
-export function newChallengeMembers(before, after, uninvited) {
-    const passed = new Set([...(before?.member_ids ?? []), ...uninvited, after?.owner_id]);
-    return [...new Set(after?.member_ids ?? [])].filter((id) => !passed.has(id));
+// What a write to a challenge (or a group) asks of people, or null when it asks nobody anything new. Everyone it
+// put in member_ids or invited_ids is someone to ask, except one who was asked already and moved themselves,
+// which the rules let only that person do. Someone already in it stays, whoever they follow now.
+export function newlyAsked(before, after) {
+    const was = new Set([...(before?.member_ids ?? []), ...(before?.invited_ids ?? []), after?.owner_id]);
+    const put = (after?.member_ids ?? []).filter((id) => !was.has(id));
+    const asked = (after?.invited_ids ?? []).filter((id) => !was.has(id));
+    const people = [...new Set([...put, ...asked])];
+    return people.length > 0 ? { put, people } : null;
 }
 
-// users/{memberId}/notifications/challenge_added_{id}: the owner put them in a challenge.
-export function buildChallengeAddedNotification(challenge, challengeId, owner, memberId, now = new Date()) {
+// The lists of `current` once `people` are asked and not in it: only those in `allowedIds`, so that a stranger
+// can't be asked. `invited` are the ones who really were. Someone who isn't allowed is out of it even where they
+// said yes before this ran.
+export function planAsking({ put, people }, current, allowedIds) {
+    const allowed = new Set(allowedIds);
+    const members = (current?.member_ids ?? [])
+        .filter((id) => isUsableId(id) && !put.includes(id) && (!people.includes(id) || allowed.has(id)));
+    const waiting = (current?.invited_ids ?? []).filter((id) => isUsableId(id) && !people.includes(id));
+    const listed = new Set([...(current?.member_ids ?? []), ...(current?.invited_ids ?? [])]);
+    const invited = people.filter((id) => isUsableId(id) && allowed.has(id) && listed.has(id) && !members.includes(id));
+    return { member_ids: members, invited_ids: [...waiting, ...invited], invited };
+}
+
+// users/{memberId}/notifications/challenge_invited_{id} or group_invited_{id}: the owner asks them to join.
+// Without the title or the name, which are the owner's words. `kind` is "challenge" or "group".
+export function buildInvitedNotification(kind, id, ownerId, owner, memberId, now = new Date()) {
     const notification = {
-        type: "challenge_added",
-        actor_id: challenge.owner_id,
+        type: `${kind}_invited`,
+        actor_id: ownerId,
         actor_name: userDisplayName(owner),
         session_id: "",
         session_author_id: memberId,
-        comment_text: challenge.title ?? "",
-        challenge_id: challengeId,
+        [`${kind}_id`]: id,
         date_created: now,
         is_read: false,
     };
     const image = owner?.submitted_profile_image ?? owner?.photo_url;
     if (image) notification.actor_image_url = image;
     return notification;
+}
+
+// What a group becomes when `uid` is no longer in it, or null when nobody is left. One who owned it leaves it to
+// whoever has been in it longest.
+export function groupWithout(group, uid) {
+    const members = (group?.member_ids ?? []).filter((id) => id !== uid);
+    if (members.length === 0) return null;
+    return {
+        member_ids: members,
+        invited_ids: (group.invited_ids ?? []).filter((id) => id !== uid),
+        owner_id: group.owner_id === uid ? members[0] : group.owner_id,
+    };
+}
+
+// Who has to go from a group two people share, or are asked into, when one blocks the other: the one blocked
+// where the blocker owns it or they are only asked, else the blocker, who can't put out anyone else. Null when they
+// don't share it.
+export function whoLeavesAfterBlock(group, blockerId, blockedId) {
+    const people = [...(group?.member_ids ?? []), ...(group?.invited_ids ?? [])];
+    if (!people.includes(blockerId) || !people.includes(blockedId)) return null;
+    const isOnlyAsked = !(group.member_ids ?? []).includes(blockedId);
+    return group.owner_id === blockerId || isOnlyAsked ? blockedId : blockerId;
+}
+
+// Of `ids`, those who neither blocked anyone in `others` nor were blocked by them. `blocks` maps each person to
+// whom they block.
+export function withoutBlocks(ids, others, blocks) {
+    const clash = (a, b) => (blocks[a] ?? []).includes(b) || (blocks[b] ?? []).includes(a);
+    return ids.filter((id) => !others.some((other) => other !== id && clash(id, other)));
 }
 
 // Decides what accepting an invite does, from the docs acceptInvite read in its transaction.

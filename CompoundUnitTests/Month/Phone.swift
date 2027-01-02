@@ -144,7 +144,7 @@ extension Phone {
     }
 
     /// Starts what Today offers and ticks every set, `lifts` by lift. Answers what was trained, or nil on a day
-    /// with no workout in it, or with one that is done: last night's counts for the day it ended on.
+    /// with no workout in it, or with one that is done.
     func train(minutes: Double = 55, setClock: (Date) -> Void) async throws -> WorkoutSessionModel? {
         guard let item = MesocycleSchedule.todayItem(run: interactor.activeMesocycleRun, sessions: interactor.workoutSessions),
               item.completedSessionId == nil, !item.dayPlan.exercises.isEmpty else { return nil }

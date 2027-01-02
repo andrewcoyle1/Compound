@@ -86,24 +86,7 @@ struct LiveFirebase {
             followingUsersSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { FirebaseUserQueryService.publicProfiles })),
             privateSettingsSyncEngine: engine(FirebaseRemoteDocumentService(collectionPath: { "users/\(reader)/private" }))
         )
-        let sessions = WorkoutSessionManager(
-            likeService: FirebaseWorkoutSessionLikeService(),
-            activeWorkoutSessionPersistence: MockLocalDocumentPersistence<WorkoutSessionModel>(),
-            userWorkoutSessionSyncEngine: CollectionSyncEngine(
-                remote: PrivateNotesSessionService(
-                    sessions: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_sessions" }),
-                    notes: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_notes" }),
-                    mover: FirebaseWorkoutNotesMover()
-                ),
-                managerKey: TestManagers.key("live"),
-                enableLocalPersistence: false
-            ),
-            followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>(
-                remote: SessionsByAuthorService(),
-                managerKey: TestManagers.key("live"),
-                enableLocalPersistence: false
-            )
-        )
+        let sessions = sessionManager()
         let meals = MealLogManager(
             draftMealLogPersistence: MockLocalDocumentPersistence<MealLogModel>(),
             mealLogSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/meal_logs" })),
@@ -129,6 +112,34 @@ struct LiveFirebase {
         )
         return App(
             interactor: CoreInteractor(container: container), users: users, sessions: sessions, meals: meals, measurements: measurements
+        )
+    }
+
+    private func sessionManager() -> WorkoutSessionManager {
+        let reader = reader
+        let keptPrivate = KeptPrivateAvailability()
+        return WorkoutSessionManager(
+            likeService: FirebaseWorkoutSessionLikeService(),
+            activeWorkoutSessionPersistence: MockLocalDocumentPersistence<WorkoutSessionModel>(),
+            userWorkoutSessionSyncEngine: CollectionSyncEngine(
+                remote: PrivateNotesSessionService(
+                    sessions: KeptPrivateSessionService(
+                        shared: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_sessions" }),
+                        kept: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/private_workouts" }),
+                        mover: FirebaseWorkoutMover(userId: { reader }),
+                        availability: keptPrivate
+                    ),
+                    notes: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_notes" }),
+                    mover: FirebaseWorkoutNotesMover()
+                ),
+                managerKey: TestManagers.key("live"),
+                enableLocalPersistence: false
+            ),
+            followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>(
+                remote: SessionsByAuthorService(),
+                managerKey: TestManagers.key("live"),
+                enableLocalPersistence: false
+            )
         )
     }
 
@@ -202,7 +213,7 @@ struct LiveFirebase {
             try? await firestore.document("workout_session_comments/\(id)").updateData(["deleted_at": Timestamp(date: Date())])
         }
         for (uid, database) in [(reader, firestore), (friend, friendsFirestore)] {
-            for name in ["workout_sessions", "workout_notes", "meal_logs", "body_measurements", "notifications", "private"] {
+            for name in ["workout_sessions", "private_workouts", "workout_notes", "meal_logs", "body_measurements", "notifications", "private"] {
                 let documents = try await database.collection("users/\(uid)/\(name)").getDocuments().documents
                 for document in documents { try await document.reference.delete() }
             }

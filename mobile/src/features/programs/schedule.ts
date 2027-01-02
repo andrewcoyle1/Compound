@@ -26,6 +26,8 @@ export type Slot = {
   status: 'open' | 'done' | 'skipped' | 'beforeStart';
   completedSessionId?: string;
   completedAt?: Date;
+  /** When what filled it began, which is the day it counts for. */
+  beganAt?: Date;
 };
 
 export type Progress = {
@@ -117,7 +119,7 @@ export function progress(run: MesocycleRun, sessions: readonly WorkoutSession[],
         isOpenWorkout(one) &&
         (session.workoutTemplateId === undefined ? one.dayPlan.name === session.name : one.dayPlan.workoutId === session.workoutTemplateId),
     );
-    if (slot) Object.assign(slot, { status: 'done', completedSessionId: session.id, completedAt: endedAt });
+    if (slot) Object.assign(slot, { status: 'done', completedSessionId: session.id, completedAt: endedAt, beganAt: session.dateCreated });
   }
   fillRestDays(slots, run, sessions, now);
 
@@ -148,13 +150,13 @@ function fillRestDays(slots: Slot[], { mesocycle, startedAt, firstMicrocycleInde
   for (const { id, dateCreated, workoutTemplateId } of rests) {
     let before = -1;
     let latest = -Infinity;
-    slots.forEach(({ dayPlan, completedAt }, index) => {
-      if (!completedAt || isRest(dayPlan) || completedAt >= dateCreated || completedAt.getTime() <= latest) return;
+    slots.forEach(({ dayPlan, beganAt }, index) => {
+      if (!beganAt || isRest(dayPlan) || beganAt >= dateCreated || beganAt.getTime() <= latest) return;
       before = index;
-      latest = completedAt.getTime();
+      latest = beganAt.getTime();
     });
     const slot = slots.slice(before + 1).find(({ dayPlan, status }) => status === 'open' && isRest(dayPlan) && dayPlan.workoutId === workoutTemplateId);
-    if (slot) Object.assign(slot, { status: 'done', completedSessionId: id, completedAt: dateCreated });
+    if (slot) Object.assign(slot, { status: 'done', completedSessionId: id, completedAt: dateCreated, beganAt: dateCreated });
   }
 
   // An open rest day with a workout done after it was trained through.
@@ -164,7 +166,7 @@ function fillRestDays(slots: Slot[], { mesocycle, startedAt, firstMicrocycleInde
   });
 }
 
-/** Today's entry: the workout finished today, a rest day logged for today, or else the next workout. */
+/** Today's entry: the finished workout that began today, also when it ended past midnight, a rest day logged for today, or else the next workout. */
 export function scheduledToday(
   run: MesocycleRun,
   sessions: readonly WorkoutSession[],
@@ -178,7 +180,7 @@ export function scheduledToday(
   // A workout over a rest day ticked the same day: what was trained. Then the latest.
   const [doneToday] = cycles
     .flat()
-    .filter(({ status, completedAt }) => status === 'done' && completedAt && sameDay(completedAt, now))
+    .filter(({ status, beganAt }) => status === 'done' && beganAt && sameDay(beganAt, now))
     .sort((a, b) => Number(isRest(a.dayPlan)) - Number(isRest(b.dayPlan)) || b.completedAt!.getTime() - a.completedAt!.getTime());
   if (doneToday) return entry(doneToday);
 

@@ -90,7 +90,7 @@ struct Ribbon: View {
         .padding(.top, Metrics.ring + Metrics.gap)
         // The circles can't grow, so their captions stop before they run into one another.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .sensoryFeedback(.selection, trigger: selection)
+        .vibrates(.selection, trigger: selection)
     }
 
     // MARK: - Where each circle goes

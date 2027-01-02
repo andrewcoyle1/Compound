@@ -37,7 +37,7 @@ struct RangeRuler: View {
             .gesture(drag(width))
         }
         .frame(height: Self.height)
-        .sensoryFeedback(.selection, trigger: range)
+        .vibrates(.selection, trigger: range)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: title))
     }

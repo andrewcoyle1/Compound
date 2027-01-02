@@ -64,6 +64,15 @@ custom_rules:
       - "Compound/Core/Social/ShareCard/"
       - "Compound/Core/Today/WeeklyReview/WeeklyReviewShareCardView.swift"
       - "WorkoutSessionActivity/"
+  no_bare_sensory_feedback:
+    name: "No bare sensoryFeedback"
+    regex: '\.sensoryFeedback\('
+    message: "Use .vibrates(_:trigger:), which follows the Vibration switch."
+    severity: error
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field]
+    excluded:
+      - "Compound/Managers/Rewards/FeedbackSwitches.swift"
+      - "WorkoutSessionActivity/"
   no_bare_with_animation:
     name: "No bare withAnimation"
     regex: '\bwithAnimation\('

@@ -168,9 +168,9 @@ extension WorkoutTrackerPresenter {
         // the cover.
         router.showWorkoutSummary(session: sessionSnapshot)
         // At the moment the person sees the workout finish, not when the save lands behind the
-        // summary. A failed save answers with `.error`; a retried one that works plays this again,
+        // summary. A failed save answers with `.error`; a retried one that works plays a plain success,
         // with the "Workout saved." toast as its visible cause.
-        interactor.playHaptic(option: .success)
+        interactor.celebrate(.workoutFinished)
         // `self` is captured strongly on purpose. Done can close the cover before the save lands,
         // and then the view no longer holds the presenter; a weak capture would drop the save on
         // the floor exactly when it matters. The cycle breaks when the task returns.

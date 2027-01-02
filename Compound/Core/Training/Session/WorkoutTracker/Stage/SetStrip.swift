@@ -18,6 +18,7 @@ struct SetStrip: View {
 
     private static let height: CGFloat = 66
     private static let narrow: CGFloat = 58
+    private static let collar = CGSize(width: 6, height: 34)
 
     private var scrolls: Bool { tiles.count > ActiveWorkout.tilesThatFit }
 
@@ -43,6 +44,9 @@ struct SetStrip: View {
         .reducedMotionAnimation(.plate, value: tiles)
     }
 
+    /// A collar holds the plates on once every set is done.
+    private var isExerciseDone: Bool { !tiles.isEmpty && tiles.allSatisfy { $0.state == .done } }
+
     private var nowId: String? { tiles.first { $0.state == .now }?.id }
 
     private var row: some View {
@@ -50,11 +54,19 @@ struct SetStrip: View {
             ForEach(tiles) { tile in
                 Button { onTile(tile) } label: { face(of: tile) }
                     .buttonStyle(.platePress)
+                    .pops(when: tile.state == .done)
                     .padding(.leading, tile.joinsPrevious ? -Spacing.xs : 0)
                     .accessibilityLabel(Text(verbatim: tile.spoken))
                     .accessibilityHint(tile.state == .now ? Text(verbatim: "") : Text("Opens it to change"))
                     .accessibilityAddTraits(tile.state == .now ? .isSelected : [])
                     .id(tile.id)
+            }
+            if isExerciseDone {
+                Capsule()
+                    .fill(.inkSecondary)
+                    .frame(width: Self.collar.width, height: Self.collar.height)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .accessibilityHidden(true)
             }
             if let removedName {
                 Button(action: onPutBack) {

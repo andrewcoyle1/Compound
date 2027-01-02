@@ -262,6 +262,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `AIManager` | Food photo, meal description and label analysis, and image generation, via Cloud Functions |
 | `PushManager` / `ImageUploadManager` / `ReportManager` | Notifications, image upload, reporting |
 | `WorkoutSettingsManager` / `ExerciseSettingsManager` / `FoodLogSettingsManager` | User-facing settings |
+| `LittleWin` (`Managers/Rewards`) | Every moment worth a sound: its sound, its taps and, in `Plates/RewardMotion.swift`, its motion. A presenter calls `interactor.celebrate(.someWin)` and never plays a file itself. Nothing plays for eating less, calories or a lower weight. Settings has a Sounds and a Vibration switch (`FeedbackSwitches`, on the phone), so a view uses `.vibrates`, never `.sensoryFeedback`. The sounds are made by `scripts/reward-sounds/make.py`. Spec: `docs/specs/swiftui/little-wins.md` |
 | `HapticManager` / `SoundEffectManager` *(package)* | Feedback |
 
 The full registration list is in `Dependencies.init(config:)`; `CoreInteractor` resolves each one
@@ -377,9 +378,9 @@ User-facing strings use US spelling and go through `Localizable.xcstrings`, whic
 Spanish-complete. Counts use the catalog's plural variations (`"\(n) sets"`) or `Format.sets`,
 never a hand-written "s". Reuse a translation that exists (here, or in `mobile/src/l10n/`); do not retranslate it.
 
-Eight `custom_rules` in `.swiftlint.yml` enforce this at **error** severity, and CI runs
+Nine `custom_rules` in `.swiftlint.yml` enforce this at **error** severity, and CI runs
 `swiftlint --strict`: `no_corner_radius_modifier`, `no_foreground_color`, `no_fixed_font_size`,
-`no_rgb_color_literal`, `no_bare_with_animation`, `accent_spelling`, `no_color_scheme_surfaces`
+`no_rgb_color_literal`, `no_bare_with_animation`, `no_bare_sensory_feedback`, `accent_spelling`, `no_color_scheme_surfaces`
 and `no_drawn_close_button`. They skip comments. Share cards
 (`Core/Social/ShareCard/`, `WeeklyReviewShareCardView.swift`) render to fixed-size images and
 the widget (`WorkoutSessionActivity/`) has no design system, so both are exempt where a rule

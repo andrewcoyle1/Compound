@@ -169,7 +169,7 @@ struct BalanceBars: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .reducedMotionAnimation(.plate, value: bars)
-        .sensoryFeedback(.selection, trigger: bars.first(where: \.isPicked)?.id)
+        .vibrates(.selection, trigger: bars.first(where: \.isPicked)?.id)
     }
 
     private func face(_ bar: Bar) -> some View {

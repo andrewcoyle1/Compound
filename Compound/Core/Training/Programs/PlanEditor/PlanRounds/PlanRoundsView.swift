@@ -74,7 +74,7 @@ struct PlanRoundsView: View {
                     .buttonStyle(PickStyle(isPicked: presenter.scope == scope, isWide: true))
             }
         }
-        .sensoryFeedback(.selection, trigger: presenter.scope)
+        .vibrates(.selection, trigger: presenter.scope)
     }
 
     private var easy: some View {

@@ -230,8 +230,8 @@ struct TodayChecklistTests {
         #expect(screen.presenter.stepGoal == 8_000)
     }
 
-    /// Celebrated once a day, however often Today redraws a completed day.
-    @Test("Test A Completed Day Is Celebrated Once")
+    /// Counted once a day, however often Today redraws a completed day, and without a sound: it takes calories on target.
+    @Test("Test A Completed Day Is Counted Once, In Silence")
     func testDayCompleteOnce() {
         let screen = makeScreen()
 
@@ -240,6 +240,7 @@ struct TodayChecklistTests {
         screen.presenter.onChecklistCompletionChanged(isComplete: false)
 
         #expect(screen.interactor.trackedEventNames.filter { $0 == "TodayView_DayComplete" }.count == 1)
+        #expect(screen.interactor.playedHaptics.isEmpty)
     }
 
     @Test("Test Getting Started Shows Until Done Or Hidden")

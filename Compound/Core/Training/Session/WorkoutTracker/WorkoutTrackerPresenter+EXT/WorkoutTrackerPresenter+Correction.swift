@@ -50,6 +50,7 @@ extension WorkoutTrackerPresenter {
         interactor.playHaptic(option: .selection)
         interactor.trackEvent(event: Event.correctionReps(delta: delta))
         updateSet(set, in: exerciseId)
+        readRecord(of: set, in: exerciseId, of: workoutSession)
         applyLiveProgression(after: set, in: exerciseId)
     }
 

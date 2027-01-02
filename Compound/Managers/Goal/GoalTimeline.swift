@@ -125,7 +125,7 @@ extension WeightGoal {
 
     /// How far short of the target the trend read on each day since the goal was set; zero or less is there
     /// or past it. As it read then: smoothing with what came later would undo reaching it for a few days.
-    private func distancesLeft(weighIns: [BodyMeasurementEntry], calendar: Calendar) -> [(date: Date, kilograms: Double)] {
+    func distancesLeft(weighIns: [BodyMeasurementEntry], calendar: Calendar) -> [(date: Date, kilograms: Double)] {
         guard signedWeeklyChangeKg != 0 else { return [] }
         let start = calendar.startOfDay(for: createdAt)
         return GoalTimeline.trend(of: weighIns, isSmoothed: false)

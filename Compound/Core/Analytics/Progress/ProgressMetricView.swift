@@ -94,7 +94,7 @@ struct ProgressReadout: View {
                     .accessibilityAdjustableAction(step)
             }
         }
-        .sensoryFeedback(.selection, trigger: marked?.date)
+        .vibrates(.selection, trigger: marked?.date)
     }
 
     private var side: String? {

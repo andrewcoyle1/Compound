@@ -282,7 +282,7 @@ struct PouringPlate<Filled: View, Missing: View>: View {
         .onChange(of: isFilled) {
             withReducedMotionAnimation(.pour) { progress = isFilled ? 1 : 0 }
         }
-        .sensoryFeedback(.success, trigger: isFilled) { _, isFilled in isFilled }
+        .vibrates(.success, trigger: isFilled) { _, isFilled in isFilled }
     }
 }
 
@@ -323,7 +323,7 @@ struct ChoicePlate: View {
         }
         .buttonStyle(.platePress)
         .accessibilityAddTraits(isPicked ? .isSelected : [])
-        .sensoryFeedback(.selection, trigger: isPicked) { _, isPicked in isPicked }
+        .vibrates(.selection, trigger: isPicked) { _, isPicked in isPicked }
     }
 }
 
@@ -357,7 +357,7 @@ struct SwitchPlate: View {
                 Text(verbatim: detail)
             }
         }
-        .sensoryFeedback(.selection, trigger: isOn)
+        .vibrates(.selection, trigger: isOn)
     }
 }
 
@@ -399,7 +399,7 @@ struct FoodPlate: View {
                 Text(verbatim: [amount, [figure, unit].compactMap { $0 }.joined(separator: " ")].joined(separator: ", "))
             }
         }
-        .sensoryFeedback(.selection, trigger: isIncluded)
+        .vibrates(.selection, trigger: isIncluded)
     }
 }
 
@@ -461,7 +461,7 @@ struct StepperPlate: View {
             @unknown default: break
             }
         }
-        .sensoryFeedback(.selection, trigger: amount)
+        .vibrates(.selection, trigger: amount)
     }
 
     private func step(_ symbol: String, action: @escaping () -> Void) -> some View {

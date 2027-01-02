@@ -52,7 +52,7 @@ struct FixExerciseSheet: View {
             .footAction(String(localized: "Move \(sets) Sets"), symbol: Symbol.moveLater, isEnabled: picked != nil) {
                 if let picked { presenter.onMoveSetsPressed(to: picked, session: $session) }
             }
-            .sensoryFeedback(.selection, trigger: pickedId)
+            .vibrates(.selection, trigger: pickedId)
         }
     }
 }

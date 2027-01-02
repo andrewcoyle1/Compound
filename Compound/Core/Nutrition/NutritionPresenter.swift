@@ -178,8 +178,7 @@ final class NutritionPresenter {
             do {
                 for copy in copies { try await interactor.addMeal(copy) }
                 interactor.trackEvent(event: Event.saveMealSuccess)
-                // One meal's plate gives its own tap as it fills.
-                if case .dayBefore = offer { interactor.playHaptic(option: .success) }
+                interactor.celebrate(.mealLogged)
             } catch {
                 poured = nil
                 interactor.playHaptic(option: .error)
@@ -315,7 +314,7 @@ final class NutritionPresenter {
             do {
                 try await interactor.addMeal(copy)
                 interactor.trackEvent(event: Event.saveMealSuccess)
-                interactor.playHaptic(option: .success)
+                interactor.celebrate(.mealLogged)
                 // From another day the copy lands out of sight, on today; say where it went.
                 if !Calendar.current.isDateInToday(selectedDate) {
                     interactor.showAppToast(AppToast(style: .success, message: String(localized: "Logged again today.")))

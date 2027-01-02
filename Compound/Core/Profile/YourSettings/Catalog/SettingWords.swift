@@ -68,6 +68,8 @@ extension SettingKey {
 
     private var appWords: String {
         switch self {
+        case .sounds: String(localized: "bell, bells, chime, ding, jingle, sound effects, celebration, annoying, mute, quiet, loud", comment: "Search words for Sounds, separated by commas.")
+        case .vibration: String(localized: "vibrate, haptic, haptics, buzz, buzzing, shake, tap, taps, feel", comment: "Search words for Vibration, separated by commas.")
         case .streak: String(localized: "remind, reminder, nag, notification, alert, week in a row, evening, texting, bothering", comment: "Search words for Streak reminder, separated by commas.")
         case .reminderHour: String(localized: "time, hour, late, early, evening, morning, notification", comment: "Search words for Streak reminder at, separated by commas.")
         case .weeklyDigest: String(localized: "summary, weekly, report, digest, recap, notification, alert", comment: "Search words for Sunday's summary, separated by commas.")

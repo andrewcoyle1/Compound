@@ -92,7 +92,8 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                 FinishedTotal(
                     figure: presenter.volumeFigure(session: session),
                     unit: presenter.volumeUnit,
-                    detail: presenter.totalDetail(session: session)
+                    detail: presenter.totalDetail(session: session),
+                    isNew: delegate.isWorkoutSummary
                 )
                 if presenter.looksLeftRunning(session) { leftRunningCard }
                 if let slip = presenter.poundsSlip(in: session) { poundsCard(slip) }

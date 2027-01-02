@@ -63,7 +63,8 @@ final class AfterWorkoutPresenter {
 
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
-        interactor.playHaptic(option: .success)
+        interactor.prepareToCelebrate([.workoutOnWeek, .weekDone, .rackPlate])
+        interactor.celebrate(after.fillsWeek ? .weekDone : .workoutOnWeek)
         Task { await interactor.refreshFriendStatuses() }
     }
 
@@ -86,7 +87,7 @@ final class AfterWorkoutPresenter {
     func onNextPressed() {
         guard next == nil else {
             withReducedMotionAnimation(.plate) { place += 1 }
-            interactor.playHaptic(option: .success)
+            if case .milestone = step { interactor.celebrate(.rackPlate) } else { interactor.playHaptic(option: .success) }
             interactor.trackEvent(event: Event.step(step))
             return
         }

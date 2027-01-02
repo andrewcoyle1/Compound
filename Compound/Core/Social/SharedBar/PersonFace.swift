@@ -104,7 +104,7 @@ struct FaceRow: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .scrollClipDisabled()
-        .sensoryFeedback(.selection, trigger: pickedId)
+        .vibrates(.selection, trigger: pickedId)
     }
 
     private func face(_ member: CircleMember) -> some View {

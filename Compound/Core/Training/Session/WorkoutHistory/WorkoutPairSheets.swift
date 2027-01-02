@@ -37,7 +37,7 @@ struct WorkoutPairSheet: View {
                 Button("Keep Them Apart") { presenter.onKeepApartPressed(pair) }.buttonStyle(PlateCanvasStyle())
             }
         }
-        .sensoryFeedback(.selection, trigger: keptId)
+        .vibrates(.selection, trigger: keptId)
     }
 
     @ViewBuilder

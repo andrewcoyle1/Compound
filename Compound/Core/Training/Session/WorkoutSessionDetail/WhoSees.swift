@@ -98,7 +98,7 @@ struct WhoSeesSheet: View {
             }
         }
         .footAction(String(localized: "Save"), symbol: Symbol.selected) { presenter.onSaveWhoSeesPressed(isKept: isKept, session: $session) }
-        .sensoryFeedback(.selection, trigger: picked)
+        .vibrates(.selection, trigger: picked)
     }
 }
 

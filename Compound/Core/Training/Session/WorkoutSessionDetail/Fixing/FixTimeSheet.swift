@@ -156,7 +156,7 @@ struct FixTimeSheet: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .sensoryFeedback(.selection, trigger: newStart)
+        .vibrates(.selection, trigger: newStart)
     }
 
     private var startBinding: Binding<Date> {
@@ -220,7 +220,7 @@ struct FixTimeSheet: View {
                     newStart = WorkoutDayline.moved(newStart, by: value.translation.height, duration: newDuration, now: Date())
                 }
         )
-        .sensoryFeedback(.selection, trigger: shownStart)
+        .vibrates(.selection, trigger: shownStart)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Start Time")
         .accessibilityValue(Text(newStart, format: .dateTime.hour().minute()))

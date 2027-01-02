@@ -41,7 +41,9 @@ extension CoreInteractor {
         hapticManager.prepareHaptic(option: option)
     }
 
+    /// Silent when Vibration is off in Settings.
     func playHaptic(option: HapticOption) {
+        guard feedbackSwitches.vibration else { return }
         hapticManager.playHaptic(option: option)
     }
 

@@ -55,6 +55,7 @@ extension WorkoutTrackerPresenter {
 
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
+        interactor.prepareToCelebrate(Self.wins)
         // The keyboard going away ends the edit being typed, which then carries to its siblings.
         // Synchronous (`queue: nil`): the notification is posted on the main thread.
         guard keyboardObserver == nil else { return }

@@ -39,6 +39,7 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         .onChange(of: presenter.checklist.isComplete, initial: true) { _, isComplete in
             presenter.onChecklistCompletionChanged(isComplete: isComplete)
         }
+        .task(id: isOpeningDone ? presenter.reachedTargets : []) { await presenter.celebrateTargets() }
         .toolbarTitleDisplayMode(.inlineLarge)
         .onAppear { presenter.onViewAppear(delegate: delegate, isOpeningDone: isOpeningDone) }
         .onChange(of: isOpeningDone) { presenter.onOpeningFinished() }
@@ -144,6 +145,11 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         if presenter.isOffline {
             OfflineNote(text: String(localized: "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back."))
                 .padding(.horizontal, PlateMetrics.padding)
+                .settles(0)
+        }
+        if let part = presenter.goalPart {
+            GoalPartPlate(part: part, detail: presenter.goalPartDetail) { presenter.onGoalPartClosed(part) }
+                .task(id: part) { await presenter.onGoalPartShown(part) }
                 .settles(0)
         }
         sleep

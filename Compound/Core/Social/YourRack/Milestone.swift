@@ -6,7 +6,8 @@
 import Foundation
 
 /// A weight plate for something done often enough. Nothing is stored: each is worked out from the workouts
-/// themselves, so deleting one can take a plate back. There is none for losing weight, on purpose.
+/// themselves, so deleting one can take a plate back. There is none for losing weight, on purpose:
+/// the parts of the way to a goal weight (`GoalPart`) go by, and aren't kept.
 struct Milestone: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
         case workouts, weeks

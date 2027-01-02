@@ -75,7 +75,7 @@ struct PlanExerciseView: View {
                     .buttonStyle(PickStyle(isPicked: isPicked, isWide: true))
                 }
             }
-            .sensoryFeedback(.selection, trigger: presenter.repsLeft)
+            .vibrates(.selection, trigger: presenter.repsLeft)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Stop with this many left")
@@ -103,7 +103,7 @@ struct PlanExerciseView: View {
                             .buttonStyle(PickStyle(isPicked: presenter.scope == scope, isWide: true, isOnCanvas: false))
                     }
                 }
-                .sensoryFeedback(.selection, trigger: presenter.scope)
+                .vibrates(.selection, trigger: presenter.scope)
             }
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {

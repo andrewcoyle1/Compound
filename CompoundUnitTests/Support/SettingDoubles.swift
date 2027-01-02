@@ -19,12 +19,15 @@ class SpySettingInteractor: SpyGlobalInteractor, SettingChangerInteractor {
     var privateUserSettings = PrivateUserSettings()
     var isAuthorised: UNAuthorizationStatus = .authorized
     var refuses = false
+    private(set) var feedbackSwitches = FeedbackSwitches()
     private(set) var saves: [String] = []
 
     private func save(_ name: String) throws {
         if refuses { throw Refused() }
         saves.append(name)
     }
+
+    func setFeedbackSwitches(_ switches: FeedbackSwitches) { feedbackSwitches = switches }
 
     func saveWorkoutSettings(_ settings: WorkoutSettings) async throws {
         try save("workout")

@@ -302,10 +302,11 @@ struct WorkoutTrackerRestFeedbackTests {
 
         #expect(screen.interactor.playedSounds == [.restComplete])
         #expect(screen.interactor.playedHaptics.count == 1)
-        // Not the `.success` a logged set plays, so the two can be told apart.
-        let isWarning: Bool
-        if case .warning? = screen.interactor.playedHaptics.first { isWarning = true } else { isWarning = false }
-        #expect(isWarning)
+        // Its own two taps, and not what a logged set plays, so the two can be told apart.
+        let isOwn: Bool
+        if case .custom? = screen.interactor.playedHaptics.first { isOwn = true } else { isOwn = false }
+        #expect(isOwn)
+        #expect(LittleWin.restOver.taps != LittleWin.setLogged(inARow: 1).taps)
     }
 
     /// The two are separate settings because a gym is a place where one is wanted without the

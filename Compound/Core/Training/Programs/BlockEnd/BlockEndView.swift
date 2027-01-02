@@ -9,11 +9,19 @@ import SwiftUI
 struct BlockEndView: View {
     @State var presenter: BlockEndPresenter
 
+    private static let plate: CGFloat = 160
+
     @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
 
     var body: some View {
         PlanPage(title: presenter.title, subtitle: presenter.dates) {
             if let ended = presenter.ended {
+                PressedPlate(count: ended.block.done, word: String(localized: "workouts"), size: Self.plate)
+                    .spinsToRest(presenter.isNew)
+                    .burstsPlates(presenter.isNew, after: SpinningPlate.length)
+                    .id(presenter.isNew)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
                 if presenter.showsWholePlan {
                     wholePlan(ended)
                 } else {

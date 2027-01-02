@@ -39,7 +39,7 @@ struct PersonPicker: View {
                 .accessibilityAddTraits(picked ? .isSelected : [])
             }
         }
-        .sensoryFeedback(.selection, trigger: users.filter(isPicked).count)
+        .vibrates(.selection, trigger: users.filter(isPicked).count)
     }
 }
 

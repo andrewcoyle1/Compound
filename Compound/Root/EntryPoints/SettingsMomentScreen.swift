@@ -17,6 +17,7 @@ enum SettingsMoment: String, CaseIterable {
     case rest = "STARTSCREEN_SET_REST"
     case units = "STARTSCREEN_SET_UNITS"
     case reminders = "STARTSCREEN_SET_BELL_OFF"
+    case feedback = "STARTSCREEN_SET_FEEDBACK"
     case point = "STARTSCREEN_SET_POINT"
     case alerts = "STARTSCREEN_SET_ALERTS"
     case justNow = "STARTSCREEN_SET_JUST_NOW"
@@ -62,6 +63,8 @@ struct SettingsMomentScreen: View {
             page(.units, sample: sample, router: coreRouter)
         case .reminders:
             page(.reminders, sample: sample, router: coreRouter)
+        case .feedback:
+            page(.feedback, sample: sample, router: coreRouter)
         case .point, .alerts, .justNow, .words, .closest, .all:
             FindSettingView(presenter: find(sample, router: coreRouter), delegate: FindSettingDelegate())
         case .whoSees:
@@ -134,6 +137,7 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
     var foodLogSettings = FoodLogSettings(authorId: "me")
     var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")
     var privateUserSettings = PrivateUserSettings()
+    private(set) var feedbackSwitches = FeedbackSwitches()
     let isAuthorised: UNAuthorizationStatus
     let log: JustNowLog
 
@@ -197,6 +201,7 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
     func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { foodLogSettings = settings }
     func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws { nutritionStrategySettings = settings }
     func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws { change(&privateUserSettings) }
+    func setFeedbackSwitches(_ switches: FeedbackSwitches) { feedbackSwitches = switches }
     func setMealReminders(isEnabled: Bool) async throws { privateUserSettings.pushMealReminders = isEnabled }
     func requestPushAuthorisation() async throws -> Bool { true }
     func coachSetIsOn(_ isOn: Bool) async throws { privateUserSettings.coachEnabled = isOn }

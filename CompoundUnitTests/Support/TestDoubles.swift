@@ -33,6 +33,8 @@ class SpyGlobalInteractor: GlobalInteractor {
     private(set) var trackedEventNames: [String] = []
     private(set) var trackedScreenEventNames: [String] = []
     private(set) var playedHaptics: [HapticOption] = []
+    /// The wins marked, each of which is also a success in `playedHaptics`.
+    private(set) var celebrated: [LittleWin] = []
     /// The parameters each event was last sent with, by event name.
     private(set) var lastParameters: [String: [String: Any]] = [:]
 
@@ -59,6 +61,13 @@ class SpyGlobalInteractor: GlobalInteractor {
     func playHaptic(option: HapticOption) {
         playedHaptics.append(option)
     }
+
+    func celebrate(_ win: LittleWin) {
+        celebrated.append(win)
+        playedHaptics.append(.success)
+    }
+
+    func prepareToCelebrate(_ wins: [LittleWin]) { }
 
     /// Every toast raised, in order — the app-level ones a presenter puts up after its own screen
     /// has gone.

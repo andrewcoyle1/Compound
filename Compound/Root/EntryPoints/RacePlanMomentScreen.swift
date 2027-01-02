@@ -31,6 +31,9 @@ enum RacePlanMoment: String, CaseIterable {
     case noRace = "STARTSCREEN_RACEPLAN_NO_RACE"
     case yearSummary = "STARTSCREEN_RACEPLAN_YEAR_SUMMARY"
     case year = "STARTSCREEN_RACEPLAN_YEAR"
+    case shareBar = "STARTSCREEN_RACEPLAN_SHARE_BAR"
+    case shareRoad = "STARTSCREEN_RACEPLAN_SHARE_ROAD"
+    case shareSports = "STARTSCREEN_RACEPLAN_SHARE_SPORTS"
 }
 
 struct RacePlanMomentScreen: View {
@@ -66,6 +69,11 @@ struct RacePlanMomentScreen: View {
             RacePlanProposalView(presenter: RacePlanProposalPresenter(interactor: interactor, router: core, now: now))
         case .today, .todayDone:
             today(builder, TodayPresenter(interactor: interactor, router: core, now: now))
+        case .shareBar, .shareRoad, .shareSports:
+            if let week = RacePlanSample.lastWeek(in: interactor) {
+                let card: RacePlanShareCard = moment == .shareBar ? .bar : moment == .shareRoad ? .road : .sports
+                RacePlanShareView(presenter: RacePlanSharePresenter(interactor: interactor, router: core, weekId: week.id, card: card))
+            }
         case .training:
             builder.trainingView(delegate: TrainingDelegate(), router: router)
         }
@@ -130,6 +138,8 @@ private enum RacePlanSample {
 
     static func week(in interactor: CoreInteractor) -> RacePlan.Week? { interactor.racePlan?.week(of: today) }
 
+    static func lastWeek(in interactor: CoreInteractor) -> RacePlan.Week? { interactor.racePlan?.week(of: PlanDay.adding(-7, to: today)) }
+
     static func session(for moment: RacePlanMoment, in interactor: CoreInteractor) -> RacePlanSessionDelegate? {
         guard let plan = interactor.racePlan, let week = week(in: interactor) else { return nil }
         func first(_ weeks: [RacePlan.Week], where fits: (PlanSession, PlanWorkout?) -> Bool) -> RacePlanSessionDelegate? {
@@ -152,6 +162,17 @@ private enum RacePlanSample {
     private static func together(_ sessions: [CardioSession], _ act: @escaping @MainActor @Sendable (CardioSession) async -> Void) async {
         let tasks = sessions.map { session in Task { await act(session) } }
         for task in tasks { await task.value }
+    }
+
+    /// Last week's lifts, which the program logs and the plan doesn't.
+    private static func lift(in interactor: CoreInteractor, of plan: RacePlan) async {
+        guard let week = lastWeek(in: interactor) else { return }
+        for planned in week.week.sessions where planned.kind == .lift {
+            guard let start = Date(dayKey: planned.day)?.addingTimeInterval(18 * 3600) else { continue }
+            try? await interactor.saveWorkoutSession(WorkoutSessionModel(
+                authorId: plan.record.userId, name: "Upper", dateCreated: start, endedAt: start.addingTimeInterval(50 * 60), exercises: []
+            ))
+        }
     }
 
     private static func startWithoutRace(for moment: RacePlanMoment, in interactor: CoreInteractor) async {
@@ -189,6 +210,7 @@ private enum RacePlanSample {
         await together(done) { try? await interactor.saveCardioSession($0) }
         // The screens read them once, as they open, and they come back a moment after they are saved.
         for _ in 0..<50 where interactor.cardioSessions.count < done.count { try? await Task.sleep(for: .milliseconds(100)) }
+        if [.shareBar, .shareRoad, .shareSports].contains(moment) { await lift(in: interactor, of: plan) }
         if moment == .eased, let week = week(in: interactor) {
             try? await interactor.changePlanWeek(week) { $0.sore = [PlanSoreSpot(area: .known(.calf), pain: 4, isWorse: false)] }
         }
@@ -203,4 +225,5 @@ private enum RacePlanSample {
 #Preview("Before saving") { RouterView { RacePlanMomentScreen(router: $0, moment: .summary) } }
 #Preview("An eased week") { RouterView { RacePlanMomentScreen(router: $0, moment: .eased) } }
 #Preview("A new plan") { RouterView { RacePlanMomentScreen(router: $0, moment: .proposal) } }
+#Preview("Sharing a week") { RouterView { RacePlanMomentScreen(router: $0, moment: .shareBar) } }
 #Preview("Today") { RouterView { RacePlanMomentScreen(router: $0, moment: .today) } }

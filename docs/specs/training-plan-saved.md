@@ -277,6 +277,12 @@ The boards are on the page "The training plan's screens". What they and this des
 - **A plan without a race** (owner, 2 Jan 2027) has no board. The first step asks for a race or none. With none it asks for the
   sports, and whether to build up or stay. The plan page then opens on this week's hours instead of the weeks to go, and the
   chart has the year's first and last day where the races were. The plan ends, and can be made again, after its 52 weeks.
+- **Sharing a week** (owner, 2 Jan 2027: "Lets add all of them and let the user choose"). A week with something done in it has
+  Share at its top. It opens three cards to swipe between: the sessions as plates on a bar, the plan's weeks up to the race,
+  and the hours by sport. Each is a 1080 by 1350 picture in the appearance the phone is in. They say only what was done, lifts
+  from the program included, and never what was missed, a sore spot, an illness, a target time or a name. The weeks to go are
+  counted from the end of the shared week, so week 12 of 27 has 15, where the plan's page counts this week too and has 16.
+  In race week they say that, and without a race they say the week of the year. The cards are in `Core/Social/ShareCard/`.
 - **Not on a board:** the sheet for one race, what was done and not planned, the offers from Apple Health, no plan yet, and
   a plan that a newer Compound wrote.
 

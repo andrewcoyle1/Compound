@@ -15,8 +15,13 @@ protocol NotificationSettingsInteractor: GlobalInteractor {
     func requestPushAuthorisation() async throws -> Bool
     func updateSocialNotificationPreferences(type: ActivityNotificationModel.ActivityType, isEnabled: Bool) async throws
     func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws
-    func setComeBackReminders(isEnabled: Bool) async throws
     func setMealReminders(isEnabled: Bool) async throws
+    var trainingHabit: TrainingHabit? { get }
+    func setTrainingHabit(_ habit: TrainingHabit?) async throws
+    var weighInReminder: WeighInReminder { get }
+    func setWeighInReminder(_ reminder: WeighInReminder) async
+    var foodReminderAt: Date? { get }
+    func cancelFoodReminder() async
 }
 
 extension CoreInteractor: NotificationSettingsInteractor { }

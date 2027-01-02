@@ -20,6 +20,15 @@ enum DeepLink: Equatable {
     /// opens it — with its comments on top when `openComments` is set.
     case session(id: String, authorId: String, openComments: Bool)
 
+    /// Somebody's profile, from a follow push. Lands on Social, as the next two do.
+    case person(id: String)
+
+    /// Something a friend sent, from a share push.
+    case share(id: String, senderId: String)
+
+    /// A challenge's standings, from a push about it.
+    case challenge(id: String)
+
     /// The notifications screen, from a follow-request push. Lands on Social, which opens it from
     /// its bell.
     case notifications
@@ -118,28 +127,42 @@ enum DeepLink: Equatable {
                 object: nil,
                 userInfo: ["session_id": id, "session_author_id": authorId, "type": openComments ? "comment" : "like"]
             )
+        case .person(let id):
+            NotificationCenter.default.post(name: Constants.openFriendsItem, object: nil, userInfo: ["type": "follow", "actor_id": id])
+        case .share(let id, let senderId):
+            NotificationCenter.default.post(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "share", "share_id": id, "actor_id": senderId]
+            )
+        case .challenge(let id):
+            NotificationCenter.default.post(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "challenge_added", "challenge_id": id]
+            )
         case .notifications:
             NotificationCenter.default.post(name: Constants.openNotifications, object: nil)
         case .join(let code):
             NotificationCenter.default.post(name: Constants.acceptInvite, object: nil, userInfo: ["code": code])
         case .workout, .startWorkout, .startShortWorkout:
-            let url = switch self {
-            case .startWorkout: WidgetSnapshotStore.startURL
-            case .startShortWorkout: WidgetSnapshotStore.shortStartURL
-            default: WidgetSnapshotStore.workoutURL
-            }
             NotificationCenter.default.post(
                 name: Constants.selectTab,
                 object: nil,
-                userInfo: ["deep_link": url.absoluteString]
+                userInfo: ["deep_link": workoutURL.absoluteString]
             )
+        }
+    }
+
+    private var workoutURL: URL {
+        switch self {
+        case .startWorkout: WidgetSnapshotStore.startURL
+        case .startShortWorkout: WidgetSnapshotStore.shortStartURL
+        default: WidgetSnapshotStore.workoutURL
         }
     }
 
     /// The same destinations from a push payload, so a notification tap and a link agree on what
     /// they mean. Reads `deep_link` as a full URL string, then `session_id` with
-    /// `session_author_id` (both non-empty) as a session, then `tab` as a bare name. A
-    /// `follow_request` type opens the notifications screen, where the request is answered.
+    /// `session_author_id` (both non-empty) as a session, then what a follow, a share or a challenge is
+    /// about, then `tab` as a bare name. A `follow_request` type opens the notifications screen, where the
+    /// request is answered.
     init?(pushUserInfo: [AnyHashable: Any]) {
         if let link = pushUserInfo["deep_link"] as? String, let url = URL(string: link) {
             self.init(url: url)
@@ -155,10 +178,28 @@ enum DeepLink: Equatable {
             self = .session(id: id, authorId: authorId, openComments: type == "comment" || type == "mention")
             return
         }
+        if let link = Self.friendsItem(pushUserInfo) {
+            self = link
+            return
+        }
         if let name = (pushUserInfo["tab"] as? String)?.lowercased(), let tab = Tab(name: name) {
             self = .tab(tab)
             return
         }
         return nil
+    }
+
+    /// Nil for a push from before the server sent the ids, which opens its `tab`. So does a nudge: it asks for
+    /// a workout, and that starts on Today.
+    private static func friendsItem(_ payload: [AnyHashable: Any]) -> DeepLink? {
+        func id(_ key: String) -> String? { (payload[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        switch payload["type"] as? String {
+        case "follow", "followAccepted": return id("actor_id").map { .person(id: $0) }
+        case "share":
+            guard let share = id("share_id"), let sender = id("actor_id") else { return nil }
+            return .share(id: share, senderId: sender)
+        case "challenge_complete", "challenge_added": return id("challenge_id").map { .challenge(id: $0) }
+        default: return nil
+        }
     }
 }

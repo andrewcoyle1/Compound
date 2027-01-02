@@ -52,7 +52,10 @@ enum ActivityType implements FirestoreEnum {
 
   /// `challenge_complete`, written by the
   /// `onWorkoutSessionEndedForChallenges` function.
-  challengeComplete('challenge_complete');
+  challengeComplete('challenge_complete'),
+
+  /// `challenge_added`, written by the `onChallengeMembersChanged` function.
+  challengeAdded('challenge_added');
 
   new(this.value);
 

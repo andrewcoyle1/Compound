@@ -106,7 +106,8 @@ struct AccountBoundaryTests {
         let container = preview.container()
         var withdrawn: [String] = []
         let tokens = Tokens()
-        let push = PushManager(tokens: tokens, withdraw: { withdrawn += $0 })
+        var cleared = 0
+        let push = PushManager(tokens: tokens, withdraw: { withdrawn += $0 }, clearDelivered: { cleared += 1 })
         container.register(PushManager.self, service: push)
         let interactor = CoreInteractor(container: container)
         let userId = UserModel.mock.userId
@@ -117,7 +118,9 @@ struct AccountBoundaryTests {
 
         try await interactor.signOut()
 
-        #expect(Set(withdrawn).isSuperset(of: PushManager.comeBackReminderIDs + PushManager.mealReminderIDs + [RestOverNotification.id]))
+        #expect(Set(withdrawn).isSuperset(of: LocalReminder.allIds + [RestOverNotification.id, IdleWorkoutReminder.notificationId]))
+        // Nor does it leave one on the Lock Screen, or a number on the icon.
+        #expect(cleared == 1)
         // The next account waits for the old address to go, and gets its own.
         #expect(await push.currentToken() == "token-1")
         #expect(push.savedToken == nil)

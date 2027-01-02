@@ -77,7 +77,7 @@ private struct CardDots: UIViewRepresentable {
 
         @objc func onChange(_ control: UIPageControl) {
             guard dots.cards.indices.contains(control.currentPage) else { return }
-            withAnimation { dots.card = dots.cards[control.currentPage] }
+            withReducedMotionAnimation(.standard) { dots.card = dots.cards[control.currentPage] }
         }
     }
 }

@@ -10,9 +10,9 @@ import Foundation
 
 enum SleepAnswer: Codable, Equatable, Sendable {
     /// Asked on that day, and not answered.
-    case asked(on: Date)
-    case yes(on: Date)
-    case no
+    case asked(day: Date)
+    case yes(day: Date)
+    case declined
 }
 
 extension ReminderStore {

@@ -26,13 +26,24 @@ private struct Fixture: Decodable {
         let usual: Double?
     }
     struct Span: Decodable {
-        let from: Double
-        let to: Double
+        let start: Double
+        let end: Double
+
+        enum CodingKeys: String, CodingKey {
+            case start = "from"
+            case end = "to"
+        }
     }
     struct Spans: Decodable {
         let spans: [Span]
-        let from: Double
-        let to: Double
+        let start: Double
+        let end: Double
+
+        enum CodingKeys: String, CodingKey {
+            case spans
+            case start = "from"
+            case end = "to"
+        }
     }
 
     let shortNight: [Case<Nights, Finding>]
@@ -67,8 +78,8 @@ struct ShortNightParityTests {
     @Test("Each minute asleep counts once, as in the shared maths")
     func minutesAsleep() throws {
         for item in try fixture().minutesAsleep {
-            let spans = item.input.spans.map { ShortNight.Span(from: $0.from, to: $0.to) }
-            #expect(ShortNight.minutesAsleep(spans, from: item.input.from, to: item.input.to) == item.expected, "\(item.name)")
+            let spans = item.input.spans.map { ShortNight.Span(start: $0.start, end: $0.end) }
+            #expect(ShortNight.minutesAsleep(spans, from: item.input.start, to: item.input.end) == item.expected, "\(item.name)")
         }
     }
 }
@@ -128,11 +139,11 @@ struct ShortNightReadingTests {
         let defaults = try #require(UserDefaults(suiteName: "ShortNightTests.\(UUID().uuidString)"))
         let store = ReminderStore(userId: "me", defaults: defaults)
         #expect(store.sleepAnswer == nil)
-        store.sleepAnswer = .yes(on: date(20, 8))
-        #expect(store.sleepAnswer == .yes(on: date(20, 8)))
+        store.sleepAnswer = .yes(day: date(20, 8))
+        #expect(store.sleepAnswer == .yes(day: date(20, 8)))
         #expect(ReminderStore(userId: "someone else", defaults: defaults).sleepAnswer == nil)
-        store.sleepAnswer = .no
-        #expect(store.sleepAnswer == .no)
+        store.sleepAnswer = .declined
+        #expect(store.sleepAnswer == .declined)
     }
 
     #if canImport(HealthKit)

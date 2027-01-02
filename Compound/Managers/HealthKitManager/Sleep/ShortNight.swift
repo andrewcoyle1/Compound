@@ -26,8 +26,8 @@ enum ShortNight {
 
     /// A stretch asleep, in minutes on any one clock.
     struct Span: Equatable {
-        let from: Double
-        let to: Double
+        let start: Double
+        let end: Double
     }
 
     struct PastNight: Equatable {
@@ -42,18 +42,18 @@ enum ShortNight {
         var usual: Double?
     }
 
-    /// The minutes asleep between `from` and `to`. A phone and a watch may both hold a night, so each minute
+    /// The minutes asleep between `start` and `finish`. A phone and a watch may both hold a night, so each minute
     /// counts once.
-    static func minutesAsleep(_ spans: [Span], from: Double, to: Double) -> Double {
+    static func minutesAsleep(_ spans: [Span], from start: Double, to finish: Double) -> Double {
         let inside = spans
-            .map { Span(from: max($0.from, from), to: min($0.to, to)) }
-            .filter { $0.to > $0.from }
-            .sorted { $0.from < $1.from }
+            .map { Span(start: max($0.start, start), end: min($0.end, finish)) }
+            .filter { $0.end > $0.start }
+            .sorted { $0.start < $1.start }
         var total = 0.0
-        var end = from
+        var counted = start
         for span in inside {
-            total += max(0, span.to - max(span.from, end))
-            end = max(end, span.to)
+            total += max(0, span.end - max(span.start, counted))
+            counted = max(counted, span.end)
         }
         return total
     }
@@ -83,10 +83,10 @@ struct ShortNightReading: Equatable, Sendable {
     /// Nil unless the night that ended on `now`'s day was short.
     static func make(asleep: [DateInterval], now: Date, calendar: Calendar = .current) -> ShortNightReading? {
         let today = calendar.startOfDay(for: now)
-        let spans = asleep.map { ShortNight.Span(from: minutes($0.start), to: minutes($0.end)) }
+        let spans = asleep.map { ShortNight.Span(start: minutes($0.start), end: minutes($0.end)) }
         func minutesAsleep(nightsBefore: Int) -> Double {
-            guard let night = night(before: nightsBefore, today: today, calendar: calendar) else { return 0 }
-            return ShortNight.minutesAsleep(spans, from: minutes(night.start), to: minutes(night.end))
+            guard let span = night(before: nightsBefore, today: today, calendar: calendar) else { return 0 }
+            return ShortNight.minutesAsleep(spans, from: minutes(span.start), to: minutes(span.end))
         }
         let lastNight = minutesAsleep(nightsBefore: 0)
         let past = (1...ShortNight.Constants.windowNights).map {

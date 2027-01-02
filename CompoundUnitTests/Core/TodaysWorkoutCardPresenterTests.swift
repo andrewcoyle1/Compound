@@ -320,9 +320,9 @@ struct TodaysWorkoutCardPresenterTests {
             return
         }
 
-        screen.interactor.sleepAnswer = .no
+        screen.interactor.sleepAnswer = .declined
         presenter.onShorterConfirmed { }
-        #expect(screen.interactor.sleepAnswer == .no)
+        #expect(screen.interactor.sleepAnswer == .declined)
     }
 
     @Test("A short night is said over a workout that waits, and changes nothing in it")
@@ -343,7 +343,7 @@ struct TodaysWorkoutCardPresenterTests {
         presenter.onShortNightPressed(.mock)
         screen.router.stopTelling?()
         #expect(screen.router.shown.last == "shortNight")
-        #expect(screen.interactor.sleepAnswer == .no)
+        #expect(screen.interactor.sleepAnswer == .declined)
     }
 
     @Test("A lighter day takes its share of the usual time, and isn't part of it")

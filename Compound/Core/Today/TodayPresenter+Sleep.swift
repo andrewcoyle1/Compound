@@ -28,7 +28,7 @@ extension TodayPresenter {
         do {
             // Apple Health doesn't say what was picked on its sheet, so neither do we.
             try await interactor.requestSleep()
-            interactor.answerAboutSleep(.yes(on: now()))
+            interactor.answerAboutSleep(.yes(day: now()))
             await interactor.readLastNight(now: now())
         } catch {
             router.showSimpleAlert(
@@ -37,5 +37,5 @@ extension TodayPresenter {
         }
     }
 
-    func onNoSleepPressed() { interactor.answerAboutSleep(.no) }
+    func onNoSleepPressed() { interactor.answerAboutSleep(.declined) }
 }

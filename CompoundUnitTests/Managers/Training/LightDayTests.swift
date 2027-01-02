@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct LightDayTests {
 
-    private static let now = Date(timeIntervalSince1970: 1_798_891_200)
+    private nonisolated static let now = Date(timeIntervalSince1970: 1_798_891_200)
 
     private func block(_ deload: DeloadType) -> Mesocycle {
         Mesocycle(

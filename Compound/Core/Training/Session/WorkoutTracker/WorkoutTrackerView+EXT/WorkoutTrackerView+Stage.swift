@@ -176,6 +176,10 @@ extension WorkoutTrackerView {
             // Each set has its own rulers, which start on its figures.
             .id(item.set.id)
             .transition(.opacity)
+            if let note = presenter.warmNote {
+                ReasonPlate(symbol: Symbol.warmup, title: note.title, detail: note.outcome)
+                    .padding(.top, Spacing.s)
+            }
             if let weight = presenter.unloadable {
                 UnloadableCard(
                     weight: weight,

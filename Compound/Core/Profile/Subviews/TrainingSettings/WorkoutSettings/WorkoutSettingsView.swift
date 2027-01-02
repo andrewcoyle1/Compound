@@ -48,7 +48,7 @@ struct WorkoutSettingsView: View {
                 SwitchPlate(title: String(localized: "Propagate Changes"), detail: String(localized: "an edit goes to the sets like it"), isOn: $presenter.propagateChanges)
                 SwitchPlate(title: String(localized: "Effort (RPE)"), detail: String(localized: "how hard each set was"), isOn: $presenter.rirTracking)
                 SwitchPlate(title: String(localized: "Exercise Auto-Next"), detail: String(localized: "move on when the rest ends"), isOn: $presenter.exerciseAutoNext)
-                SwitchPlate(title: String(localized: "Add Smart Warm-Ups"), detail: String(localized: "by the weight and how fresh you are"), isOn: $presenter.addSmartWarmUps)
+                SwitchPlate(title: String(localized: "Add Smart Warm-Ups"), detail: String(localized: "by the weight and what’s already warm"), isOn: $presenter.addSmartWarmUps)
                 SwitchPlate(title: String(localized: "Set Plan"), detail: String(localized: "drops, mini-sets and failure targets"), isOn: $presenter.setPlanning)
             }
         }

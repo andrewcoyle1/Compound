@@ -78,6 +78,7 @@ struct AddSetSheet: View {
 /// "…": everything else, for the exercise and for the workout.
 struct MoreSheet: View {
     enum Choice {
+        case addSet
         case swap
         case doLater
         case superset
@@ -134,13 +135,13 @@ struct MoreSheet: View {
     }
 
     private static let titles: [Choice: LocalizedStringKey] = [
-        .swap: "Swap", .doLater: "Do Later", .superset: "Superset", .plates: "Plates", .equipment: "Equipment", .note: "Note",
+        .addSet: "Add a Set", .swap: "Swap", .doLater: "Do Later", .superset: "Superset", .plates: "Plates", .equipment: "Equipment", .note: "Note",
         .targets: "Targets", .rest: "Rest", .units: "Units", .video: "Video", .exerciseSettings: "Settings", .pause: "Pause",
         .gym: "Gym", .workoutNote: "Note", .workoutSettings: "Settings", .finish: "Finish", .discard: "Discard"
     ]
 
     private static let symbols: [Choice: String] = [
-        .swap: Symbol.swap, .doLater: Symbol.doLater, .superset: Symbol.superset, .plates: Symbol.plateCalculator,
+        .addSet: Symbol.add, .swap: Symbol.swap, .doLater: Symbol.doLater, .superset: Symbol.superset, .plates: Symbol.plateCalculator,
         .equipment: Symbol.equipment, .note: Symbol.note, .targets: Symbol.goal, .rest: Symbol.rest, .units: Symbol.scaleWeight,
         .video: Symbol.video, .exerciseSettings: Symbol.settings, .pause: Symbol.pause, .gym: Symbol.gym, .workoutNote: Symbol.note,
         .workoutSettings: Symbol.settings, .finish: Symbol.finish, .discard: Symbol.delete

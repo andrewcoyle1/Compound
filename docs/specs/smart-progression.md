@@ -282,7 +282,9 @@ Each is shown to the user through a `MethodInfo` (`MethodInfo+Training.swift`) w
   2: 50/75 %; 3: 45/65/82 %; 4+: 45/60/75/85/90 %. Reps taper by load: ≤ 50 % → 8, ≤ 70 % → 5,
   ≤ 85 % → 3, above → 2 (weight/reps mode; bodyweight keeps the working reps). Without a plan
   count, warm-ups that round onto the working weight or the previous warm-up are dropped
-  (Ribeiro 2020, 2021).
+  (Ribeiro 2020, 2021). Once every main muscle has had a working set earlier in the workout, only the
+  heaviest stay: 1, or 2 for ≤ 6 reps, and none for isolation/core (`WarmMuscles`; Compound's own
+  choice). How the workout follows it: [warm-ups.md](swiftui/warm-ups.md).
 - **Rest defaults** (`RestDurationRules.defaultSeconds`): with no plan, exercise or type time
   set, compound sets of ≤ 6 reps rest 180 s, other compound 120 s, isolation 90 s, core 60 s;
   an untyped exercise keeps `defaultRestDurationSeconds` (ACSM 2009; Singer 2024).

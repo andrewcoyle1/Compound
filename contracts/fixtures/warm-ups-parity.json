@@ -1,0 +1,467 @@
+{
+ "warmedBy": [
+  {
+   "name": "nothing before",
+   "input": {
+    "mainMuscles": [
+     "chest"
+    ],
+    "earlier": []
+   },
+   "expected": []
+  },
+  {
+   "name": "the main muscle was worked",
+   "input": {
+    "mainMuscles": [
+     "chest"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": [
+    "Bench Press"
+   ]
+  },
+  {
+   "name": "a muscle that only helped is not listed, so it is cold",
+   "input": {
+    "mainMuscles": [
+     "frontDelts"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": []
+  },
+  {
+   "name": "nothing logged or to come there",
+   "input": {
+    "mainMuscles": [
+     "chest"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": false
+     }
+    ]
+   },
+   "expected": []
+  },
+  {
+   "name": "one of two main muscles is cold",
+   "input": {
+    "mainMuscles": [
+     "chest",
+     "triceps"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": []
+  },
+  {
+   "name": "two exercises between them",
+   "input": {
+    "mainMuscles": [
+     "chest",
+     "triceps"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     },
+     {
+      "name": "Pushdown",
+      "mainMuscles": [
+       "triceps"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": [
+    "Bench Press",
+    "Pushdown"
+   ]
+  },
+  {
+   "name": "only those that share a muscle",
+   "input": {
+    "mainMuscles": [
+     "chest"
+    ],
+    "earlier": [
+     {
+      "name": "Row",
+      "mainMuscles": [
+       "upperBack"
+      ],
+      "hasWorkingSet": true
+     },
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": [
+    "Bench Press"
+   ]
+  },
+  {
+   "name": "each one that did, in order",
+   "input": {
+    "mainMuscles": [
+     "chest"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     },
+     {
+      "name": "Dip",
+      "mainMuscles": [
+       "chest",
+       "triceps"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": [
+    "Bench Press",
+    "Dip"
+   ]
+  },
+  {
+   "name": "the same one twice is said once",
+   "input": {
+    "mainMuscles": [
+     "chest"
+    ],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     },
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": [
+    "Bench Press"
+   ]
+  },
+  {
+   "name": "no main muscle known",
+   "input": {
+    "mainMuscles": [],
+    "earlier": [
+     {
+      "name": "Bench Press",
+      "mainMuscles": [
+       "chest"
+      ],
+      "hasWorkingSet": true
+     }
+    ]
+   },
+   "expected": []
+  }
+ ],
+ "warmUps": [
+  {
+   "name": "cold, heavy",
+   "input": {
+    "workingWeightKg": 100,
+    "workingReps": 5,
+    "exerciseType": "compoundUpper",
+    "isWarm": false,
+    "count": null
+   },
+   "expected": [
+    [
+     45,
+     8
+    ],
+    [
+     65,
+     5
+    ],
+    [
+     82,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, heavy: the heaviest two",
+   "input": {
+    "workingWeightKg": 100,
+    "workingReps": 5,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     65,
+     5
+    ],
+    [
+     82,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, six reps",
+   "input": {
+    "workingWeightKg": 100,
+    "workingReps": 6,
+    "exerciseType": "compoundLower",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     65,
+     5
+    ],
+    [
+     82,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "cold, eight reps",
+   "input": {
+    "workingWeightKg": 80,
+    "workingReps": 8,
+    "exerciseType": "compoundUpper",
+    "isWarm": false,
+    "count": null
+   },
+   "expected": [
+    [
+     40,
+     8
+    ],
+    [
+     60,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, eight reps: the heaviest one",
+   "input": {
+    "workingWeightKg": 80,
+    "workingReps": 8,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     60,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, fifteen reps: its only one stays",
+   "input": {
+    "workingWeightKg": 40,
+    "workingReps": 15,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     24,
+     5
+    ]
+   ]
+  },
+  {
+   "name": "cold isolation",
+   "input": {
+    "workingWeightKg": 20,
+    "workingReps": 12,
+    "exerciseType": "isolationUpper",
+    "isWarm": false,
+    "count": null
+   },
+   "expected": [
+    [
+     12,
+     5
+    ]
+   ]
+  },
+  {
+   "name": "warm isolation: none",
+   "input": {
+    "workingWeightKg": 20,
+    "workingReps": 12,
+    "exerciseType": "isolationUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": []
+  },
+  {
+   "name": "warm core: none",
+   "input": {
+    "workingWeightKg": 20,
+    "workingReps": 12,
+    "exerciseType": "core",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": []
+  },
+  {
+   "name": "warm, no type",
+   "input": {
+    "workingWeightKg": 80,
+    "workingReps": 8,
+    "exerciseType": null,
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     60,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, a planned count wins",
+   "input": {
+    "workingWeightKg": 80,
+    "workingReps": 8,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": 3
+   },
+   "expected": [
+    [
+     36,
+     8
+    ],
+    [
+     52,
+     5
+    ],
+    [
+     65.6,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, a planned count of none",
+   "input": {
+    "workingWeightKg": 80,
+    "workingReps": 8,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": 0
+   },
+   "expected": []
+  },
+  {
+   "name": "warm, no reps known",
+   "input": {
+    "workingWeightKg": 80,
+    "workingReps": null,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     60,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, no weight yet",
+   "input": {
+    "workingWeightKg": null,
+    "workingReps": 8,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": [
+    [
+     null,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "warm, at body weight",
+   "input": {
+    "workingWeightKg": 0,
+    "workingReps": 8,
+    "exerciseType": "compoundUpper",
+    "isWarm": true,
+    "count": null
+   },
+   "expected": []
+  }
+ ]
+}

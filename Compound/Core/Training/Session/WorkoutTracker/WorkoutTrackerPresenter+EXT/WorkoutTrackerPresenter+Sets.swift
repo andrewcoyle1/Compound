@@ -31,36 +31,6 @@ extension WorkoutTrackerPresenter {
         interactor.playHaptic(option: .selection)
     }
 
-    /// One warm-up before the working sets, at the weight and reps the app's own warm-ups use.
-    func onAddWarmupPressed() {
-        guard var exercise = currentExercise, let userId = interactor.currentUser?.userId else { return }
-        let working = exercise.sets.first { !$0.isWarmup && $0.completedAt == nil } ?? exercise.workingSets.first
-        guard var warmup = WorkoutSessionModel.generateWarmupSets(
-            trackingMode: exercise.trackingMode,
-            authorId: userId,
-            workingWeightKg: working?.weightKg,
-            workingReps: working?.reps,
-            setTargets: exercise.setTargets,
-            exercise: exercise.libraryModel(in: interactor.allExercises),
-            gymProfile: interactor.workoutGymProfile,
-            weightUnit: units(for: exercise).weightUnit,
-            resistanceEquipment: exercise.activeVariation?.resistanceEquipment,
-            count: 1
-        ).first else { return }
-        warmup.machineBaseKg = working?.machineBaseKg
-        warmup.level = WorkoutSetModel.warmupLevel(before: working?.level)
-        let position = exercise.sets.lastIndex { $0.isWarmup }.map { $0 + 1 } ?? 0
-        exercise.sets.insert(warmup, at: position)
-        for index in exercise.sets.indices { exercise.sets[index].index = index + 1 }
-        replaceExercise(exercise)
-        interactor.playHaptic(option: .selection)
-    }
-
-    var canAddWarmup: Bool {
-        guard let mode = currentExercise?.trackingMode else { return false }
-        return mode == .weightReps || mode == .repsOnly
-    }
-
     /// Ends a run of mini-sets: those not done go.
     func onLastMiniPressed() {
         guard let next = nextSet, let parentId = next.set.parentSetId else { return }

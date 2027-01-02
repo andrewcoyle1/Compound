@@ -252,14 +252,14 @@ extension Citation {
     /// R90
     static let ribeiro2020 = Citation(
         reportNumber: 90,
-        reference: "Ribeiro B, et al. (2020). [Specific warm-up load and squat/bench press velocity; title to confirm]. Int J Environ Res Public Health 17(18):6882.",
+        reference: "Ribeiro B, Pereira A, Neves PP, et al. (2020). The role of specific warm-up during bench press and squat exercises: a novel approach. Int J Environ Res Public Health 17(18):6882.",
         doi: "10.3390/ijerph17186882"
     )
 
     /// R91
     static let ribeiro2021 = Citation(
         reportNumber: 91,
-        reference: "Ribeiro B, et al. (2021). [Specific warm-up and first-set velocity; title to confirm]. J Mens Health 17(4):226–233.",
+        reference: "Ribeiro B, et al. (2021). Specific warm-up enhances movement velocity during bench press and squat resistance training. J Mens Health 17(4):226–233.",
         doi: "10.31083/jomh.2021.069"
     )
 

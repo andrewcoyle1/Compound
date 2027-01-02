@@ -233,7 +233,8 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
                 gymProfile: gymProfile,
                 weightUnit: weightUnit,
                 resistanceEquipment: refs,
-                count: exerciseModel.warmupSetCount
+                count: exerciseModel.warmupSetCount,
+                isWarm: !Self.warmedBy(exerciseModel, earlier: template.exercises[..<idx]).isEmpty
             )
             
             for index in warmupSets.indices { warmupSets[index].level = WorkoutSetModel.warmupLevel(before: firstWorkingSet?.level) }
@@ -274,6 +275,15 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
                 levels: SessionLoadChoice.levels(refs: refs, gym: gymProfile)
             )
         }
+    }
+
+    /// The exercises of a plan that have warmed `exercise` by the time it starts. A superset's warm-ups all come
+    /// before its first round, so its partners don't count.
+    private static func warmedBy(_ exercise: WorkoutTemplateExercise, earlier: ArraySlice<WorkoutTemplateExercise>) -> [String] {
+        let group = exercise.supersetGroupId
+        return WarmMuscles.warmedBy(exercise.exercise.mainMuscles, earlier: earlier
+            .filter { group == nil || $0.supersetGroupId != group }
+            .map { WarmMuscles.Earlier(name: $0.exercise.name, mainMuscles: $0.exercise.mainMuscles, hasWorkingSet: true) })
     }
 
     /// Whether two variations are lifted with the same kind of load (`LoadKind`). Either side

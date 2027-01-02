@@ -14,6 +14,7 @@ extension WorkoutTrackerView {
     func sheetContent(_ sheet: TrackerStage.Sheet) -> some View {
         switch sheet {
         case .add: addSheet
+        case .warmUp: warmupSheet
         case .more: moreSheet
         case .finish:
             FinishSheet(
@@ -66,11 +67,27 @@ extension WorkoutTrackerView {
         }
     }
 
+    @ViewBuilder
+    private var warmupSheet: some View {
+        if let content = presenter.warmupSheet {
+            WarmupSheet(
+                content: content,
+                onPick: presenter.onWarmupPicked,
+                onChange: presenter.onWarmupChangePressed,
+                onStep: presenter.onWarmupStepped,
+                onAdd: { close { presenter.onAddWarmupsPressed() } },
+                onEmpty: { close { presenter.onEmptyWarmupPressed() } },
+                onPickWeight: { close { presenter.onPickWarmupWeightPressed() } },
+                onClose: { close() }
+            )
+        }
+    }
+
     private func add(_ choice: AddSetSheet.Choice, to exerciseId: String, extended: StageSet?, next: StageSet?) {
         guard let exercise = binding(for: exerciseId) else { return }
         switch choice {
         case .set: presenter.onAddSetPressed()
-        case .warmup: presenter.onAddWarmupPressed()
+        case .warmup: presenter.onWarmupPressed()
         case .drop: if let extended { setActions.addSubSet(.drop, to: extended.set.id, exercise: exercise) }
         case .mini: if let extended { setActions.addSubSet(.mini, to: extended.set.id, exercise: exercise) }
         case .toFailure: if let next { setKind(next.set.kind == .amrap ? .standard : .amrap, of: next) }
@@ -101,6 +118,8 @@ extension WorkoutTrackerView {
         let units = presenter.units(for: exercise)
         let rest = presenter.following?.rest
         var tiles = [MoreSheet.Tile(choice: .swap)]
+        // The largest text has no row of sets, and no + at the end of it.
+        if dynamicTypeSize.isAccessibilitySize { tiles.insert(MoreSheet.Tile(choice: .addSet), at: 0) }
         if presenter.canDoLater(exercise) { tiles.append(MoreSheet.Tile(choice: .doLater)) }
         tiles.append(MoreSheet.Tile(choice: .superset))
         if presenter.figureSet.flatMap(presenter.loading)?.isPlates == true { tiles.append(MoreSheet.Tile(choice: .plates)) }
@@ -149,6 +168,7 @@ extension WorkoutTrackerView {
 
     private func perform(_ choice: MoreSheet.Choice, on current: WorkoutExerciseModel, _ exercise: Binding<WorkoutExerciseModel>) {
         switch choice {
+        case .addSet: presenter.stage.sheet = .add
         case .swap: presenter.stage.sheet = .swap
         case .doLater: presenter.onDoLaterPressed(current.id)
         case .superset:

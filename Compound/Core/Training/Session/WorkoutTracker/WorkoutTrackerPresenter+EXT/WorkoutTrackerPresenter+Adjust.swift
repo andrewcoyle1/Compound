@@ -30,7 +30,7 @@ extension WorkoutTrackerPresenter {
         return setRulers(for: item).all(lastTime: lastTime(for: item))
     }
 
-    private func setRulers(for item: StageSet) -> SetRulers {
+    func setRulers(for item: StageSet) -> SetRulers {
         let units = units(for: item.exercise)
         return SetRulers(
             set: item.set,
@@ -58,11 +58,8 @@ extension WorkoutTrackerPresenter {
 
     /// One mark up or down, for the largest text, which has buttons in place of the ruler.
     func onStepPressed(_ ruler: StageRuler, by marks: Int) {
-        // With nothing yet, the first tap picks the lightest there is, or last time's.
-        let start = ruler.value ?? ruler.lastTime ?? ruler.scale.range.lowerBound
-        let next = ruler.value == nil ? start : ruler.scale.value(at: ruler.scale.mark(for: start) + marks)
         interactor.playHaptic(option: .selection)
-        setFigure(ruler.metric, to: next)
+        setFigure(ruler.metric, to: ruler.stepped(by: marks))
     }
 
     /// A tap on "last time 60".

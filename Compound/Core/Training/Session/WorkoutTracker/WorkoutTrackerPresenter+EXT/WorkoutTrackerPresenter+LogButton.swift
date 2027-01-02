@@ -80,10 +80,14 @@ extension WorkoutTrackerPresenter {
     /// A weighted set with no weight, on an exercise never done before: there is nothing to log yet.
     /// Bands are a load of their own, and a movement that lifts the body can go without.
     var needsWeight: Bool {
-        guard case .log? = primarySlot, let next = nextSet, next.exercise.trackingMode == .weightReps,
-              next.set.weightKg == nil, next.set.level == nil, next.set.bands?.isEmpty != false else { return false }
-        return next.exercise.libraryModel(in: interactor.allExercises)?.isBodyweight != true
-            && weightStep(for: next.exercise).kind != .bands
+        guard case .log? = primarySlot, let next = nextSet else { return false }
+        return lacksWeight(next.set, in: next.exercise)
+    }
+
+    func lacksWeight(_ set: WorkoutSetModel, in exercise: WorkoutExerciseModel) -> Bool {
+        guard exercise.trackingMode == .weightReps, set.weightKg == nil, set.level == nil, set.bands?.isEmpty != false else { return false }
+        return exercise.libraryModel(in: interactor.allExercises)?.isBodyweight != true
+            && weightStep(for: exercise).kind != .bands
     }
 
     var isPrimarySlotEnabled: Bool { stage.fixing != nil || !needsWeight }

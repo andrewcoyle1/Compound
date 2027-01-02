@@ -34,6 +34,14 @@ enum TrackerMoment: String, CaseIterable {
     case swapSheet = "STARTSCREEN_TRACKER_SWAP_SHEET"
     case moveSheet = "STARTSCREEN_TRACKER_MOVE_SHEET"
     case deleted = "STARTSCREEN_TRACKER_DELETED"
+    case warmupSheet = "STARTSCREEN_TRACKER_WARM_UP_SHEET"
+    case warmupChange = "STARTSCREEN_TRACKER_WARM_UP_CHANGE"
+    case warmupWarm = "STARTSCREEN_TRACKER_WARM_UP_WARM"
+    case warmupNoWeight = "STARTSCREEN_TRACKER_WARM_UP_NO_WEIGHT"
+    case warmNote = "STARTSCREEN_TRACKER_WARM_NOTE"
+
+    /// Two presses in a row, so that the second starts warm.
+    var isAboutWarmups: Bool { [.warmupSheet, .warmupChange, .warmupWarm, .warmupNoWeight, .warmNote].contains(self) }
 }
 
 struct TrackerMomentScreen: View {
@@ -58,9 +66,9 @@ struct TrackerMomentScreen: View {
 
     private func start() async {
         let interactor = builder.interactor
-        try? await interactor.startWorkout(for: .mock, in: nil)
+        try? await interactor.startWorkout(for: moment.isAboutWarmups ? Self.presses : .mock, in: nil)
         if var session = interactor.activeSession, !session.exercises.isEmpty {
-            lay(out: &session)
+            if moment.isAboutWarmups { layPresses(out: &session) } else { lay(out: &session) }
             try? interactor.updateActiveSession(session)
         }
         guard let tracker = try? WorkoutTrackerPresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder))
@@ -120,6 +128,33 @@ struct TrackerMomentScreen: View {
         }
     }
 
+    private static var presses: WorkoutTemplateModel {
+        var template = WorkoutTemplateModel.mock
+        template.exercises = ["system-barbell-bench-press", "system-barbell-incline-bench-press"]
+            .compactMap(PrebuiltSeedData.exercise(id:))
+            .map { WorkoutTemplateExercise(exercise: $0, setRestTimers: false) }
+        return template
+    }
+
+    private func layPresses(out session: inout WorkoutSessionModel) {
+        let isSecond = moment == .warmupWarm || moment == .warmNote
+        let figures: [(weight: Double, reps: Int)] = [(100, 5), (70, 8)]
+        for index in session.exercises.indices {
+            let figure = figures[min(index, 1)]
+            session.exercises[index].sets = (1...3).map {
+                WorkoutSetModel(
+                    id: "p\(index)\($0)", authorId: session.authorId, index: $0, reps: figure.reps,
+                    weightKg: moment == .warmupNoWeight ? nil : figure.weight, isWarmup: false,
+                    completedAt: isSecond && index == 0 ? Date().addingTimeInterval(-600) : nil, dateCreated: .now
+                )
+            }
+        }
+        guard moment == .warmNote, session.exercises.count > 1 else { return }
+        session.exercises[1].insertWarmup(WorkoutSetModel(
+            id: "pw", authorId: session.authorId, index: 1, reps: 3, weightKg: 52.5, isWarmup: true, dateCreated: .now
+        ))
+    }
+
     private func finish(_ session: inout WorkoutSessionModel, at date: Date) {
         for index in session.exercises.indices {
             for set in session.exercises[index].sets.indices where session.exercises[index].sets[set].completedAt == nil {
@@ -153,6 +188,17 @@ struct TrackerMomentScreen: View {
         case .paused: tracker.onPauseResumePressed()
         case .list: tracker.onNamePressed()
         case .deleted: tracker.workoutSession.exercises[0].sets.removeLast()
+        case .warmupSheet, .warmupWarm, .warmupNoWeight: tracker.onWarmupPressed()
+        case .warmupChange:
+            tracker.onWarmupPressed()
+            tracker.warmupSheet?.rows.dropFirst().first.map { tracker.onWarmupChangePressed($0.id) }
+        case .warmNote:
+            // This plan isn't saved, so the warm-ups aren't known for the app's own.
+            tracker.currentExercise.map {
+                tracker.autoWarmups = [$0.id: AutoWarmups(
+                    warmedBy: tracker.warmedBy($0), sets: $0.warmups.map(AutoWarmups.Mark.init), fullCount: 2
+                )]
+            }
         default: break
         }
         tracker.stage.sheet = sheet(at: moment)
@@ -161,6 +207,7 @@ struct TrackerMomentScreen: View {
     private func sheet(at moment: TrackerMoment) -> TrackerStage.Sheet? {
         switch moment {
         case .addSheet: .add
+        case .warmupSheet, .warmupChange, .warmupWarm, .warmupNoWeight: .warmUp
         case .moreSheet: .more
         case .finishSheet: .finish
         case .stillTraining: .stillTraining(lastSet: Date().addingTimeInterval(-4_200))

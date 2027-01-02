@@ -154,6 +154,12 @@ private enum RacePlanSample {
         for task in tasks { await task.value }
     }
 
+    private static func startWithoutRace(for moment: RacePlanMoment, in interactor: CoreInteractor) async {
+        guard moment == .year else { return }
+        try? await interactor.startRacePlan(.mockWithoutRace, on: today, because: .answers)
+        for _ in 0..<50 where interactor.racePlan?.isForRace != false { try? await Task.sleep(for: .milliseconds(100)) }
+    }
+
     static func make(for moment: RacePlanMoment) async -> CoreInteractor {
         let interactor = CoreInteractor(container: DevPreview.shared.container())
         // Signing the sample in takes a moment.
@@ -166,10 +172,7 @@ private enum RacePlanSample {
             try? await interactor.endRacePlan(as: .abandoned, on: today)
             return interactor
         }
-        if moment == .year {
-            try? await interactor.startRacePlan(.mockWithoutRace, on: today, because: .answers)
-            for _ in 0..<50 where interactor.racePlan?.isForRace != false { try? await Task.sleep(for: .milliseconds(100)) }
-        }
+        await startWithoutRace(for: moment, in: interactor)
         guard let plan = interactor.racePlan else { return interactor }
         let isBehind = moment == .proposal
         var done: [CardioSession] = []

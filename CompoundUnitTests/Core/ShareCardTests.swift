@@ -158,6 +158,16 @@ struct ShareCardTests {
         #expect(try pixel(of: image, atX: image.width - 3, atY: image.height - 3) == first)
     }
 
+    @Test("The weekly review has the workout card's soft orange")
+    func testTheWeeklyReviewHasTheSameGround() throws {
+        let card = content(session(sets: [set(reps: 5, weightKg: 100)]))
+        let workout = try #require(ShareCardRenderer.render(card, avatar: nil, format: .story)?.cgImage)
+        let review = WeeklyReview.build(sessions: [], measurements: [], meals: [], week: start, userId: "me")
+        let weekly = try #require(WeeklyReviewShareCardView.render(review)?.cgImage)
+        #expect(try pixel(of: weekly, atX: 2, atY: 2) == pixel(of: workout, atX: 2, atY: 2))
+        #expect(try pixel(of: weekly, atX: weekly.width - 3, atY: weekly.height - 3) == pixel(of: workout, atX: 2, atY: 2))
+    }
+
     private func pixel(of image: CGImage, atX left: Int, atY top: Int) throws -> [UInt8] {
         let corner = try #require(image.cropping(to: CGRect(x: left, y: top, width: 1, height: 1)))
         var pixel = [UInt8](repeating: 0, count: 4)

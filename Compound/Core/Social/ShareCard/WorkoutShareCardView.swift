@@ -104,10 +104,10 @@ struct WorkoutShareCardView: View {
     private var stats: some View {
         HStack(alignment: .top, spacing: isStory ? 24 : 16) {
             if let duration = content.durationText {
-                stat("Duration", duration)
+                stat(String(localized: "Duration"), duration)
             }
             if let volume = content.volumeText {
-                stat("Volume", volume)
+                stat(String(localized: "Volume"), volume)
             }
             stat(content.setCount == 1 ? String(localized: "Set") : String(localized: "Sets"), "\(content.setCount)")
         }
@@ -152,6 +152,8 @@ struct WorkoutShareCardView: View {
         }
         .font(.caption.weight(.semibold))
         .lineLimit(1)
+        // A record with a long name still shows its weight.
+        .minimumScaleFactor(0.7)
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .background(.white, in: .capsule)

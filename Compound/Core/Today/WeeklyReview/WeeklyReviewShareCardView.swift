@@ -29,9 +29,9 @@ struct WeeklyReviewShareCardView: View {
                 .font(.headline)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 24) {
-                stat("Sessions", review.sessionsText)
-                stat("Volume", review.volumeText)
-                stat("PRs", "\(review.personalRecords.count)")
+                stat(String(localized: "Sessions"), review.sessionsText)
+                stat(String(localized: "Volume"), review.volumeText)
+                stat(String(localized: "PRs"), "\(review.personalRecords.count)")
             }
             if !review.personalRecords.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -39,6 +39,7 @@ struct WeeklyReviewShareCardView: View {
                         Label("\(record.exerciseName) \(record.detail)", systemImage: "trophy.fill")
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                 }
             }

@@ -174,19 +174,28 @@ struct TodayChecklist: Equatable {
         now: Date? = nil,
         calendar: Calendar = .current
     ) -> (latest: BodyMeasurementEntry?, weekChangeKg: Double?) {
-        let weighIns = measurements
-            .filter { $0.deletedAt == nil && $0.weightKg != nil }
-            .sorted { $0.date < $1.date }
-        guard let latest = weighIns.last, let latestKg = latest.weightKg else { return (nil, nil) }
+        guard let latest = lastWeighIn(in: measurements), let latestKg = latest.weightKg else { return (nil, nil) }
         if let now, let weekAgo = calendar.date(byAdding: .day, value: -7, to: calendar.startOfDay(for: now)),
            calendar.startOfDay(for: latest.date) <= weekAgo {
             return (latest, nil)
         }
         guard let weekBefore = calendar.date(byAdding: .day, value: -7, to: latest.date),
-              let baseline = weighIns.last(where: { $0.date <= weekBefore })?.weightKg else {
+              let baseline = lastWeighIn(in: measurements, by: weekBefore)?.weightKg else {
             return (latest, nil)
         }
         return (latest, latestKg - baseline)
+    }
+
+    /// Gone through once rather than sorted: Today asks several times over, and the log only grows.
+    private static func lastWeighIn(in measurements: [BodyMeasurementEntry], by end: Date = .distantFuture) -> BodyMeasurementEntry? {
+        var last: Int?
+        for index in measurements.indices {
+            let date = measurements[index].date
+            guard date <= end, last.map({ measurements[$0].date <= date }) ?? true,
+                  measurements[index].weightKg != nil, measurements[index].deletedAt == nil else { continue }
+            last = index
+        }
+        return last.map { measurements[$0] }
     }
 }
 
@@ -251,12 +260,10 @@ enum TodaySocialPulse {
         now: Date = .now
     ) -> [UserModel] {
         let people = Dictionary(following.map { ($0.userId, $0) }, uniquingKeysWith: { first, _ in first })
+        let today = calendar.dayRange(of: now)
         var seen = Set<String>()
         return sessions
-            .filter { session in
-                guard let ended = session.endedAt else { return false }
-                return !session.isRestDay && session.deletedAt == nil && calendar.isDate(ended, inSameDayAs: now)
-            }
+            .filter { $0.wasTrained(in: today) }
             .sorted { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
             .compactMap { session -> UserModel? in
                 guard let person = people[session.authorId], seen.insert(session.authorId).inserted else { return nil }

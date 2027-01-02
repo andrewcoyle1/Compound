@@ -85,9 +85,8 @@ enum WorkoutSessionHighlights {
         history: [WorkoutSessionModel],
         calendar: Calendar = .current
     ) -> [WorkoutSessionModel] {
-        history.filter {
-            counts($0, author: author) && calendar.isDate($0.dateCreated, equalTo: date, toGranularity: .weekOfYear)
-        }
+        let week = calendar.weekRange(of: date)
+        return history.filter { week.contains($0.dateCreated) && counts($0, author: author) }
     }
 
     // MARK: - Helpers

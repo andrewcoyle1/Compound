@@ -68,7 +68,7 @@ export function dayOf({ uid, profile, sessions, meals, measurements, steps, diet
 /** The newest of the user's own workouts finished today. */
 function finishedToday(sessions: readonly WorkoutSession[], uid: string, now: Date): WorkoutSession | undefined {
   return sessions
-    .filter((session) => session.authorId === uid && isFinishedWorkout(session) && isSameDay(session.endedAt!, now))
+    .filter((session) => session.authorId === uid && isFinishedWorkout(session) && isSameDay(session.dateCreated, now))
     .reduce<WorkoutSession | undefined>((newest, one) => (!newest || one.endedAt! > newest.endedAt! ? one : newest), undefined);
 }
 
@@ -192,7 +192,7 @@ export function remainingStarterSteps({ uid, sessions, meals, measurements, step
 /** The people followed who finished a workout today, in the order they did, by the name to call them. */
 export function trainedToday(following: readonly User[], sessions: readonly WorkoutSession[], now: Date): { user: User; name: string }[] {
   const finished = sessions
-    .filter((session) => isFinishedWorkout(session) && isSameDay(session.endedAt!, now))
+    .filter((session) => isFinishedWorkout(session) && isSameDay(session.dateCreated, now))
     .sort((a, b) => a.endedAt!.getTime() - b.endedAt!.getTime());
   return [...new Set(finished.map(({ authorId }) => authorId))].flatMap((authorId) => {
     const user = following.find(({ userId }) => userId === authorId);

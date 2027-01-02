@@ -2261,6 +2261,8 @@
   "inboxShared": "{name} shared {item}",
   "inboxChallengeDone": "You finished a challenge",
   "inboxChallengeDoneNamed": "You finished {name}",
+  "inboxChallengeAdded": "{name} added you to a challenge",
+  "inboxChallengeAddedNamed": "{name} added you to \"{challenge}\"",
   "inboxActorsTwo": "{first} and {second}",
   "inboxActorsMany": "{first} and {count} others",
   "inboxGroupLiked": "{actors} liked your workout",

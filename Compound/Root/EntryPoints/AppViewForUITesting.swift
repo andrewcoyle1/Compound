@@ -655,13 +655,20 @@ extension AppViewForUITesting {
         return { TodayMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// `STARTSCREEN_RACEPLAN_*` opens one moment of the training plan.
+    private var racePlanMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = RacePlanMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        return { RacePlanMomentScreen(router: $0, moment: moment).any() }
+    }
+
     /// In steps, which the compiler reads quicker than one long chain.
     private var momentScreen: ((AnyRouter) -> AnyView)? {
         if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
         if let screen = firstRunMomentScreen ?? sheetMomentScreen ?? todayMomentScreen { return screen }
         if let screen = settingsMomentScreen ?? runsMomentScreen ?? movedMomentScreen ?? habitMomentScreen { return screen }
-        if let screen = programMomentScreen ?? blockMomentScreen { return screen }
+        if let screen = programMomentScreen ?? blockMomentScreen ?? racePlanMomentScreen { return screen }
         return trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen
     }
 }

@@ -1,0 +1,24 @@
+{
+  "days_off": 3,
+  "declined_on": "2027-01-13",
+  "illness": "headCold",
+  "monday": "2027-01-11",
+  "moved": [
+    {
+      "index": 1,
+      "to_day": "2027-01-14"
+    }
+  ],
+  "plan_id": "plan_contract_full",
+  "skipped": [
+    4
+  ],
+  "sore": [
+    {
+      "area": "calf",
+      "is_worse": true,
+      "pain": 4
+    }
+  ],
+  "user_id": "user_contract_full"
+}

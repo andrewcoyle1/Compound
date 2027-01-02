@@ -2,7 +2,7 @@
 //  Citations+R56.swift
 //  Compound
 //
-//  The second half of the catalogue in `Citations.swift` (R56–R121), split only to keep each
+//  The second half of the catalogue in `Citations.swift` (R56–R126), split only to keep each
 //  file under SwiftLint's length limit.
 //
 

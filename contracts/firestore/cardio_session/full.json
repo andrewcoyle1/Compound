@@ -1,0 +1,19 @@
+{
+  "climbed_m": 312.5,
+  "created_at": {
+    "$timestamp": "2027-01-05T18:40:00.500Z"
+  },
+  "day": "2027-01-05",
+  "distance_m": 41250.5,
+  "effort": 6,
+  "health_id": "5D0F2C1E-0000-4000-8000-000000000001",
+  "heart_rate": 141.5,
+  "kind": "ride",
+  "minutes": 92,
+  "plan_id": "plan_contract_full",
+  "planned_index": 2,
+  "session_id": "cardio_contract_full",
+  "source": "health",
+  "test_result": 210.5,
+  "user_id": "user_contract_full"
+}

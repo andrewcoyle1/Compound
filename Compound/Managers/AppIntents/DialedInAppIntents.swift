@@ -32,22 +32,24 @@ struct WorkoutTemplateEntity: AppEntity {
 struct WorkoutTemplateQuery: EntityStringQuery {
     @MainActor
     func entities(for identifiers: [String]) async throws -> [WorkoutTemplateEntity] {
-        templates.filter { identifiers.contains($0.id) }.map(WorkoutTemplateEntity.init)
+        await templates().filter { identifiers.contains($0.id) }.map(WorkoutTemplateEntity.init)
     }
 
     @MainActor
     func entities(matching string: String) async throws -> [WorkoutTemplateEntity] {
-        FuzzySearch.search(templates, for: string) { [[$0.name]] }.map(WorkoutTemplateEntity.init)
+        FuzzySearch.search(await templates(), for: string) { [[$0.name]] }.map(WorkoutTemplateEntity.init)
     }
 
     @MainActor
     func suggestedEntities() async throws -> [WorkoutTemplateEntity] {
-        templates.map(WorkoutTemplateEntity.init)
+        await templates().map(WorkoutTemplateEntity.init)
     }
 
     @MainActor
-    private var templates: [WorkoutTemplateModel] {
-        AppIntentsBridge.interactor?.startableWorkoutTemplates ?? []
+    private func templates() async -> [WorkoutTemplateModel] {
+        guard let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil else { return [] }
+        await interactor.openKeptLogs()
+        return interactor.startableWorkoutTemplates
     }
 }
 
@@ -72,10 +74,16 @@ private extension AppIntent {
     /// nothing has signed in yet: bring the app forward, which runs the normal sign-in, and give
     /// its listeners a moment to deliver the profile.
     func readyInteractor() async throws -> any AppIntentsInteractor {
-        if let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil { return interactor }
+        if let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil {
+            await interactor.openKeptLogs()
+            return interactor
+        }
         try await continueInForeground(alwaysConfirm: false)
         for _ in 0..<50 {
-            if let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil { return interactor }
+            if let interactor = AppIntentsBridge.interactor, interactor.mayKeepData, interactor.currentUser != nil {
+                await interactor.openKeptLogs()
+                return interactor
+            }
             try await Task.sleep(for: .milliseconds(200))
         }
         throw AppIntentsBridge.interactor?.mayKeepData == false ? AppIntentsError.needsPermission : .notSignedIn
@@ -115,13 +123,19 @@ struct LogWeightIntent: AppIntent {
     @Parameter(title: "Unit")
     var unit: WeightUnitAppEnum?
 
+    /// Left empty, it isn't asked for.
+    @Parameter(title: "Body Fat (%)")
+    var bodyFat: Double?
+
     static var parameterSummary: some ParameterSummary {
-        Summary("Log \(\.$value) \(\.$unit)")
+        Summary("Log \(\.$value) \(\.$unit)") {
+            \.$bodyFat
+        }
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let sentence = try await readyInteractor().logWeightFromIntent(value: value, unit: unit?.preference)
+        let sentence = try await readyInteractor().logWeightFromIntent(value: value, unit: unit?.preference, bodyFat: bodyFat)
         return .result(dialog: IntentDialog(stringLiteral: sentence))
     }
 }

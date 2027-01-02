@@ -19,6 +19,11 @@ enum HabitMoment: String, CaseIterable {
     case late = "STARTSCREEN_HABIT_LATE"
     case shorter = "STARTSCREEN_HABIT_SHORTER"
     case short = "STARTSCREEN_HABIT_SHORT"
+    case lighter = "STARTSCREEN_HABIT_LIGHTER"
+    case lighterWorkout = "STARTSCREEN_HABIT_LIGHTER_WORKOUT"
+    case shortNight = "STARTSCREEN_HABIT_SHORT_NIGHT"
+    case sleepOffer = "STARTSCREEN_HABIT_SLEEP_OFFER"
+    case sleepSheet = "STARTSCREEN_HABIT_SLEEP_SHEET"
     case bar = "STARTSCREEN_HABIT_BAR"
     case week = "STARTSCREEN_HABIT_WEEK"
     case spare = "STARTSCREEN_HABIT_SPARE"
@@ -58,6 +63,16 @@ struct HabitMomentScreen: View {
             )
             try? await interactor.setTrainingHabit(habit)
         }
+        if moment == .shortNight { interactor.answerAboutSleep(.yes(day: .distantPast)) }
+        if moment == .sleepOffer { interactor.answerAboutSleep(.asked(day: Date())) }
+        if [.lighter, .lighterWorkout, .sleepOffer].contains(moment), let run = interactor.activeMesocycleRun,
+           let next = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).next {
+            interactor.askForLighter(LighterAsk(
+                day: Date(), mesocycleId: run.mesocycle.id, round: next.cycleIndex + 1, templateId: next.dayPlan.id
+            ))
+        } else {
+            interactor.askForLighter(nil)
+        }
         if moment == .late || moment == .wrongTime {
             interactor.reminderStore?.trainingMemory = .init(changedOn: Date().addingTimeInterval(-3 * 86_400))
         }
@@ -71,8 +86,10 @@ struct HabitMomentScreen: View {
         case .cueWords: setUp(.cueWords)
         case .who: setUp(.who)
         case .wrongTime: setUp(.wrongTime)
-        case .today, .late: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
+        case .today, .late, .lighter, .shortNight, .sleepOffer: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
+        case .lighterWorkout: lighterWorkout
         case .shorter: HabitShorterMoment(builder: builder, router: router)
+        case .sleepSheet: HabitSleepMoment(builder: builder, router: router)
         case .habits: workouts
         case .tubes: tubes
         case .filled: note(.filled(run: 8, spares: 1, nextSpareAt: 12))
@@ -83,6 +100,14 @@ struct HabitMomentScreen: View {
 
     private func setUp(_ page: HabitSetUpPage) -> some View {
         builder.habitSetUpView(router: router, delegate: HabitSetUpDelegate(page: page))
+    }
+
+    @ViewBuilder private var lighterWorkout: some View {
+        let interactor = builder.interactor
+        let delegate = WorkoutTemplateDetailDelegate(
+            nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, light: interactor
+        ) { }
+        if let delegate { builder.workoutTemplateDetailView(router: router, delegate: delegate) }
     }
 
     private func note(_ ending: WeekNote.Ending) -> some View {
@@ -132,6 +157,18 @@ private struct HabitShorterMoment: View {
             await presenter.loadTargets()
             try? await Task.sleep(for: .milliseconds(700))
             presenter.onShorterPressed { }
+        }
+    }
+}
+
+private struct HabitSleepMoment: View {
+    let builder: CoreBuilder
+    let router: AnyRouter
+
+    var body: some View {
+        Color.canvas.ignoresSafeArea().task {
+            try? await Task.sleep(for: .milliseconds(700))
+            CoreRouter(router: router, builder: builder).showShortNightView(night: .mock) { }
         }
     }
 }

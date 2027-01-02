@@ -12,6 +12,7 @@ import SwiftUI
 class WorkoutSessionManager {
 
     private let likeService: any WorkoutSessionLikeService
+    private let keptPrivate: KeptPrivateAvailability
     private let activeSessionDraft: AccountDraft<WorkoutSessionModel>
 
     private let userWorkoutSessionSyncEngine: CollectionSyncEngine<WorkoutSessionModel>
@@ -48,8 +49,10 @@ class WorkoutSessionManager {
         likeService: any WorkoutSessionLikeService,
         activeWorkoutSessionPersistence: any LocalDocumentPersistence<WorkoutSessionModel>,
         userWorkoutSessionSyncEngine: CollectionSyncEngine<WorkoutSessionModel>,
-        followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>
+        followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>,
+        keptPrivate: KeptPrivateAvailability? = nil
     ) {
+        self.keptPrivate = keptPrivate ?? KeptPrivateAvailability(isReady: true)
         self.likeService = likeService
         self.activeSessionDraft = AccountDraft(
             persistence: activeWorkoutSessionPersistence,
@@ -115,10 +118,10 @@ class WorkoutSessionManager {
     }
 
     /// Every save of the active session comes through here, the phone's and the Live Activity's,
-    /// so this is where "Still training?" follows the last logged set.
+    /// so this is where "Still training?" follows the last logged set, or the start while there is none.
     private func rescheduleIdleReminder(for session: WorkoutSessionModel) {
-        let lastLog = ActiveWorkout.latestCompletedSet(in: session.exercises)?.completedAt
-        guard let lastLog, lastLog != idleReminderAnchor else { return }
+        let lastLog = ActiveWorkout.latestCompletedSet(in: session.exercises)?.completedAt ?? session.dateCreated
+        guard lastLog != idleReminderAnchor else { return }
         idleReminderAnchor = lastLog
         IdleWorkoutReminder.schedule(after: lastLog)
     }
@@ -147,10 +150,10 @@ class WorkoutSessionManager {
         return Self.wholeOrAny(sessions.sortedByKeyPath(keyPath: \.dateCreated, ascending: false)).first
     }
 
-    /// Without the ten-minute ones, whose first sets say little about the whole workout. Where there is
-    /// nothing else, their weights are still better than a blank.
+    /// Without the ten-minute and lighter ones, whose sets and weights say little about the whole workout.
+    /// Where there is nothing else, their weights are still better than a blank.
     private static func wholeOrAny(_ sessions: [WorkoutSessionModel]) -> [WorkoutSessionModel] {
-        let whole = sessions.filter { $0.isShort != true }
+        let whole = sessions.filter(\.isWholeEffort)
         return whole.isEmpty ? sessions : whole
     }
 
@@ -158,6 +161,19 @@ class WorkoutSessionManager {
 
     func saveWorkoutSession(_ session: WorkoutSessionModel) async throws {
         try await userWorkoutSessionSyncEngine.saveDocument(session)
+    }
+
+    /// Whether a workout can be kept from everyone else yet. Offer the choice only when it can.
+    var canKeepWorkoutsPrivate: Bool { keptPrivate.isReady }
+
+    /// Keeps a finished workout to its author, or shows it to friends again. Saves the copy given, so give it
+    /// the newest.
+    func setKeptPrivate(_ isKept: Bool, _ session: WorkoutSessionModel) async throws {
+        var changed = session
+        changed.isKeptPrivate = isKept ? true : nil
+        try await KeptPrivateSessionService.$isSharing.withValue(!isKept) {
+            try await userWorkoutSessionSyncEngine.saveDocument(changed)
+        }
     }
 
     func deleteWorkoutSession(id: String) async throws {
@@ -356,6 +372,12 @@ extension CoreInteractor {
     
     func saveWorkoutSession(_ session: WorkoutSessionModel) async throws {
         try await workoutSessionManager.saveWorkoutSession(session)
+    }
+
+    var canKeepWorkoutsPrivate: Bool { workoutSessionManager.canKeepWorkoutsPrivate }
+
+    func setKeptPrivate(_ isKept: Bool, _ session: WorkoutSessionModel) async throws {
+        try await workoutSessionManager.setKeptPrivate(isKept, session)
     }
 
     func deleteWorkoutSession(id: String) async throws {

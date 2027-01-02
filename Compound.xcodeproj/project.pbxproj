@@ -50,7 +50,11 @@
 		D0EC89962F2BACF000845CB6 /* SwiftfulHaptics in Frameworks */ = {isa = PBXBuildFile; productRef = D0EC89952F2BACF000845CB6 /* SwiftfulHaptics */; };
 		D0EC899E2F2BAD7000845CB6 /* SwiftfulSoundEffects in Frameworks */ = {isa = PBXBuildFile; productRef = D0EC899D2F2BAD7000845CB6 /* SwiftfulSoundEffects */; };
 		D0F1D6E12F90000100A1B2C3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F1D6E02F90000100A1B2C3 /* WidgetSnapshot.swift */; };
+		D0F1D7012F90000100A1B2C3 /* WidgetMealIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F1D7002F90000100A1B2C3 /* WidgetMealIntents.swift */; };
+		D0F1D6F12F90000100A1B2C3 /* DaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F1D6F02F90000100A1B2C3 /* DaySnapshot.swift */; };
 		D0F1D6E22F90000100A1B2C3 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F1D6E02F90000100A1B2C3 /* WidgetSnapshot.swift */; };
+		D0F1D7022F90000100A1B2C3 /* WidgetMealIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F1D7002F90000100A1B2C3 /* WidgetMealIntents.swift */; };
+		D0F1D6F22F90000100A1B2C3 /* DaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F1D6F02F90000100A1B2C3 /* DaySnapshot.swift */; };
 		D0FA1E112EB0A11100682653 /* LiveActivityPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0FA1E102EB0A11000682653 /* LiveActivityPhase.swift */; };
 		D0FA1E122EB0A11200682653 /* LiveActivityPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0FA1E102EB0A11000682653 /* LiveActivityPhase.swift */; };
 		D0FA1E212EB0A12100682653 /* LiveActivityIntentHandling.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0FA1E202EB0A12000682653 /* LiveActivityIntentHandling.swift */; };
@@ -117,6 +121,8 @@
 		D0BC0E4D2EA29936008A1E22 /* WorkoutSessionActivityExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WorkoutSessionActivityExtension.entitlements; sourceTree = "<group>"; };
 		D0E7D5A62EE31E7F00BEE79F /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		D0F1D6E02F90000100A1B2C3 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		D0F1D7002F90000100A1B2C3 /* WidgetMealIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetMealIntents.swift; sourceTree = "<group>"; };
+		D0F1D6F02F90000100A1B2C3 /* DaySnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaySnapshot.swift; sourceTree = "<group>"; };
 		D0FA1E102EB0A11000682653 /* LiveActivityPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityPhase.swift; sourceTree = "<group>"; };
 		D0FA1E202EB0A12000682653 /* LiveActivityIntentHandling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityIntentHandling.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -263,6 +269,8 @@
 				D0FA1E102EB0A11000682653 /* LiveActivityPhase.swift */,
 				D0AB1C982EA1907000682653 /* SharedWorkoutStorage.swift */,
 				D0F1D6E02F90000100A1B2C3 /* WidgetSnapshot.swift */,
+				D0F1D7002F90000100A1B2C3 /* WidgetMealIntents.swift */,
+				D0F1D6F02F90000100A1B2C3 /* DaySnapshot.swift */,
 				D08F58612E8BF65F001D3980 /* WorkoutActivityAttributes.swift */,
 			);
 			path = Shared;
@@ -601,6 +609,8 @@
 				D08F58632E8BF677001D3980 /* WorkoutActivityAttributes.swift in Sources */,
 				D0AB1C992EA1907100682653 /* SharedWorkoutStorage.swift in Sources */,
 				D0F1D6E12F90000100A1B2C3 /* WidgetSnapshot.swift in Sources */,
+				D0F1D7012F90000100A1B2C3 /* WidgetMealIntents.swift in Sources */,
+				D0F1D6F12F90000100A1B2C3 /* DaySnapshot.swift in Sources */,
 				D0FA1E112EB0A11100682653 /* LiveActivityPhase.swift in Sources */,
 				D0FA1E212EB0A12100682653 /* LiveActivityIntentHandling.swift in Sources */,
 			);
@@ -613,6 +623,8 @@
 				D08F58622E8BF677001D3980 /* WorkoutActivityAttributes.swift in Sources */,
 				D0AB1C9A2EA1907200682653 /* SharedWorkoutStorage.swift in Sources */,
 				D0F1D6E22F90000100A1B2C3 /* WidgetSnapshot.swift in Sources */,
+				D0F1D7022F90000100A1B2C3 /* WidgetMealIntents.swift in Sources */,
+				D0F1D6F22F90000100A1B2C3 /* DaySnapshot.swift in Sources */,
 				D0FA1E122EB0A11200682653 /* LiveActivityPhase.swift in Sources */,
 				D0FA1E222EB0A12200682653 /* LiveActivityIntentHandling.swift in Sources */,
 			);
@@ -1024,7 +1036,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "We use your calendar to schedule workouts and reminders.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Compound uses the camera to scan barcodes and nutrition labels, to photograph meals for analysis, to read a workout plan from a photo, and to take progress photos.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compound reads your workouts, runs and rides with their distance, heart rate, active energy, steps, weight and body fat to track your training, the calories and macros other apps log to track your nutrition, and your date of birth, sex, height or weight when you tap Fill from Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compound reads your workouts, runs, rides and swims with their distance, heart rate, active energy, steps, weight and body fat to track your training, the calories and macros other apps log to track your nutrition, how long you slept if you ask to be told about short nights, and your date of birth, sex, height or weight when you tap Fill from Apple Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Compound saves your workouts, with their heart rate and active energy, and the weight you log to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Workout images you choose to save are added to your photo library.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1385,7 +1397,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "We use your calendar to schedule workouts and reminders.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Compound uses the camera to scan barcodes and nutrition labels, to photograph meals for analysis, to read a workout plan from a photo, and to take progress photos.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compound reads your workouts, runs and rides with their distance, heart rate, active energy, steps, weight and body fat to track your training, the calories and macros other apps log to track your nutrition, and your date of birth, sex, height or weight when you tap Fill from Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compound reads your workouts, runs, rides and swims with their distance, heart rate, active energy, steps, weight and body fat to track your training, the calories and macros other apps log to track your nutrition, how long you slept if you ask to be told about short nights, and your date of birth, sex, height or weight when you tap Fill from Apple Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Compound saves your workouts, with their heart rate and active energy, and the weight you log to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Workout images you choose to save are added to your photo library.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1479,7 +1491,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "We use your calendar to schedule workouts and reminders.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Compound uses the camera to scan barcodes and nutrition labels, to photograph meals for analysis, to read a workout plan from a photo, and to take progress photos.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compound reads your workouts, runs and rides with their distance, heart rate, active energy, steps, weight and body fat to track your training, the calories and macros other apps log to track your nutrition, and your date of birth, sex, height or weight when you tap Fill from Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Compound reads your workouts, runs, rides and swims with their distance, heart rate, active energy, steps, weight and body fat to track your training, the calories and macros other apps log to track your nutrition, how long you slept if you ask to be told about short nights, and your date of birth, sex, height or weight when you tap Fill from Apple Health.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Compound saves your workouts, with their heart rate and active energy, and the weight you log to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Workout images you choose to save are added to your photo library.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1636,7 +1648,7 @@
 			repositoryURL = "https://github.com/andrewcoyle1/SwiftfulDataManagers.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
+				minimumVersion = 1.3.0;
 			};
 		};
 		D06E0A8B2F282F8400746BD6 /* XCRemoteSwiftPackageReference "SwiftfulRouting" */ = {

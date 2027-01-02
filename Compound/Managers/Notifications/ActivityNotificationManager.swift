@@ -87,13 +87,19 @@ class ActivityNotificationManager {
 }
 
 extension CoreInteractor {
-    /// Nothing a blocked or muted account did reaches the reader — not the list, not the tab badge.
+    /// Nothing a blocked or muted account did reaches the reader — not the list, not the tab badge, not the
+    /// banner (`hears`), and for a muted one no push either.
     var activityNotifications: [ActivityNotificationModel] {
         let reader = userManager.currentUser
         let settings = userManager.privateSettings
         return activityNotificationManager.notifications.filter {
             !(reader?.hasBlocked($0.actorId) ?? false) && !settings.hasMuted($0.actorId)
         }
+    }
+
+    /// Whether what this person does is shown, as in the list above.
+    func hears(_ userId: String) -> Bool {
+        !(userManager.currentUser?.hasBlocked(userId) ?? false) && !userManager.privateSettings.hasMuted(userId)
     }
 
     func fetchActivityNotifications() async throws {

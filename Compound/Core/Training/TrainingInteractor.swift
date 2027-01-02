@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol TrainingInteractor: GlobalInteractor {
+protocol TrainingInteractor: GlobalInteractor, RacePlanReading {
     var currentUser: UserModel? { get }
     var userImageUrl: String? { get }
     var activeMesocycle: Mesocycle? { get }

@@ -172,10 +172,13 @@ extension CoreInteractor {
 
     func startLoggingBreak() async throws {
         try await nutritionStrategyManager.startLoggingBreak()
+        await cancelFoodReminder()
+        await refreshReminders()
     }
 
     func endLoggingBreak() async throws {
         try await nutritionStrategyManager.endLoggingBreak()
+        await refreshReminders()
     }
 
     func markCheckInCompleted(weekStart: Date) async throws {

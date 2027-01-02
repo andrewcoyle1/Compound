@@ -86,8 +86,7 @@ class MuscleGroupDetailPresenter {
         var setsByDay: [Date: Double] = [:]
         let startOfDay: (Date) -> Date = { self.calendar.startOfDay(for: $0) }
         for session in completed {
-            let sessionDate = session.endedAt ?? session.dateCreated
-            let day = startOfDay(sessionDate)
+            let day = startOfDay(session.dateCreated)
             for exercise in session.exercises {
                 guard let template = templates[exercise.templateId],
                       let sets = MuscleVolume.weightedSets(exercise, template: template)[muscle] else { continue }

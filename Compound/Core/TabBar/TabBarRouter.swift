@@ -9,6 +9,9 @@
 protocol TabBarRouter: GlobalRouter {
     /// The Today's Workout widget's link, when a session is already under way.
     func showWorkoutTrackerView()
+    /// The What's Next widget's links.
+    func showLogWeightView()
+    func showAddMealView(delegate: AddMealDelegate)
 }
 
 extension CoreRouter: TabBarRouter { }

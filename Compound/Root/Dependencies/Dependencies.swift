@@ -68,6 +68,8 @@ struct Dependencies {
         let coachManager: CoachManager
         let openFoodFactsService: any OpenFoodFactsService
 
+        let keptLogs = KeptLogs()
+
         switch config {
         case .mock(let scenario):
             logManager = LogManager(services: [
@@ -90,10 +92,10 @@ struct Dependencies {
                     enableLocalPersistence: true,
                     logger: logManager
                 )
-                let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
+                let followingUsersSyncEngine = keptLogs.collection(
+                    of: UserModel.self,
                     remote: MockRemoteCollectionService(collection: []),
                     managerKey: Keys.followingUsersManagerKey,
-                    enableLocalPersistence: true,
                     logger: logManager
                 )
                 userManager = UserManager(queryService: MockUserQueryService(), userSyncEngine: userSyncEngine, followingUsersSyncEngine: followingUsersSyncEngine, privateSettingsSyncEngine: privateSettingsSyncEngine)
@@ -106,10 +108,10 @@ struct Dependencies {
                     enableLocalPersistence: true,
                     logger: logManager
                 )
-                let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
+                let followingUsersSyncEngine = keptLogs.collection(
+                    of: UserModel.self,
                     remote: MockRemoteCollectionService(),
                     managerKey: Keys.followingUsersManagerKey,
-                    enableLocalPersistence: true,
                     logger: logManager
                 )
                 userManager = UserManager(queryService: MockUserQueryService(), userSyncEngine: userSyncEngine, followingUsersSyncEngine: followingUsersSyncEngine, privateSettingsSyncEngine: privateSettingsSyncEngine)
@@ -122,10 +124,10 @@ struct Dependencies {
                     enableLocalPersistence: true,
                     logger: logManager
                 )
-                let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
+                let followingUsersSyncEngine = keptLogs.collection(
+                    of: UserModel.self,
                     remote: MockRemoteCollectionService(collection: UserModel.mocks),
                     managerKey: Keys.followingUsersManagerKey,
-                    enableLocalPersistence: true,
                     logger: logManager
                 )
                 userManager = UserManager(queryService: MockUserQueryService(), userSyncEngine: userSyncEngine, followingUsersSyncEngine: followingUsersSyncEngine, privateSettingsSyncEngine: privateSettingsSyncEngine)
@@ -138,10 +140,10 @@ struct Dependencies {
             }
             purchaseManager = PurchaseManager(service: MockPurchaseService(availableProducts: AnyProduct.mocks))
             abTestManager = ABTestManager(service: MockABTestService(), logger: logManager)
-            let userExerciseSyncEngine = CollectionSyncEngine<ExerciseModel>(
+            let userExerciseSyncEngine = keptLogs.collection(
+                of: ExerciseModel.self,
                 remote: MockRemoteCollectionService(collection: ExerciseModel.userMocks),
                 managerKey: Keys.userExerciseManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let systemExercisePersistence = MockLocalCollectionPersistence(collection: ExerciseModel.mocks)
@@ -154,10 +156,10 @@ struct Dependencies {
                 logger: logManager
             )
             workoutSettingsManager = WorkoutSettingsManager(workoutSettingsSyncEngine: workoutSettingsSyncEngine)
-            let exerciseSettingsSyncEngineMock = CollectionSyncEngine<ExerciseSettingsModel>(
+            let exerciseSettingsSyncEngineMock = keptLogs.collection(
+                of: ExerciseSettingsModel.self,
                 remote: MockRemoteCollectionService(collection: []),
                 managerKey: Keys.exerciseSettingsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             exerciseSettingsManager = ExerciseSettingsManager(syncEngine: exerciseSettingsSyncEngineMock)
@@ -175,10 +177,10 @@ struct Dependencies {
                 logger: logManager
             )
             nutritionStrategySettingsManager = NutritionStrategySettingsManager(settingsSyncEngine: nutritionStrategySyncEngine)
-            let dayAnnotationSyncEngine = CollectionSyncEngine<NutritionDayAnnotation>(
+            let dayAnnotationSyncEngine = keptLogs.collection(
+                of: NutritionDayAnnotation.self,
                 remote: MockRemoteCollectionService(collection: []),
                 managerKey: Keys.nutritionDayAnnotationManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let loggingBreakSyncEngine = DocumentSyncEngine<LoggingBreak>(
@@ -212,25 +214,25 @@ struct Dependencies {
                 logger: logManager
             )
             shortcutSettingsManager = ShortcutSettingsManager(settingsSyncEngine: shortcutSettingsSyncEngine)
-            let userWorkoutTemplateSyncEngine = CollectionSyncEngine<WorkoutTemplateModel>(
+            let userWorkoutTemplateSyncEngine = keptLogs.collection(
+                of: WorkoutTemplateModel.self,
                 remote: MockRemoteCollectionService(collection: WorkoutTemplateModel.userMocks),
                 managerKey: Keys.workoutTemplateManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let systemWorkoutTemplatePersistence = MockLocalCollectionPersistence<WorkoutTemplateModel>(collection: WorkoutTemplateModel.mocks)
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = MockLocalDocumentPersistence<WorkoutSessionModel>()
-            let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
+            let userWorkoutSessionSyncEngine = keptLogs.collection(
+                of: WorkoutSessionModel.self,
                 remote: MockRemoteCollectionService(collection: WorkoutSessionModel.mocks),
                 managerKey: Keys.userWorkoutSessionManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
-            let followingWorkoutSessionSyncEngine = CollectionGroupSyncEngine<WorkoutSessionModel>(
+            let followingWorkoutSessionSyncEngine = keptLogs.group(
+                of: WorkoutSessionModel.self,
                 remote: MockRemoteCollectionGroupService(collection: WorkoutSessionModel.mocks),
                 managerKey: Keys.followingWorkoutSessionsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             workoutSessionManager = WorkoutSessionManager(
@@ -239,43 +241,43 @@ struct Dependencies {
                 userWorkoutSessionSyncEngine: userWorkoutSessionSyncEngine,
                 followingWorkoutSessionSyncEngine: followingWorkoutSessionSyncEngine
             )
-            let mesocycleSyncEngine = CollectionSyncEngine<Mesocycle>(
+            let mesocycleSyncEngine = keptLogs.collection(
+                of: Mesocycle.self,
                 remote: MockRemoteCollectionService(collection: Mesocycle.mocks),
                 managerKey: Keys.mesocycleManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             mesocycleManager = MesocycleManager(mesocycleSyncEngine: mesocycleSyncEngine, systemMesocyclePersistence: MockLocalCollectionPersistence(collection: PrebuiltSeedData.mesocycles), logManager: logManager, edits: .temporary())
             macrocycleManager = MacrocycleManager(
-                macrocycleSyncEngine: CollectionSyncEngine<Macrocycle>(
+                macrocycleSyncEngine: keptLogs.collection(
+                    of: Macrocycle.self,
                     remote: MockRemoteCollectionService(collection: []),
                     managerKey: MacrocycleManager.managerKey,
-                    enableLocalPersistence: true,
                     logger: logManager
                 ),
                 logManager: logManager
             )
                 
-            let gymProfileSyncEngine = CollectionSyncEngine<GymProfileModel>(
+            let gymProfileSyncEngine = keptLogs.collection(
+                of: GymProfileModel.self,
                 remote: MockRemoteCollectionService(collection: GymProfileModel.mocks),
                 managerKey: Keys.gymProfileManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             gymProfileManager = GymProfileManager(gymProfileSyncEngine: gymProfileSyncEngine)
 
-            let foodSyncEngine = CollectionSyncEngine<FoodModel>(
+            let foodSyncEngine = keptLogs.collection(
+                of: FoodModel.self,
                 remote: MockRemoteCollectionService(collection: FoodModel.mocks + FoodModel.loggedMocks),
                 managerKey: Keys.foodManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             foodManager = FoodManager(foodSyncEngine: foodSyncEngine)
             
-            let userRecipeTemplateSyncEngine = CollectionSyncEngine<RecipeTemplateModel>(
+            let userRecipeTemplateSyncEngine = keptLogs.collection(
+                of: RecipeTemplateModel.self,
                 remote: MockRemoteCollectionService(collection: RecipeTemplateModel.mocks),
                 managerKey: Keys.recipeTemplateManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             recipeTemplateManager = RecipeTemplateManager(userRecipeTemplateSyncEngine: userRecipeTemplateSyncEngine)
@@ -287,29 +289,29 @@ struct Dependencies {
             )
             nutritionManager = NutritionManager(dietPlanSyncEngine: dietPlanSyncEngine)
             let draftMealLogPersistence = FileManagerDocumentPersistence<MealLogModel>()
-            let mealLogSyncEngine = CollectionSyncEngine<MealLogModel>(
+            let mealLogSyncEngine = keptLogs.collection(
+                of: MealLogModel.self,
                 remote: MockRemoteCollectionService(collection: MealLogModel.mockWeekMealsByDay.values.flatMap { $0 }),
                 managerKey: Keys.mealLogManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             mealLogManager = MealLogManager(draftMealLogPersistence: draftMealLogPersistence, mealLogSyncEngine: mealLogSyncEngine, healthKitService: MockHealthKitNutritionService())
             aiManager = AIManager(service: MockAIService())
             reportManager = ReportManager(service: MockReportService(), userManager: userManager, logManager: logManager)
-            let bodyMeasurementsSyncEngine = CollectionSyncEngine<BodyMeasurementEntry>(
+            let bodyMeasurementsSyncEngine = keptLogs.collection(
+                of: BodyMeasurementEntry.self,
                 remote: MockRemoteCollectionService(collection: BodyMeasurementEntry.mocks),
                 managerKey: Keys.bodyMeasurementsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             bodyMeasurementsManager = BodyMeasurementsManager(
                 bodyMeasurementsSyncEngine: bodyMeasurementsSyncEngine,
                 healthKitService: ProductionHealthKitWeightService()
             )
-            let stepsSyncEngine = CollectionSyncEngine<StepsModel>(
+            let stepsSyncEngine = keptLogs.collection(
+                of: StepsModel.self,
                 remote: MockRemoteCollectionService(collection: StepsModel.mocks),
                 managerKey: Keys.stepsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             stepsManager = StepsManager(stepsSyncEngine: stepsSyncEngine, healthKitService: MockHealthKitStepsService())
@@ -335,7 +337,7 @@ struct Dependencies {
             imageUploadManager = ImageUploadManager(service: MockImageUploadService())
             pushManager = PushManager(logManager: logManager)
             // The real service put the Health permission sheet over the tracker in every mock launch.
-            healthKitManager = HealthKitManager(service: MockHealthService(canRequestAuthorisation: false))
+            healthKitManager = HealthKitManager(service: MockHealthService.afterAShortNight())
             commentsManager = CommentsManager(service: MockCommentsService())
             activityNotificationManager = ActivityNotificationManager(service: MockActivityNotificationService())
             stravaManager = StravaManager(
@@ -352,6 +354,7 @@ struct Dependencies {
                     remote: MockRemoteCollectionService(collection: CoachChat.mocks),
                     managerKey: CoachManager.chatsManagerKey,
                     enableLocalPersistence: true,
+                    loadsOnInit: false,
                     logger: logManager
                 ),
                 users: userManager
@@ -373,10 +376,10 @@ struct Dependencies {
                 enableLocalPersistence: true,
                 logger: logManager
             )
-            let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
+            let followingUsersSyncEngine = keptLogs.collection(
+                of: UserModel.self,
                 remote: FirebaseRemoteCollectionService(collectionPath: { FirebaseUserQueryService.publicProfiles }),
                 managerKey: Keys.followingUsersManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let privateSettingsSyncEngine = DocumentSyncEngine<PrivateUserSettings>(
@@ -398,14 +401,14 @@ struct Dependencies {
             )
             abTestManager = ABTestManager(service: LocalABTestService(), logger: logManager)
             purchaseManager = PurchaseManager(service: RevenueCatPurchaseService(apiKey: Keys.revenueCatDevAPIKey), logger: logManager)
-            let userExerciseSyncEngine = CollectionSyncEngine<ExerciseModel>(
+            let userExerciseSyncEngine = keptLogs.collection(
+                of: ExerciseModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: {
                         "exercise_templates"
                     }
                 ),
                 managerKey: Keys.userExerciseManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let systemExercisePersistence = SwiftDataCollectionPersistence<ExerciseModel>(managerKey: Keys.systemExerciseManagerKey)
@@ -423,7 +426,8 @@ struct Dependencies {
                 logger: logManager
             )
             workoutSettingsManager = WorkoutSettingsManager(workoutSettingsSyncEngine: workoutSettingsSyncEngine)
-            let exerciseSettingsSyncEngineDev = CollectionSyncEngine<ExerciseSettingsModel>(
+            let exerciseSettingsSyncEngineDev = keptLogs.collection(
+                of: ExerciseSettingsModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -431,7 +435,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.exerciseSettingsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             exerciseSettingsManager = ExerciseSettingsManager(syncEngine: exerciseSettingsSyncEngineDev)
@@ -459,7 +462,8 @@ struct Dependencies {
                 logger: logManager
             )
             nutritionStrategySettingsManager = NutritionStrategySettingsManager(settingsSyncEngine: nutritionStrategySyncEngineDev)
-            let dayAnnotationSyncEngineDev = CollectionSyncEngine<NutritionDayAnnotation>(
+            let dayAnnotationSyncEngineDev = keptLogs.collection(
+                of: NutritionDayAnnotation.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: {[weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -467,7 +471,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.nutritionDayAnnotationManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let loggingBreakSyncEngineDev = DocumentSyncEngine<LoggingBreak>(
@@ -522,7 +525,8 @@ struct Dependencies {
             )
             shortcutSettingsManager = ShortcutSettingsManager(settingsSyncEngine: shortcutSettingsSyncEngineDev)
 
-            let userWorkoutTemplateSyncEngine = CollectionSyncEngine<WorkoutTemplateModel>(
+            let userWorkoutTemplateSyncEngine = keptLogs.collection(
+                of: WorkoutTemplateModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: {[weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -530,19 +534,24 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.workoutTemplateManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let systemWorkoutTemplatePersistence = SwiftDataCollectionPersistence<WorkoutTemplateModel>(managerKey: Keys.systemWorkoutTemplateManagerKey)
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
-            let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
+            let keptPrivate = KeptPrivateAvailability()
+            let userWorkoutSessionSyncEngine = keptLogs.collection(
+                of: WorkoutSessionModel.self,
                 remote: PrivateNotesSessionService(
-                    sessions: FirebaseRemoteCollectionService(
-                        collectionPath: { [weak authManager] in
-                            guard let uid = authManager?.auth?.uid else { return nil }
-                            return "users/\(uid)/workout_sessions"
-                        }
+                    sessions: KeptPrivateSessionService(
+                        shared: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/workout_sessions" }
+                        }),
+                        kept: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/private_workouts" }
+                        }),
+                        mover: FirebaseWorkoutMover(userId: { [weak authManager] in authManager?.auth?.uid }),
+                        availability: keptPrivate
                     ),
                     notes: FirebaseRemoteCollectionService(
                         collectionPath: { [weak authManager] in
@@ -553,22 +562,23 @@ struct Dependencies {
                     mover: FirebaseWorkoutNotesMover()
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
-            let followingWorkoutSessionsSyncEngine = CollectionGroupSyncEngine<WorkoutSessionModel>(
+            let followingWorkoutSessionsSyncEngine = keptLogs.group(
+                of: WorkoutSessionModel.self,
                 remote: SessionsByAuthorService(),
                 managerKey: Keys.followingWorkoutSessionsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             workoutSessionManager = WorkoutSessionManager(
                 likeService: FirebaseWorkoutSessionLikeService(),
                 activeWorkoutSessionPersistence: activeWorkoutSessionPersistence,
                 userWorkoutSessionSyncEngine: userWorkoutSessionSyncEngine,
-                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine
+                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine,
+                keptPrivate: keptPrivate
             )
-            let mesocycleSyncEngine = CollectionSyncEngine<Mesocycle>(
+            let mesocycleSyncEngine = keptLogs.collection(
+                of: Mesocycle.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -576,12 +586,12 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.mesocycleManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             mesocycleManager = MesocycleManager(mesocycleSyncEngine: mesocycleSyncEngine, systemMesocyclePersistence: SwiftDataCollectionPersistence<Mesocycle>(managerKey: MesocycleManager.systemManagerKey), logManager: logManager)
             macrocycleManager = MacrocycleManager(
-                macrocycleSyncEngine: CollectionSyncEngine<Macrocycle>(
+                macrocycleSyncEngine: keptLogs.collection(
+                    of: Macrocycle.self,
                     remote: FirebaseRemoteCollectionService(
                         collectionPath: { [weak authManager] in
                             guard let uid = authManager?.auth?.uid else { return nil }
@@ -589,12 +599,12 @@ struct Dependencies {
                         }
                     ),
                     managerKey: MacrocycleManager.managerKey,
-                    enableLocalPersistence: true,
                     logger: logManager
                 ),
                 logManager: logManager
             )
-            let gymProfileSyncEngine = CollectionSyncEngine<GymProfileModel>(
+            let gymProfileSyncEngine = keptLogs.collection(
+                of: GymProfileModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -602,12 +612,12 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.gymProfileManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             gymProfileManager = GymProfileManager(gymProfileSyncEngine: gymProfileSyncEngine)
 
-            let foodSyncEngine = CollectionSyncEngine<FoodModel>(
+            let foodSyncEngine = keptLogs.collection(
+                of: FoodModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -615,11 +625,11 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.foodManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             foodManager = FoodManager(foodSyncEngine: foodSyncEngine)
-            let userRecipeTemplateSyncEngine = CollectionSyncEngine<RecipeTemplateModel>(
+            let userRecipeTemplateSyncEngine = keptLogs.collection(
+                of: RecipeTemplateModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -627,7 +637,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.recipeTemplateManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             recipeTemplateManager = RecipeTemplateManager(userRecipeTemplateSyncEngine: userRecipeTemplateSyncEngine)
@@ -641,7 +650,8 @@ struct Dependencies {
             )
             nutritionManager = NutritionManager(dietPlanSyncEngine: dietPlanSyncEngine)
             let draftMealLogPersistence = FileManagerDocumentPersistence<MealLogModel>()
-            let mealLogSyncEngine = CollectionSyncEngine<MealLogModel>(
+            let mealLogSyncEngine = keptLogs.collection(
+                of: MealLogModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -649,13 +659,13 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.mealLogManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             mealLogManager = MealLogManager(draftMealLogPersistence: draftMealLogPersistence, mealLogSyncEngine: mealLogSyncEngine, healthKitService: ProductionHealthKitNutritionService())
             aiManager = AIManager(service: GoogleAIService())
             reportManager = ReportManager(service: FirebaseReportService(), userManager: userManager, logManager: logManager)
-            let bodyMeasurementsSyncEngine = CollectionSyncEngine<BodyMeasurementEntry>(
+            let bodyMeasurementsSyncEngine = keptLogs.collection(
+                of: BodyMeasurementEntry.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -663,14 +673,14 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.bodyMeasurementsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             bodyMeasurementsManager = BodyMeasurementsManager(
                 bodyMeasurementsSyncEngine: bodyMeasurementsSyncEngine,
                 healthKitService: ProductionHealthKitWeightService()
             )
-            let stepsSyncEngine = CollectionSyncEngine<StepsModel>(
+            let stepsSyncEngine = keptLogs.collection(
+                of: StepsModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -678,7 +688,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.stepsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             stepsManager = StepsManager(stepsSyncEngine: stepsSyncEngine, healthKitService: ProductionHealthKitStepsService())
@@ -732,6 +741,7 @@ struct Dependencies {
                     ),
                     managerKey: CoachManager.chatsManagerKey,
                     enableLocalPersistence: true,
+                    loadsOnInit: false,
                     logger: logManager
                 ),
                 users: userManager
@@ -752,10 +762,10 @@ struct Dependencies {
                 enableLocalPersistence: true,
                 logger: logManager
             )
-            let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
+            let followingUsersSyncEngine = keptLogs.collection(
+                of: UserModel.self,
                 remote: FirebaseRemoteCollectionService(collectionPath: { FirebaseUserQueryService.publicProfiles }),
                 managerKey: Keys.followingUsersManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let privateSettingsSyncEngine = DocumentSyncEngine<PrivateUserSettings>(
@@ -777,10 +787,10 @@ struct Dependencies {
             )
             abTestManager = ABTestManager(service: FirebaseABTestService(), logger: logManager)
             purchaseManager = PurchaseManager(service: RevenueCatPurchaseService(apiKey: Keys.revenueCatProdAPIKey), logger: logManager)
-            let userExerciseSyncEngine = CollectionSyncEngine<ExerciseModel>(
+            let userExerciseSyncEngine = keptLogs.collection(
+                of: ExerciseModel.self,
                 remote: FirebaseRemoteCollectionService(collectionPath: { "exercise_templates" }),
                 managerKey: Keys.userExerciseManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let systemExercisePersistence = SwiftDataCollectionPersistence<ExerciseModel>(managerKey: Keys.systemExerciseManagerKey)
@@ -798,7 +808,8 @@ struct Dependencies {
                 logger: logManager
             )
             workoutSettingsManager = WorkoutSettingsManager(workoutSettingsSyncEngine: workoutSettingsSyncEngine)
-            let exerciseSettingsSyncEngineProd = CollectionSyncEngine<ExerciseSettingsModel>(
+            let exerciseSettingsSyncEngineProd = keptLogs.collection(
+                of: ExerciseSettingsModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -806,7 +817,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.exerciseSettingsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             exerciseSettingsManager = ExerciseSettingsManager(syncEngine: exerciseSettingsSyncEngineProd)
@@ -834,7 +844,8 @@ struct Dependencies {
                 logger: logManager
             )
             nutritionStrategySettingsManager = NutritionStrategySettingsManager(settingsSyncEngine: nutritionStrategySyncEngineProd)
-            let dayAnnotationSyncEngineProd = CollectionSyncEngine<NutritionDayAnnotation>(
+            let dayAnnotationSyncEngineProd = keptLogs.collection(
+                of: NutritionDayAnnotation.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: {[weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -842,7 +853,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.nutritionDayAnnotationManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let loggingBreakSyncEngineProd = DocumentSyncEngine<LoggingBreak>(
@@ -896,7 +906,8 @@ struct Dependencies {
                 logger: logManager
             )
             shortcutSettingsManager = ShortcutSettingsManager(settingsSyncEngine: shortcutSettingsSyncEngineProd)
-            let userWorkoutTemplateSyncEngine = CollectionSyncEngine<WorkoutTemplateModel>(
+            let userWorkoutTemplateSyncEngine = keptLogs.collection(
+                of: WorkoutTemplateModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: {[weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -904,19 +915,24 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.workoutTemplateManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             let systemWorkoutTemplatePersistence = SwiftDataCollectionPersistence<WorkoutTemplateModel>(managerKey: Keys.systemWorkoutTemplateManagerKey)
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
-            let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
+            let keptPrivate = KeptPrivateAvailability()
+            let userWorkoutSessionSyncEngine = keptLogs.collection(
+                of: WorkoutSessionModel.self,
                 remote: PrivateNotesSessionService(
-                    sessions: FirebaseRemoteCollectionService(
-                        collectionPath: { [weak authManager] in
-                            guard let uid = authManager?.auth?.uid else { return nil }
-                            return "users/\(uid)/workout_sessions"
-                        }
+                    sessions: KeptPrivateSessionService(
+                        shared: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/workout_sessions" }
+                        }),
+                        kept: FirebaseRemoteCollectionService(collectionPath: { [weak authManager] in
+                            authManager?.auth.map { "users/\($0.uid)/private_workouts" }
+                        }),
+                        mover: FirebaseWorkoutMover(userId: { [weak authManager] in authManager?.auth?.uid }),
+                        availability: keptPrivate
                     ),
                     notes: FirebaseRemoteCollectionService(
                         collectionPath: { [weak authManager] in
@@ -927,22 +943,23 @@ struct Dependencies {
                     mover: FirebaseWorkoutNotesMover()
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
-            let followingWorkoutSessionsSyncEngine = CollectionGroupSyncEngine<WorkoutSessionModel>(
+            let followingWorkoutSessionsSyncEngine = keptLogs.group(
+                of: WorkoutSessionModel.self,
                 remote: SessionsByAuthorService(),
                 managerKey: Keys.followingWorkoutSessionsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             workoutSessionManager = WorkoutSessionManager(
                 likeService: FirebaseWorkoutSessionLikeService(),
                 activeWorkoutSessionPersistence: activeWorkoutSessionPersistence,
                 userWorkoutSessionSyncEngine: userWorkoutSessionSyncEngine,
-                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine
+                followingWorkoutSessionSyncEngine: followingWorkoutSessionsSyncEngine,
+                keptPrivate: keptPrivate
             )
-            let mesocycleSyncEngine = CollectionSyncEngine<Mesocycle>(
+            let mesocycleSyncEngine = keptLogs.collection(
+                of: Mesocycle.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -950,12 +967,12 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.mesocycleManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             mesocycleManager = MesocycleManager(mesocycleSyncEngine: mesocycleSyncEngine, systemMesocyclePersistence: SwiftDataCollectionPersistence<Mesocycle>(managerKey: MesocycleManager.systemManagerKey), logManager: logManager)
             macrocycleManager = MacrocycleManager(
-                macrocycleSyncEngine: CollectionSyncEngine<Macrocycle>(
+                macrocycleSyncEngine: keptLogs.collection(
+                    of: Macrocycle.self,
                     remote: FirebaseRemoteCollectionService(
                         collectionPath: { [weak authManager] in
                             guard let uid = authManager?.auth?.uid else { return nil }
@@ -963,12 +980,12 @@ struct Dependencies {
                         }
                     ),
                     managerKey: MacrocycleManager.managerKey,
-                    enableLocalPersistence: true,
                     logger: logManager
                 ),
                 logManager: logManager
             )
-            let gymProfileSyncEngine = CollectionSyncEngine<GymProfileModel>(
+            let gymProfileSyncEngine = keptLogs.collection(
+                of: GymProfileModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -976,12 +993,12 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.gymProfileManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             gymProfileManager = GymProfileManager(gymProfileSyncEngine: gymProfileSyncEngine)
 
-            let foodSyncEngine = CollectionSyncEngine<FoodModel>(
+            let foodSyncEngine = keptLogs.collection(
+                of: FoodModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -989,11 +1006,11 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.foodManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             foodManager = FoodManager(foodSyncEngine: foodSyncEngine)
-            let userRecipeTemplateSyncEngine = CollectionSyncEngine<RecipeTemplateModel>(
+            let userRecipeTemplateSyncEngine = keptLogs.collection(
+                of: RecipeTemplateModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -1001,7 +1018,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.recipeTemplateManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             recipeTemplateManager = RecipeTemplateManager(userRecipeTemplateSyncEngine: userRecipeTemplateSyncEngine)
@@ -1015,7 +1031,8 @@ struct Dependencies {
             )
             nutritionManager = NutritionManager(dietPlanSyncEngine: dietPlanSyncEngine)
             let draftMealLogPersistence = FileManagerDocumentPersistence<MealLogModel>()
-            let mealLogSyncEngine = CollectionSyncEngine<MealLogModel>(
+            let mealLogSyncEngine = keptLogs.collection(
+                of: MealLogModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -1023,13 +1040,13 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.mealLogManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             mealLogManager = MealLogManager(draftMealLogPersistence: draftMealLogPersistence, mealLogSyncEngine: mealLogSyncEngine, healthKitService: ProductionHealthKitNutritionService())
             aiManager = AIManager(service: GoogleAIService())
             reportManager = ReportManager(service: FirebaseReportService(), userManager: userManager, logManager: logManager)
-            let bodyMeasurementsSyncEngine = CollectionSyncEngine<BodyMeasurementEntry>(
+            let bodyMeasurementsSyncEngine = keptLogs.collection(
+                of: BodyMeasurementEntry.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -1037,14 +1054,14 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.bodyMeasurementsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             bodyMeasurementsManager = BodyMeasurementsManager(
                 bodyMeasurementsSyncEngine: bodyMeasurementsSyncEngine,
                 healthKitService: ProductionHealthKitWeightService()
             )
-            let stepsSyncEngine = CollectionSyncEngine<StepsModel>(
+            let stepsSyncEngine = keptLogs.collection(
+                of: StepsModel.self,
                 remote: FirebaseRemoteCollectionService(
                     collectionPath: { [ weak authManager] in
                         guard let uid = authManager?.auth?.uid else { return nil }
@@ -1052,7 +1069,6 @@ struct Dependencies {
                     }
                 ),
                 managerKey: Keys.stepsManagerKey,
-                enableLocalPersistence: true,
                 logger: logManager
             )
             stepsManager = StepsManager(stepsSyncEngine: stepsSyncEngine, healthKitService: ProductionHealthKitStepsService())
@@ -1106,6 +1122,7 @@ struct Dependencies {
                     ),
                     managerKey: CoachManager.chatsManagerKey,
                     enableLocalPersistence: true,
+                    loadsOnInit: false,
                     logger: logManager
                 ),
                 users: userManager
@@ -1124,6 +1141,7 @@ struct Dependencies {
 
         let container = DependencyContainer()
         container.register(AuthManager.self, service: authManager)
+        container.register(KeptLogs.self, service: keptLogs)
         container.register(UserManager.self, service: userManager)
         container.register(ABTestManager.self, service: abTestManager)
         container.register(PurchaseManager.self, service: purchaseManager)
@@ -1194,6 +1212,22 @@ struct Dependencies {
         }
         container.register(ChallengeManager.self, service: ChallengeManager(service: challengeService))
 
+        let friendStatusService: FriendStatusService
+        if case .mock = config {
+            friendStatusService = MockFriendStatusService()
+        } else {
+            friendStatusService = FirebaseFriendStatusService()
+        }
+        container.register(FriendStatusManager.self, service: FriendStatusManager(service: friendStatusService))
+
+        let groupService: GroupService
+        if case .mock = config {
+            groupService = MockGroupService()
+        } else {
+            groupService = FirebaseGroupService()
+        }
+        container.register(GroupManager.self, service: GroupManager(service: groupService))
+
         // MARK: - Invites
         let inviteService: InviteService
         if case .mock = config {
@@ -1231,8 +1265,43 @@ struct Dependencies {
             service: ProgressPhotoManager(syncEngine: progressPhotoSyncEngine, imageUploadManager: imageUploadManager)
         )
 
+        container.register(
+            TrainingPlanManager.self,
+            service: Self.trainingPlanManager(
+                config: config, auth: authManager, permission: dataPermissionManager, keptLogs: keptLogs, logger: logManager
+            )
+        )
+
         self.logManager = logManager
         self.container = container
+    }
+
+    /// The saved training plan. Nothing is kept on the phone for it while it is switched off.
+    private static func trainingPlanManager(
+        config: BuildConfiguration,
+        auth: AuthManager,
+        permission: DataPermissionManager,
+        keptLogs: KeptLogs,
+        logger: LogManager
+    ) -> TrainingPlanManager {
+        func engine<T: DataSyncModelProtocol>(_ name: String) -> CollectionSyncEngine<T> {
+            let isKept = TrainingPlanAccess.isReleased
+            if case .mock = config {
+                let remote = MockRemoteCollectionService<T>(collection: [])
+                return keptLogs.collection(of: T.self, remote: remote, managerKey: name, isKept: isKept, logger: logger)
+            }
+            let remote = FirebaseRemoteCollectionService<T>(collectionPath: { [weak auth] in
+                guard let uid = auth?.auth?.uid else { return nil }
+                return "users/\(uid)/\(name)"
+            })
+            return keptLogs.collection(of: T.self, remote: remote, managerKey: name, isKept: isKept, logger: logger)
+        }
+        return TrainingPlanManager(
+            planSyncEngine: engine(TrainingPlanManager.ManagerKey.plans),
+            sessionSyncEngine: engine(TrainingPlanManager.ManagerKey.sessions),
+            weekSyncEngine: engine(TrainingPlanManager.ManagerKey.weeks),
+            mayKeepData: { permission.mayKeepData }
+        )
     }
 }
 

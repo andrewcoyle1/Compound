@@ -246,6 +246,11 @@ extension CoreInteractor {
         try await bodyMeasurementsManager.saveBodyMeasurement(bodyMeasurement: bodyMeasurement) {
             await requestBodyMeasurementHealthAccess()
         }
+        // Siri logs a weight without the app coming forward.
+        if let weightKg = bodyMeasurement.weightKg, let snapshot = DaySnapshotStore.read() {
+            let weight = Format.weight(kg: weightKg, unit: currentUser?.submittedWeightUnitPreference ?? .kilograms)
+            DaySnapshotStore.write(snapshot.weighing(weight, at: bodyMeasurement.date, now: Date()))
+        }
         await refreshWeighInReminder()
     }
 

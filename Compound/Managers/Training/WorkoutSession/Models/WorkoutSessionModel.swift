@@ -41,6 +41,9 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
     /// The ten-minute version (`keepShortSets`). It counts as one workout for the week and the plan, and
     /// says nothing about how the whole workout goes: progression, last time and its usual length read past it.
     var isShort: Bool?
+    /// Its author alone sees it. It is stored in `private_workouts` and nowhere else, and the rules refuse this
+    /// field in `workout_sessions`.
+    var isKeptPrivate: Bool?
 
     /// Whether the whole workout's own history should read this one: not a deload, and not ten minutes of it.
     var isWholeEffort: Bool { isDeload != true && isShort != true }
@@ -103,6 +106,7 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
         case gymProfileId = "gym_profile_id"
         case isDeload = "is_deload"
         case isShort = "is_short"
+        case isKeptPrivate = "is_kept_private"
         case hidden
     }
 
@@ -404,6 +408,12 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
     /// ahead of time as a session already ended.
     var isFinishedWorkout: Bool {
         endedAt != nil && deletedAt == nil && !isRestDay
+    }
+
+    /// Whether it is a finished workout that counts for `day`: the day it began, also when it ended past midnight.
+    /// The day is a range (`Calendar.dayRange(of:)`) so that going through a whole log works it out only once.
+    func wasTrained(in day: Range<Date>) -> Bool {
+        isFinishedWorkout && day.contains(dateCreated)
     }
 
     /// The unit the author lifted in, for what followers read of the session: the unit most of

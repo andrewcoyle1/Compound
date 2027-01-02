@@ -33,6 +33,7 @@ extension CoreInteractor {
         mealLogManager.signOut()
         bodyMeasurementsManager.signOut()
         goalManager.signOut()
+        trainingPlanManager.signOut()
         activityNotificationManager.stopListening()
         progressPhotoManager.stopListening()
     }

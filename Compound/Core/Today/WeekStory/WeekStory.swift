@@ -128,9 +128,10 @@ struct WeekStory: Equatable {
             calendar: calendar
         )
         let sessions = WorkoutSessionHighlights.sessions(of: logs.userId, inWeekOf: date, history: logs.sessions, calendar: calendar)
-        let meals = Dictionary(grouping: logs.meals, by: \.dayKey)
-        let days = (0..<7).compactMap { offset -> Day? in
-            guard let day = calendar.date(byAdding: .day, value: offset, to: review.week.start) else { return nil }
+        let dates = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: review.week.start) }
+        let keys = Set(dates.map(\.dayKey))
+        let meals = Dictionary(grouping: logs.meals.filter { keys.contains($0.dayKey) }, by: \.dayKey)
+        let days = dates.map { day -> Day in
             let trained = sessions.filter { calendar.isDate($0.dateCreated, inSameDayAs: day) }
             let eaten = meals[day.dayKey]
             // The plan is Monday first, as `NutritionPresenter` reads it.
@@ -164,5 +165,14 @@ struct WeekStory: Equatable {
         // A week that ends yesterday begins on today's weekday.
         shifted.firstWeekday = calendar.component(.weekday, from: today)
         return (shifted, yesterday)
+    }
+
+    /// The seven days a check-in goes over: those before the day it was due, however late it is opened (owner,
+    /// 1 Jan 2027). One opened before it is due, as the coach can, goes over those before today.
+    static func checkInDays(
+        weekStart: Date, checkInWeekday: Int, today: Date, calendar: Calendar = .current
+    ) -> (calendar: Calendar, week: Date) {
+        let due = CheckInSchedule.dueDay(weekStart: weekStart, checkInWeekday: checkInWeekday, calendar: calendar)
+        return finishedDays(before: min(due, today), calendar: calendar)
     }
 }

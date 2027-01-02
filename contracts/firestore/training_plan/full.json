@@ -1,0 +1,91 @@
+{
+  "answers": {
+    "after_break": true,
+    "careful": [
+      "run"
+    ],
+    "cross_train": true,
+    "fixed": [
+      {
+        "day": 3,
+        "effort": "hard",
+        "kind": "ride",
+        "minutes": 60
+      }
+    ],
+    "goal": "time",
+    "lift_days": [
+      1,
+      4
+    ],
+    "long_ride_day": 6,
+    "long_run_day": 7,
+    "longest": {
+      "ride": 110,
+      "run": 65,
+      "swim": 40
+    },
+    "most_minutes": 540,
+    "pool_days": [
+      2,
+      4
+    ],
+    "raced_before": true,
+    "rest_days": [
+      5
+    ],
+    "sports": [
+      "run",
+      "ride"
+    ],
+    "usual_by_sport": {
+      "ride": 170,
+      "run": 100,
+      "swim": 60
+    },
+    "usual_minutes": 330,
+    "weak_sport": "swim"
+  },
+  "created_at": {
+    "$timestamp": "2027-01-02T09:15:30.250Z"
+  },
+  "ended_on": "2027-03-01",
+  "from": "2027-01-04",
+  "generator": 1,
+  "plan_id": "plan_contract_full",
+  "profile": "gentle",
+  "races": [
+    {
+      "day": "2027-04-18",
+      "distance": "olympic",
+      "priority": "B"
+    },
+    {
+      "day": "2027-06-27",
+      "distance": "half",
+      "priority": "A"
+    }
+  ],
+  "reason": "behind",
+  "replaces_plan_id": "plan_contract_minimal",
+  "settings": {
+    "distances.half.longest.ride": 175.5,
+    "hardShare.base": 0.12
+  },
+  "status": "replaced",
+  "threshold_tests": [
+    {
+      "day": "2027-02-02",
+      "kind": "ride",
+      "value": 210.5
+    }
+  ],
+  "thresholds": {
+    "ftp_w": 210.5,
+    "heart_max": 188.5,
+    "heart_rest": 48.5,
+    "run_pace_s": 301.5,
+    "swim_pace_s": 115.5
+  },
+  "user_id": "user_contract_full"
+}

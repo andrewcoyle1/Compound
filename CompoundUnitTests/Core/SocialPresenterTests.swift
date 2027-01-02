@@ -66,6 +66,11 @@ struct SocialFeedPresenterTests {
     /// Internal rather than private so `SocialCirclePresenterTests` can share the doubles.
     final class Interactor: SpyGlobalInteractor, SocialInteractor {
         var userId: String? = "me"
+        // MARK: - Breaks
+        var breakUntil: Date?
+        var friendsAway: [String: Date] = [:]
+        func friendAwayUntil(_ userId: String) -> Date? { friendsAway[userId] }
+        func endBreak() async throws { breakUntil = nil }
         /// Nil makes every code unknown; set it to accept a code as coming from that person.
         var acceptedInviter: UserModel?
         private(set) var acceptedInviteCodes: [String] = []
@@ -107,6 +112,22 @@ struct SocialFeedPresenterTests {
         var nudgedUserIdsToday: Set<String> = []
         var nudgeError: Error?
         private(set) var nudgeWrites: [String] = []
+
+        func getUser(userId: String) async throws -> UserModel {
+            guard let user = followingUsers.first(where: { $0.userId == userId }) else { throw URLError(.fileDoesNotExist) }
+            return user
+        }
+
+        var shares: [ShareModel] = []
+        func fetchShare(id: String) async throws -> ShareModel {
+            guard let share = shares.first(where: { $0.id == id }) else { throw URLError(.fileDoesNotExist) }
+            return share
+        }
+
+        func fetchChallenge(id: String) async throws -> ChallengeModel {
+            guard let challenge = challenges.first(where: { $0.id == id }) else { throw URLError(.fileDoesNotExist) }
+            return challenge
+        }
 
         func deleteDraftMeal() throws {
             deletedDraftCount += 1
@@ -182,15 +203,19 @@ struct SocialFeedPresenterTests {
         func showSocialProfileView(delegate: SocialProfileDelegate) { shown.append("socialProfile:\(delegate.user.userId)") }
         func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { shown.append("session:\(delegate.initialSession.id)") }
         func showWorkoutSessionThread(delegate: WorkoutSessionDetailDelegate) { shown.append("thread:\(delegate.initialSession.id)") }
+        func showSharedItemView(delegate: SharedItemDelegate) { shown.append("share:\(delegate.share.id)|\(delegate.senderName)") }
         func showEditUsernameView() { shown.append("editUsername") }
         func showWeeklyGoalView() { shown.append("weeklyGoal") }
         // MARK: - Challenges
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { shown.append("challenge:\(delegate.challenge.id)") }
         func showCreateChallengeView() { shown.append("createChallenge") }
+        func showNewGroupView(delegate: NewGroupDelegate) { shown.append("newGroup:\(delegate.group?.id ?? "")") }
+        func showGroupInvitationView(delegate: GroupInvitationDelegate) { shown.append("groupInvitation:\(delegate.group.id)") }
         func showFindPeopleView() { shown.append("findPeople") }
         func showInviteFriendView() { shown.append("inviteFriend") }
         func showInviteCodeView() { shown.append("inviteCode") }
         func showBarPeopleView() { shown.append("bar") }
+        func showTakeBreakView() { shown.append("takeBreak") }
         func showCirclePeopleView() { shown.append("everyone") }
         func showCommentsView(delegate: CommentsDelegate) { shown.append("comments") }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("template") }
@@ -272,6 +297,22 @@ struct SocialFeedPresenterTests {
         await TestManagers.eventually(timeout: .milliseconds(200)) { !screen.router.shown.isEmpty }
 
         #expect(screen.router.shown.isEmpty)
+        #expect(screen.router.alertTitles.isEmpty)
+    }
+
+    @Test("Test A Push About A Person Opens Them, And One That Is Gone Opens Nothing")
+    func testAPersonPushOpensThem() async {
+        let screen = makeScreen()
+        screen.interactor.followingUsers = [DashboardFixture.user("friend")]
+
+        for id in ["gone", "friend"] {
+            screen.presenter.onOpenFriendsItemReceived(Notification(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "follow", "actor_id": id]
+            ))
+        }
+
+        #expect(await TestManagers.eventually { !screen.router.shown.isEmpty })
+        #expect(screen.router.shown == ["socialProfile:friend"])
         #expect(screen.router.alertTitles.isEmpty)
     }
 

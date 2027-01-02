@@ -52,12 +52,12 @@ class TabBarPresenter {
             )
             selectedTab = tab
         case .session:
-            interactor.trackEvent(
-                eventName: "TabBarView_DeepLink_Session",
-                parameters: nil,
-                type: .analytic
-            )
+            interactor.trackEvent(eventName: "TabBarView_DeepLink_Session", parameters: nil, type: .analytic)
             // Social is where a session opens from; it hears the request and fetches it.
+            selectedTab = .social
+            deepLink.post()
+        case .person, .share, .challenge, .group:
+            interactor.trackEvent(eventName: "TabBarView_DeepLink_FriendsItem", parameters: nil, type: .analytic)
             selectedTab = .social
             deepLink.post()
         case .notifications:
@@ -70,11 +70,7 @@ class TabBarPresenter {
             selectedTab = .social
             deepLink.post()
         case .join:
-            interactor.trackEvent(
-                eventName: "TabBarView_DeepLink_Join",
-                parameters: nil,
-                type: .analytic
-            )
+            interactor.trackEvent(eventName: "TabBarView_DeepLink_Join", parameters: nil, type: .analytic)
             // Social accepts the invite and opens the inviter's profile.
             selectedTab = .social
             deepLink.post()
@@ -92,7 +88,48 @@ class TabBarPresenter {
                 type: .analytic
             )
             startTodaysWorkout(isShort: deepLink == .startShortWorkout)
+        case .logWeight:
+            logWeight()
+        case .logMeal(let entry):
+            logMeal(opensOn: entry)
         }
+    }
+
+    private func logWeight() {
+        interactor.trackEvent(eventName: "TabBarView_DeepLink_LogWeight", parameters: nil, type: .analytic)
+        selectedTab = .today
+        router.showLogWeightView()
+    }
+
+    /// A meal already begun is offered first, as on Today.
+    private func logMeal(opensOn entry: DeepLink.MealEntry?) {
+        interactor.trackEvent(eventName: "TabBarView_DeepLink_LogMeal", parameters: nil, type: .analytic)
+        selectedTab = .today
+        guard let userId = interactor.userId else { return }
+        let start: AddMealStart? = switch entry {
+        case .photo: .photo
+        case .barcode: .barcode
+        case .search: .search
+        case nil: nil
+        }
+        let now = Date()
+        let new = MealLogModel(authorId: userId, dayKey: now.dayKey, date: now, items: [])
+        guard let draft = interactor.draftMeal else {
+            router.showAddMealView(delegate: AddMealDelegate(mealLog: new, opensOn: start))
+            return
+        }
+        router.showDraftMealDialog(
+            onContinue: { [weak self] in
+                Task { @MainActor in self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: draft)) }
+            },
+            onStartNew: { [weak self] in
+                Task { @MainActor in
+                    // Its draft is written over by the new meal's if it can't be deleted.
+                    try? self?.interactor.deleteDraftMeal()
+                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: new, opensOn: start))
+                }
+            }
+        )
     }
 
     private func openWorkout() {

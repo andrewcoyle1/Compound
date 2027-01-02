@@ -9,6 +9,8 @@
 protocol TabBarInteractor: GlobalInteractor {
     var activeSession: WorkoutSessionModel? { get }
     var draftMeal: MealLogModel? { get }
+    var userId: String? { get }
+    func deleteDraftMeal() throws
     var activityNotifications: [ActivityNotificationModel] { get }
     var incomingFollowRequests: [FollowRequestModel] { get }
     func consumePendingDeepLink() -> DeepLink?

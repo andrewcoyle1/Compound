@@ -328,6 +328,132 @@
         "weeksToNextSpare": 3,
         "endedLastWeek": 0
       }
+    },
+    {
+      "name": "a short week with a break in it changes nothing",
+      "goal": 3,
+      "sessionsByWeek": [
+        3,
+        3,
+        1,
+        3
+      ],
+      "breaks": [
+        {
+          "fromDay": -5,
+          "untilDay": -2
+        }
+      ],
+      "expected": {
+        "weeks": 3,
+        "best": 3,
+        "spares": 0,
+        "filledWeeksAgo": [],
+        "earnedSpare": false,
+        "weeksToNextSpare": 1,
+        "endedLastWeek": 0
+      }
+    },
+    {
+      "name": "a break uses no spare",
+      "goal": 3,
+      "sessionsByWeek": [
+        3,
+        3,
+        3,
+        3,
+        1,
+        0
+      ],
+      "breaks": [
+        {
+          "fromDay": -5,
+          "untilDay": 0
+        }
+      ],
+      "expected": {
+        "weeks": 4,
+        "best": 4,
+        "spares": 1,
+        "filledWeeksAgo": [],
+        "earnedSpare": false,
+        "weeksToNextSpare": 4,
+        "endedLastWeek": 0
+      }
+    },
+    {
+      "name": "a week met on a break still counts",
+      "goal": 3,
+      "sessionsByWeek": [
+        3,
+        3,
+        3
+      ],
+      "breaks": [
+        {
+          "fromDay": -7,
+          "untilDay": 0
+        }
+      ],
+      "expected": {
+        "weeks": 3,
+        "best": 3,
+        "spares": 0,
+        "filledWeeksAgo": [],
+        "earnedSpare": false,
+        "weeksToNextSpare": 1,
+        "endedLastWeek": 0
+      }
+    },
+    {
+      "name": "the day back isn't a day away",
+      "goal": 3,
+      "sessionsByWeek": [
+        3,
+        3,
+        1,
+        0
+      ],
+      "breaks": [
+        {
+          "fromDay": -10,
+          "untilDay": -7
+        }
+      ],
+      "expected": {
+        "weeks": 0,
+        "best": 2,
+        "spares": 0,
+        "filledWeeksAgo": [],
+        "earnedSpare": false,
+        "weeksToNextSpare": 4,
+        "endedLastWeek": 2
+      }
+    },
+    {
+      "name": "a break ended on its first day is none",
+      "goal": 3,
+      "sessionsByWeek": [
+        3,
+        3,
+        1,
+        0
+      ],
+      "breaks": [
+        {
+          "fromDay": -5,
+          "untilDay": -5
+        }
+      ],
+      "expected": {
+        "weeks": 0,
+        "best": 2,
+        "spares": 0,
+        "filledWeeksAgo": [],
+        "earnedSpare": false,
+        "weeksToNextSpare": 4,
+        "endedLastWeek": 2
+      }
     }
   ]
 }

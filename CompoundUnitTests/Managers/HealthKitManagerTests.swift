@@ -80,7 +80,8 @@ struct HealthKitManagerTests {
         #expect(HealthDataScope.steps.typesToRead == [HKQuantityType(.stepCount)])
         #expect(HealthDataScope.runs.typesToShare.isEmpty)
         #expect(HealthDataScope.runs.typesToRead == [
-            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)
+            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling),
+            HKQuantityType(.distanceSwimming), HKQuantityType(.heartRate)
         ])
         #expect(HealthDataScope.nutrition.typesToShare.isEmpty)
         #expect(HealthDataScope.bodyMeasurements.typesToShare == [HKQuantityType(.bodyMass)])
@@ -90,6 +91,8 @@ struct HealthKitManagerTests {
         #expect(HealthDataScope.sex.typesToRead == [HKCharacteristicType(.biologicalSex)])
         #expect(HealthDataScope.height.typesToRead == [HKQuantityType(.height)])
         #expect(HealthDataScope.weight.typesToRead == [HKQuantityType(.bodyMass)])
+        #expect(HealthDataScope.sleep.typesToRead == [HKCategoryType(.sleepAnalysis)])
+        #expect(HealthDataScope.sleep.typesToShare.isEmpty)
         for scope in [HealthDataScope.dateOfBirth, .sex, .height, .weight] {
             #expect(scope.typesToShare.isEmpty)
         }

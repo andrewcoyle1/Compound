@@ -12,7 +12,7 @@ import Foundation
 class MesocycleManager {
 
     private let mesocycleSyncEngine: CollectionSyncEngine<Mesocycle>
-    private let systemMesocyclePersistence: any LocalCollectionPersistence<Mesocycle>
+    private let builtIn: BuiltInLibrary<Mesocycle>
     private let logManager: LogManager
     private let edits: PlanEditStore
     /// Read from the phone once for each account, and kept here so that screens follow a change.
@@ -42,7 +42,7 @@ class MesocycleManager {
 
     /// The shipped mesocycle templates. Read-only: the user starts one by copying it.
     var prebuiltMesocycles: [Mesocycle] {
-        (try? systemMesocyclePersistence.getCollection(managerKey: Self.systemManagerKey)) ?? []
+        builtIn.items
     }
 
     init(
@@ -53,7 +53,7 @@ class MesocycleManager {
         edits: PlanEditStore = PlanEditStore()
     ) {
         self.mesocycleSyncEngine = mesocycleSyncEngine
-        self.systemMesocyclePersistence = systemMesocyclePersistence
+        self.builtIn = BuiltInLibrary(persistence: systemMesocyclePersistence, managerKey: Self.systemManagerKey)
         self.logManager = logManager
         self.userDefaults = userDefaults
         self.edits = edits
@@ -166,7 +166,7 @@ extension MesocycleManager {
     /// Seeds the mesocycle templates from `PrebuiltMesocycles.json`. The mesocycles name their days by
     /// system workout id, so this runs after workout templates are seeded and is handed them —
     /// the same ordering exercises → workouts already follows.
-    func seedMesocyclesIfNeeded(workouts: [WorkoutTemplateModel]) throws {
+    func seedMesocyclesIfNeeded(workouts: [WorkoutTemplateModel]) async throws {
         guard !hasSeeded || seedingVersion < Self.currentSeedingVersion else { return }
         // With no workouts every mesocycle drops; carrying on would delete the seeded mesocycles,
         // seed nothing, and mark the library done with no retry.
@@ -175,12 +175,7 @@ extension MesocycleManager {
         let mesocycles = try loadPrebuiltMesocycles(workouts: workouts)
         guard !mesocycles.isEmpty else { return }
 
-        for mesocycle in prebuiltMesocycles {
-            try systemMesocyclePersistence.deleteDocument(managerKey: Self.systemManagerKey, id: mesocycle.id)
-        }
-        for mesocycle in mesocycles {
-            try systemMesocyclePersistence.saveDocument(managerKey: Self.systemManagerKey, mesocycle)
-        }
+        try await builtIn.replace(with: mesocycles)
         userDefaults.set(true, forKey: Self.hasSeededKey)
         userDefaults.set(Self.currentSeedingVersion, forKey: Self.seedingVersionKey)
     }

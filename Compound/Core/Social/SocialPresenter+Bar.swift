@@ -18,7 +18,7 @@ struct SocialPage {
     /// The face with the ring round it, and the plates that stand taller.
     var pickedId: String? {
         switch stage {
-        case .workout(let member, _), .quiet(let member, _): member.id
+        case .workout(let member, _), .quiet(let member, _), .away(let member, _): member.id
         case .full, .newWeek, .alone: nil
         }
     }
@@ -32,6 +32,7 @@ struct SocialPage {
         switch stage {
         case .workout(let member, _): "workout-\(member.id)"
         case .quiet(let member, _): "quiet-\(member.id)"
+        case .away(let member, _): "away-\(member.id)"
         case .full: "full"
         case .newWeek: "newWeek"
         case .alone: "alone"
@@ -44,6 +45,8 @@ enum SocialStage {
     case workout(CircleMember, WorkoutSessionRowPresenter)
     /// Nothing from them yet this week, and the day they last trained.
     case quiet(CircleMember, lastTrained: Date?)
+    /// On a break, and the day they are back.
+    case away(CircleMember, until: Date)
     /// Everyone met their own goal.
     case full
     /// Nothing on the bar yet: how last week went.
@@ -97,16 +100,19 @@ extension SocialPresenter {
 
     private func readerAlone(_ reader: UserModel, now: Date) -> CircleMember {
         let trained = interactor.workoutSessions.contains { $0.isFinishedWorkout && Calendar.current.isDate($0.dateCreated, inSameDayAs: now) }
-        return withWeeklyProgress(CircleMember(user: reader, trainedToday: trained, canNudge: false), readerId: reader.userId, now: now)
+        return withWeeklyProgress(CircleMember(user: reader, trainedToday: trained, canNudge: false, awayUntil: interactor.breakUntil), readerId: reader.userId, now: now)
     }
 
     private func makeBar(of members: [CircleMember], readerId: String, inWeekOf date: Date) -> SharedBar {
-        SharedBar.make(users: members.map(\.user), readerId: readerId, sessions: circleSessions, inWeekOf: date)
+        SharedBar.make(
+            users: members.map(\.user), readerId: readerId, sessions: circleSessions, away: Set(members.filter(\.isAway).map(\.id)), inWeekOf: date
+        )
     }
 
     private func stage(bar: SharedBar, members: [CircleMember], mine: CircleMember, now: Date) -> SocialStage {
+        if let picked = members.first(where: { $0.id == pickedPersonId }), members.count > 1 { return card(of: picked, now: now) }
+        if mine.isAway { return card(of: mine, now: now) }
         guard members.count > 1 else { return .alone(mine) }
-        if let picked = members.first(where: { $0.id == pickedPersonId }) { return card(of: picked, now: now) }
         if bar.isFull { return .full }
         if bar.isEmpty {
             let lastWeek = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: now) ?? now
@@ -114,13 +120,14 @@ extension SocialPresenter {
         }
         // The friend who trained last, else the reader's own.
         let latest = members
-            .filter { !$0.isCurrentUser }
+            .filter { !$0.isCurrentUser && !$0.isAway }
             .compactMap { member in lastWorkout(of: member.id, inWeekOf: now).map { (member, $0.dateCreated) } }
             .max { $0.1 < $1.1 }
         return card(of: latest?.0 ?? mine, now: now)
     }
 
     private func card(of member: CircleMember, now: Date) -> SocialStage {
+        if let back = member.awayUntil { return .away(member, until: back) }
         if let session = lastWorkout(of: member.id, inWeekOf: now) {
             return .workout(member, workoutCard(for: session, author: member.user))
         }
@@ -151,37 +158,51 @@ extension SocialPresenter {
         return card
     }
 
-    // MARK: - On the card
+    // MARK: - A break
 
-    /// "40 min ago, 3rd of 4 this week"
-    func when(_ card: WorkoutSessionRowPresenter, by member: CircleMember) -> String {
-        CircleWords.when(
-            card.session.endedAt ?? card.session.dateCreated,
-            number: max(card.weeklyWorkoutNumber, 1),
-            goal: member.weeklyGoal
-        )
+    /// For someone who has trained, and isn't away already.
+    var offersBreak: Bool { interactor.breakUntil == nil && interactor.workoutSessions.contains { $0.isFinishedWorkout } }
+
+    func onTakeBreakPressed() { router.showTakeBreakView() }
+
+    func onBackPressed() {
+        interactor.playHaptic(option: .success)
+        pickedPersonId = nil
+        Task {
+            do {
+                try await interactor.endBreak()
+            } catch {
+                interactor.trackEvent(eventName: "SocialView_EndBreak_Fail", parameters: error.eventParameters, type: .severe)
+                router.showAlert(title: String(localized: "Unable to End Your Break"), error: error)
+            }
+        }
     }
 
-    /// The weight lifted, in the reader's own unit; the sets of a workout without weights.
-    func figure(of card: WorkoutSessionRowPresenter) -> (value: String, unit: String) {
-        let kilograms = card.session.loggedVolumeKg
-        guard kilograms > 0 else {
-            let sets = card.workingSetCount
-            return (sets.formatted(), sets == 1 ? String(localized: "set") : String(localized: "sets"))
-        }
-        let isPounds = interactor.currentUser?.submittedWeightUnitPreference == .pounds
-        let value = UnitConversion.convertWeight(kilograms, to: isPounds ? ExerciseWeightUnit.pounds : .kilograms)
-        return (
-            value.formatted(.number.precision(.fractionLength(0))),
-            (isPounds ? ExerciseWeightUnit.pounds : .kilograms).abbreviation
+    /// The last workout of someone away, to cheer them on with.
+    func lastCard(of member: CircleMember) -> WorkoutSessionRowPresenter? {
+        circleSessions
+            .filter { $0.authorId == member.id && $0.isFinishedWorkout && !$0.isHidden(from: interactor.currentUser?.userId) }
+            .max { $0.dateCreated < $1.dateCreated }
+            .map { workoutCard(for: $0, author: member.user) }
+    }
+
+    // MARK: - On the card
+
+    /// Their week, and never the weight: "3rd", "of 4", "this week".
+    func place(of card: WorkoutSessionRowPresenter, by member: CircleMember) -> CircleWorkoutCard.Place {
+        let number = max(card.weeklyWorkoutNumber, 1)
+        let isFull = number >= member.weeklyGoal
+        return CircleWorkoutCard.Place(
+            number: CircleWords.ordinal(number),
+            goal: number > member.weeklyGoal ? nil : String(localized: "of \(member.weeklyGoal)"),
+            week: !isFull ? String(localized: "this week")
+                : member.isCurrentUser ? String(localized: "Your week is full") : String(localized: "\(member.firstName)’s week is full")
         )
     }
 
     /// "48 min, 16 sets"
     func detail(of card: WorkoutSessionRowPresenter) -> String {
-        [card.durationText, card.session.loggedVolumeKg > 0 ? Format.sets(Double(card.workingSetCount)) : nil]
-            .compactMap { $0 }
-            .joined(separator: ", ")
+        [card.durationText, Format.sets(Double(card.workingSetCount))].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// The drawing of the first exercise that has one.
@@ -192,6 +213,7 @@ extension SocialPresenter {
     // MARK: - Who cheered
 
     func cheers(for card: WorkoutSessionRowPresenter, on bar: SharedBar) -> (faces: [FaceStack.Face], text: String) {
+        guard card.session.isKeptPrivate != true else { return ([], String(localized: "Only you see this one")) }
         let readerId = interactor.currentUser?.userId
         let known = card.session.likedByUserIds.filter { $0 != readerId }.compactMap { id in
             interactor.followingUsers.first { $0.userId == id }

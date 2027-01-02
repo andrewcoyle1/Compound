@@ -41,6 +41,8 @@ struct TodayMoment: Identifiable, Equatable {
         case checkIn
         case weighIn
         case workout
+        /// A swim, a ride or a run from the training plan.
+        case cardio(TodayCardio)
         case rest
         /// One already logged.
         case meal(MealLogModel)
@@ -63,6 +65,12 @@ struct TodayMoment: Identifiable, Equatable {
     var time: Date?
     /// How far along it is, 0 to 1.
     var fraction: Double = 0
+    /// It can be done today, but the training plan has it on another day. So the day never opens on it.
+    var waits = false
+
+    var isCardio: Bool {
+        if case .cardio = kind { true } else { false }
+    }
 }
 
 // MARK: - Building the day
@@ -78,6 +86,10 @@ struct TodayMoments: Equatable {
         var training: TodayChecklist.Training = .nothingPlanned
         /// When the workout finished today began.
         var trainedAt: Date?
+        /// The training plan's sessions for today, but for its lifts.
+        var cardio: [TodayCardio] = []
+        /// The training plan has no lift today.
+        var liftWaits = false
         var isFoodDone = false
         /// Nil until steps have ever arrived.
         var steps: (isDone: Bool, fraction: Double)?
@@ -109,7 +121,8 @@ struct TodayMoments: Equatable {
     /// When something was first done on the same day last week, as a time today.
     static func plannedTime(_ times: [Date], now: Date, calendar: Calendar = .current) -> Date? {
         guard let lastWeek = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
-        let minutes = times.filter { calendar.isDate($0, inSameDayAs: lastWeek) }.map { minute(of: $0, calendar) }
+        let day = calendar.dayRange(of: lastWeek)
+        let minutes = times.filter(day.contains).map { minute(of: $0, calendar) }
         guard let first = minutes.min() else { return nil }
         return calendar.date(bySettingHour: first / 60, minute: first % 60, second: 0, of: now)
     }
@@ -117,11 +130,16 @@ struct TodayMoments: Equatable {
     /// The meals eaten on the same day last week that are still to come today.
     static func expectedMeals(_ meals: [MealLogModel], now: Date, calendar: Calendar = .current) -> [(name: MealName, time: Date)] {
         // The day's totals from Apple Health are not a meal, and carry no time of one.
-        let times = meals.filter { !$0.isHealthKitImport }.map(\.date)
+        // Only these two days are asked about, so only their meals are named.
+        let today = calendar.dayRange(of: now)
+        let lastWeek = calendar.date(byAdding: .day, value: -7, to: now).map { calendar.dayRange(of: $0) }
+        let times = meals
+            .filter { (today.contains($0.date) || lastWeek?.contains($0.date) == true) && !$0.isHealthKitImport }
+            .map(\.date)
         return [MealName.breakfast, .lunch, .dinner].compactMap { name in
             let own = times.filter { MealName(at: $0, calendar: calendar) == name }
             guard let time = plannedTime(own, now: now, calendar: calendar),
-                  !own.contains(where: { calendar.isDate($0, inSameDayAs: now) }),
+                  !own.contains(where: today.contains),
                   minute(of: now, calendar) <= minute(of: time, calendar) + lateMinutes else { return nil }
             return (name, time)
         }
@@ -143,7 +161,7 @@ struct TodayMoments: Equatable {
         if input.hasSetUp { others.append(TodayMoment(id: "setUp", kind: .setUp)) }
         if input.hasCheckIn { others.append(TodayMoment(id: "checkIn", kind: .checkIn)) }
 
-        let weighedAt = input.weighInTimes.filter { calendar.isDate($0, inSameDayAs: now) }.max()
+        let weighedAt = input.weighInTimes.filter(calendar.dayRange(of: now).contains).max()
         if weighedAt != nil || !input.isTrainingOnly {
             others.append(TodayMoment(
                 id: "weighIn",
@@ -154,6 +172,7 @@ struct TodayMoments: Equatable {
         }
 
         if case .planned = input.training { planned["workout"] = plannedTime(input.workoutTimes, now: now, calendar: calendar) }
+        others += input.cardio.map { TodayMoment(id: $0.id, kind: .cardio($0), isDone: $0.isDone) }
         others.append(trainingMoment(input, time: ahead(planned["workout"])))
 
         for food in foodMoments(input, now: now, calendar: calendar) {
@@ -167,7 +186,8 @@ struct TodayMoments: Equatable {
             others.append(TodayMoment(id: "health", kind: .health))
         }
 
-        let eaten = input.meals.filter { $0.dayKey == now.dayKey }.sorted { $0.date < $1.date }
+        let today = now.dayKey
+        let eaten = input.meals.filter { $0.dayKey == today }.sorted { $0.date < $1.date }
         let meals = eaten.map { TodayMoment(id: $0.mealId, kind: .meal($0), isDone: true, time: $0.date) }
         return TodayMoments(all: ordered(others + meals, planned: planned, now: now, calendar: calendar))
     }
@@ -189,7 +209,7 @@ struct TodayMoments: Equatable {
         switch input.training {
         case .done: return TodayMoment(id: "workout", kind: .workout, isDone: true, time: input.trainedAt)
         case .restDay: return TodayMoment(id: "rest", kind: .rest, isDone: true)
-        case .planned: return TodayMoment(id: "workout", kind: .workout, time: time)
+        case .planned: return TodayMoment(id: "workout", kind: .workout, time: input.liftWaits ? nil : time, waits: input.liftWaits)
         case .nothingPlanned: return TodayMoment(id: "program", kind: .program)
         }
     }
@@ -199,10 +219,12 @@ struct TodayMoments: Equatable {
         let midday = max(now, calendar.date(bySettingHour: weighInUntilHour, minute: 0, second: 0, of: now) ?? now)
         /// What has no time comes after what has, in this order.
         let place = { (moment: TodayMoment) -> (Date, Int) in
+            if moment.waits { return (.distantFuture, 3) }
             switch moment.kind {
             case .setUp: return (.distantPast, 0)
             case .checkIn: return (.distantPast, 1)
             case .workout: return (moment.time ?? planned[moment.id] ?? midday, 0)
+            case .cardio: return (midday, 0)
             case .nextMeal: return (moment.time ?? planned[moment.id] ?? .distantFuture, 1)
             case .weighIn: return (moment.time ?? .distantFuture, 2)
             case .program: return (.distantFuture, 0)
@@ -238,18 +260,22 @@ struct TodayMoments: Equatable {
         if isBack, let workout = find([.workout]), !workout.isDone { return workout }
         if opensSetUp, let setUp = find([.setUp]) { return setUp }
         if let checkIn = find([.checkIn]) { return checkIn }
-        if isComplete { return find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
+        // What the checklist counts can all be done with a ride still to go.
+        if isComplete { return all.first { $0.isCardio && !$0.isDone } ?? find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
 
         let isMorning = calendar.component(.hour, from: now) < Self.weighInUntilHour
         let next = all.first { moment in
-            guard !moment.isDone else { return false }
+            guard !moment.isDone, !moment.waits else { return false }
             switch moment.kind {
-            case .workout, .nextMeal: return true
+            case .workout, .cardio, .nextMeal: return true
             case .weighIn: return isMorning
             case .program: return isNew
             default: return false
             }
         }
-        return next ?? all.first { !$0.isDone && $0.kind != .program && $0.kind != .health && $0.kind != .setUp } ?? all.first
+        return next
+            ?? all.first { !$0.isDone && !$0.waits && $0.kind != .program && $0.kind != .health && $0.kind != .setUp }
+            ?? all.last { $0.isCardio }
+            ?? all.first
     }
 }

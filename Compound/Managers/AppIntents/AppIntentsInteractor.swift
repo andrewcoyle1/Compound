@@ -10,14 +10,15 @@
 import Foundation
 
 @MainActor
-protocol AppIntentsInteractor {
+protocol AppIntentsInteractor: WorkoutStartInteractor {
     var mayKeepData: Bool { get }
     var currentUser: UserModel? { get }
-    var activeSession: WorkoutSessionModel? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var activeMesocycle: Mesocycle? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
     var allWorkoutTemplates: [WorkoutTemplateModel] { get }
+    /// A launch made for an intent shows no screen, so nothing else has read them yet.
+    func openKeptLogs() async
     /// `microcycleIndex` is 1-based; nil for a template started on its own.
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws
     func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws
@@ -46,6 +47,7 @@ enum AppIntentsError: LocalizedError, Equatable {
     case notSignedIn
     case workoutNotFound
     case weightOutOfRange
+    case bodyFatOutOfRange
 
     var errorDescription: String? {
         switch self {
@@ -53,6 +55,7 @@ enum AppIntentsError: LocalizedError, Equatable {
         case .notSignedIn: return String(localized: "Open Compound and sign in first.")
         case .workoutNotFound: return String(localized: "That workout isn't in your library any more.")
         case .weightOutOfRange: return String(localized: "That doesn't look like a body weight. Try again with a number between 20 and 400 kg.")
+        case .bodyFatOutOfRange: return String(localized: "That doesn't look like a body fat. Try again with a number between 2 and 75%.")
         }
     }
 }
@@ -89,7 +92,11 @@ extension AppIntentsInteractor {
         }
         let mesocycle = activeMesocycle
         let mesocycleId = mesocycle?.workoutTemplates.contains { $0.id == template.id } == true ? mesocycle?.id : nil
-        try await startWorkout(for: template, in: mesocycleId, microcycleIndex: microcycleIndex(of: template, in: mesocycleId))
+        let round = microcycleIndex(of: template, in: mesocycleId)
+        try await startWorkout(
+            for: template, in: mesocycleId, microcycleIndex: round,
+            isDeloadCycle: lightDay(for: template.id, round: round, of: mesocycleId == nil ? nil : activeMesocycleRun?.mesocycle) != nil
+        )
         openWorkoutTracker()
         return AppIntentsPhrasing.started(name: template.name)
     }
@@ -106,14 +113,17 @@ extension AppIntentsInteractor {
 
     /// Writes the entry and the profile's current weight, as the Log Weight screen does.
     /// `unit` nil means the user's own preference.
-    func logWeightFromIntent(value: Double, unit: WeightUnitPreference?, date: Date = Date()) async throws -> String {
+    func logWeightFromIntent(value: Double, unit: WeightUnitPreference?, bodyFat: Double? = nil, date: Date = Date()) async throws -> String {
         let user = try readyUser()
         let unit = unit ?? user.submittedWeightUnitPreference ?? .kilograms
         let weightKg = UnitConversion.convertWeightToKg(value, from: unit)
         guard (20...400).contains(weightKg) else { throw AppIntentsError.weightOutOfRange }
-        try await saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry(authorId: user.userId, weightKg: weightKg, date: date))
+        guard bodyFat.map(BodyFat.range.contains) ?? true else { throw AppIntentsError.bodyFatOutOfRange }
+        try await saveBodyMeasurement(
+            bodyMeasurement: BodyMeasurementEntry(authorId: user.userId, weightKg: weightKg, bodyFatPercentage: bodyFat, date: date)
+        )
         try await updateWeight(userId: user.userId, weight: weightKg, weightUnitPreference: unit)
-        return AppIntentsPhrasing.loggedWeight(value, unit: unit)
+        return AppIntentsPhrasing.loggedWeight(value, unit: unit, bodyFat: bodyFat)
     }
 
     func workoutsThisWeek(now: Date = Date(), calendar: Calendar = .current) throws -> (count: Int, sentence: String) {
@@ -149,8 +159,9 @@ enum AppIntentsPhrasing {
         String(localized: "You already have \(name) in progress, so I've opened that instead.")
     }
 
-    static func loggedWeight(_ value: Double, unit: WeightUnitPreference) -> String {
+    static func loggedWeight(_ value: Double, unit: WeightUnitPreference, bodyFat: Double? = nil) -> String {
         let weight = "\(value.formatted(.number.precision(.fractionLength(1)))) \(unit == .kilograms ? "kg" : "lb")"
+        if let bodyFat { return String(localized: "Logged \(weight) and \(BodyFat.words(bodyFat)) body fat.") }
         return String(localized: "Logged \(weight).")
     }
 

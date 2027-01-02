@@ -12,7 +12,7 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allTraining: [MethodInfo] {
-        [estimatedOneRepMax, smartProgression, mesocycleDeload, warmupSets, restIntervals, tonnage, workoutLength]
+        [estimatedOneRepMax, smartProgression, mesocycleDeload, lighterDay, shortNight, warmupSets, restIntervals, tonnage, workoutLength]
     }
 
     static let estimatedOneRepMax = MethodInfo(
@@ -57,16 +57,47 @@ extension MethodInfo {
     static let mesocycleDeload = MethodInfo(
         id: "training.deload",
         title: "Deload Week",
-        summary: "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment, and a step lighter where 90% would round back to the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks.",
+        summary: "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks.",
         formula: """
         sets kept = max(1, ⌈planned working sets × 0.5⌉)
-        weight = planned weight × 0.90, rounded down to equipment
+        weight = planned weight × 0.90, rounded to the nearest the equipment makes below the plan
         assistance = planned assistance × 1.10
         progression afterwards reads past the deload week
         """,
         limitations: "Deloading is widely practised but little studied. The one trial found that a full week off mid-programme did not change muscle growth and slightly reduced strength gains, so the benefit is mainly recovery and practicality.",
         ownChoices: "Half the sets, 90% of the weight (the middle of 85–95%), and keeping warm-ups are Compound's own choices. When the deload falls is set by the mesocycle.",
         citations: [.bell2023, .rogerson2024, .bell2022, .coleman2024]
+    )
+
+    static let lighterDay = MethodInfo(
+        id: "training.lighterDay",
+        title: "A Lighter Day",
+        summary: "When you pick Make it lighter, or your training plan has a light lift that day, the workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next full workout carries on where you were. Lifters and coaches cut sets and effort in the same way when they plan an easier week.",
+        formula: """
+        sets kept = max(1, ⌈planned working sets × 0.5⌉)
+        weight = planned weight × 0.90, rounded to the nearest the equipment makes below the plan
+        assistance = planned assistance × 1.10
+        weekly goal: counts as 1 workout
+        progression and usual time: left out
+        time = usual time × sets kept ÷ planned sets
+        """,
+        limitations: "The sources describe easier weeks that were planned ahead, not one day picked on the spot, and no trial has tested that. Many lighter days in a row are simply less training.",
+        ownChoices: "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices. So is keeping lifts light in a training plan's easier weeks, in the last weeks before a race and in a week with a sore spot.",
+        citations: [.rogerson2024, .bell2022]
+    )
+
+    static let shortNight = MethodInfo(
+        id: "training.shortNight",
+        title: "A Short Night",
+        summary: "With your yes, Compound reads from Apple Health how long you were asleep, and tells you on Today after a short night. Short means under 6 hours and at least an hour less than you usually sleep. It changes nothing in your workout. In a review of 77 studies, one night of 6 hours or less, or none, lowered performance the same or the next day: strength by about 3% on average and endurance by about 6%.",
+        formula: """
+        asleep = minutes asleep from 6 pm to 6 pm, each counted once
+        usual = median of the 28 nights before, with at least 14
+        short = asleep < 6 h and usual − asleep ≥ 1 h
+        """,
+        limitations: "The averages hide large differences between people and between studies, so they can't say how you will do today. A watch estimates sleep from movement and heart rate, and can be well out on one night. Apple Health doesn't tell an app when reading is switched off, so no line can also mean that nothing was found.",
+        ownChoices: "The review counted 6 hours or less as sleep loss. Showing the line only under 6 hours and an hour below your usual, needing 14 nights of the last 28, and reading less than 2 hours as a watch that wasn't worn all night are Compound's own choices.",
+        citations: [.craven2022]
     )
 
     static let warmupSets = MethodInfo(
@@ -115,7 +146,7 @@ extension MethodInfo {
     static let workoutLength = MethodInfo(
         id: "training.workoutLength",
         title: "About How Long",
-        summary: "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes.",
+        summary: "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. Ten-minute workouts, easy rounds and lighter days are left out, and a lighter one is given its share of that time by its sets. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes.",
         formula: """
         minutes = median of the last 5 times + 2.5 × (sets now − sets before)
                   − 1.5 × sets newly paired + the change in rest

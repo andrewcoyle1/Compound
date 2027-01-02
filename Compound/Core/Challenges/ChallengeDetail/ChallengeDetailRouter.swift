@@ -4,7 +4,7 @@
 //
 
 @MainActor
-protocol ChallengeDetailRouter: GlobalRouter {
+protocol ChallengeDetailRouter: GlobalRouter, ShareSheetRouter {
     func showSocialProfileView(delegate: SocialProfileDelegate)
     func showCreateChallengeView()
 }

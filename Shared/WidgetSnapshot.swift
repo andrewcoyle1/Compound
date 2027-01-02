@@ -121,6 +121,7 @@ enum WidgetSnapshotStore {
 
     /// On sign-out, so the home screen stops showing the previous account.
     static func clear(from defaults: UserDefaults? = SharedWorkoutStorage.sharedDefaults) {
+        DaySnapshotStore.clear(from: defaults)
         guard let defaults, defaults.data(forKey: key) != nil else { return }
         defaults.removeObject(forKey: key)
         WidgetCenter.shared.reloadAllTimelines()

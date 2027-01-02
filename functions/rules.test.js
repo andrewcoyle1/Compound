@@ -85,8 +85,8 @@ t("users: only the owner deletes their profile, whatever its username (account d
     await assertSucceeds(deleteDoc(doc(db(BOB), `users/${BOB}`)));
 });
 
-t("ai_usage, server_state and erasures: closed to every client", async () => {
-    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy", `erasures/${ALICE}`]) {
+t("ai_usage, push_claims, server_state and erasures: closed to every client", async () => {
+    for (const path of [`ai_usage/${ALICE}`, `push_claims/${ALICE}_${BOB}`, "server_state/account_privacy", `erasures/${ALICE}`]) {
         await seed(path, { n: 1 });
         await assertFails(getDoc(doc(db(ALICE), path)));
         await assertFails(setDoc(doc(db(ALICE), path), { n: 0 }));
@@ -286,14 +286,30 @@ t("contract: a follow request is created by its requester and answered by its ta
 
 t("contract: the actor writes a notification to its recipient, who alone reads it; not once blocked", async () => {
     const path = (id) => `users/${FRIEND}/notifications/${id}`;
-    await assertSucceeds(setDoc(doc(db(ACTOR), path("full")), contractFixture("activity_notification")));
+    // Only the functions ask someone into a group, so no client names one.
+    const { group_id, ...full } = contractFixture("activity_notification");
+    await assertFails(setDoc(doc(db(ACTOR), path("full")), { ...full, group_id }));
+    await assertSucceeds(setDoc(doc(db(ACTOR), path("full")), full));
     await assertSucceeds(setDoc(doc(db(ACTOR), path("minimal")), contractFixture("activity_notification", "minimal")));
-    await assertFails(setDoc(doc(db(BOB), path("forged")), contractFixture("activity_notification")));
+    await assertFails(setDoc(doc(db(BOB), path("forged")), full));
     await assertFails(getDoc(doc(db(ACTOR), path("full"))));
     await assertSucceeds(getDoc(doc(db(FRIEND), path("full"))));
     await assertSucceeds(updateDoc(doc(db(FRIEND), path("full")), { is_read: true }));
     await friendBlocksActor();
-    await assertFails(setDoc(doc(db(ACTOR), path("again")), contractFixture("activity_notification")));
+    await assertFails(setDoc(doc(db(ACTOR), path("again")), full));
+});
+
+t("notifications: whoever asked someone in can't take the question back to ask again", async () => {
+    for (const type of ["challenge_invited", "group_invited", "follow"]) {
+        const path = `users/${FRIEND}/notifications/${type}`;
+        await seed(path, { ...contractFixture("activity_notification"), type, actor_id: ACTOR });
+        const allowed = type === "follow" ? assertSucceeds : assertFails;
+        const { group_id, ...like } = { ...contractFixture("activity_notification"), type: "like", actor_id: ACTOR };
+        await assertSucceeds(updateDoc(doc(db(FRIEND), path), { is_read: true }));
+        await allowed(setDoc(doc(db(ACTOR), path), like));
+        await allowed(deleteDoc(doc(db(ACTOR), path)));
+        await assertSucceeds(deleteDoc(doc(db(FRIEND), path)));
+    }
 });
 
 // The workout a comment is on, which the rules look for under its named author.
@@ -321,14 +337,65 @@ t("contract: a comment is created by its author, soft-deleted by them and liked 
 
 t("contract: a challenge is created by its owner and read by its members only", async () => {
     for (const name of ["full", "minimal"]) {
-        const challenge = contractFixture("challenge", name);
+        // As it starts: with its owner alone.
+        const challenge = { ...contractFixture("challenge", name), member_ids: [contractFixture("challenge", name).owner_id] };
         await assertFails(setDoc(doc(db(BOB), `challenges/${challenge.id}`), challenge));
         await assertSucceeds(setDoc(doc(db(challenge.owner_id), `challenges/${challenge.id}`), challenge));
     }
     const full = contractFixture("challenge");
+    await seed(`challenges/${full.id}`, full);
     await assertSucceeds(getDoc(doc(db(FRIEND), `challenges/${full.id}`)));
     await assertFails(getDoc(doc(db(BOB), `challenges/${full.id}`)));
     await assertSucceeds(updateDoc(doc(db(FRIEND), `challenges/${full.id}`), { member_ids: arrayRemove(FRIEND) }));
+});
+
+t("challenges: nobody is in one without their own yes", async () => {
+    const challenge = { ...contractFixture("challenge"), member_ids: [ACTOR], invited_ids: [FRIEND, BOB], ends_at: later(5) };
+    const path = `challenges/${challenge.id}`;
+    const ref = (as) => doc(db(as), path);
+    await seed(path, challenge);
+    await seed(`${path}/progress/${ACTOR}`, contractFixture("challenge_progress"));
+    await seed("challenges/older", { ...contractFixture("challenge", "minimal"), id: "older", member_ids: [ACTOR] });
+    // Whoever is asked reads what they are asked, and nobody's count.
+    await assertSucceeds(getDoc(ref(FRIEND)));
+    await assertFails(getDoc(ref(MALLORY)));
+    await assertFails(getDoc(doc(db(FRIEND), `${path}/progress/${ACTOR}`)));
+    for (const field of ["member_ids", "invited_ids"]) {
+        await assertSucceeds(getDocs(query(collection(db(FRIEND), "challenges"), where(field, "array-contains", FRIEND))));
+        await assertFails(getDocs(query(collection(db(FRIEND), "challenges"), where(field, "array-contains", BOB))));
+    }
+    // Not by the owner, not for someone else, and not by someone nobody asked.
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, FRIEND] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: [ACTOR, FRIEND, BOB], invited_ids: [] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: [ACTOR, FRIEND] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: [FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(MALLORY), { member_ids: [ACTOR, MALLORY], invited_ids: [FRIEND, BOB] }));
+    await assertSucceeds(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND), invited_ids: arrayRemove(FRIEND) }));
+    await assertSucceeds(getDoc(doc(db(FRIEND), `${path}/progress/${ACTOR}`)));
+    // What it is can't be changed, and the owner may take an invitation back.
+    await assertFails(updateDoc(ref(ACTOR), { kind: "race" }));
+    await assertFails(updateDoc(ref(ACTOR), { target_sessions: 2 }));
+    await assertSucceeds(updateDoc(ref(ACTOR), { invited_ids: [] }));
+    await assertFails(updateDoc(ref(BOB), { member_ids: arrayUnion(BOB), invited_ids: [] }));
+    // Too late for one that is over.
+    await seed(path, { ...challenge, ends_at: later(-1) });
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND), invited_ids: arrayRemove(FRIEND) }));
+});
+
+t("challenges: one is created with a kind it can have, its owner in it, and fifty people at most", async () => {
+    const challenge = { ...contractFixture("challenge"), member_ids: [ACTOR], invited_ids: [FRIEND] };
+    const create = (change) => setDoc(doc(db(ACTOR), `challenges/${challenge.id}`), { ...challenge, ...change });
+    await assertFails(create({ kind: "league" }));
+    await assertFails(create({ invited_ids: [ACTOR] }));
+    await assertFails(create({ invited_ids: FRIEND }));
+    // An older app puts people straight into a race. Nobody can into one done together.
+    await assertSucceeds(setDoc(doc(db(ACTOR), "challenges/race"), { ...challenge, id: "race", kind: "race", member_ids: [ACTOR, BOB] }));
+    await assertSucceeds(updateDoc(doc(db(ACTOR), "challenges/race"), { member_ids: [ACTOR, BOB, ALICE] }));
+    await assertFails(create({ member_ids: [ACTOR, BOB] }));
+    await assertFails(create({ invited_ids: Array.from({ length: 50 }, (_, index) => `u${index}`) }));
+    await assertSucceeds(create({}));
+    await assertFails(updateDoc(doc(db(ACTOR), `challenges/${challenge.id}`), { member_ids: [ACTOR, BOB] }));
 });
 
 t("contract: challenge progress is read by members and written by no client", async () => {
@@ -339,6 +406,71 @@ t("contract: challenge progress is read by members and written by no client", as
     await assertSucceeds(getDoc(doc(db(FRIEND), path)));
     await assertFails(getDoc(doc(db(BOB), path)));
     await assertFails(setDoc(doc(db(FRIEND), path), contractFixture("challenge_progress")));
+});
+
+t("groups: asked, joined, left and handed on, each by the person it is about", async () => {
+    for (const name of ["full", "minimal"]) {
+        const fixture = { ...contractFixture("group", name), member_ids: [contractFixture("group", name).owner_id] };
+        await assertFails(setDoc(doc(db(BOB), `groups/${fixture.id}`), fixture));
+        await assertSucceeds(setDoc(doc(db(fixture.owner_id), `groups/${fixture.id}`), fixture));
+    }
+    const group = { ...contractFixture("group"), owner_id: ACTOR, member_ids: [ACTOR, ALICE], invited_ids: [FRIEND, BOB] };
+    const path = `groups/${group.id}`;
+    const ref = (as) => doc(db(as), path);
+    await seed(path, group);
+    for (const person of [ACTOR, ALICE, FRIEND]) await assertSucceeds(getDoc(ref(person)));
+    await assertFails(getDoc(ref(MALLORY)));
+    for (const field of ["member_ids", "invited_ids"]) {
+        await assertSucceeds(getDocs(query(collection(db(FRIEND), "groups"), where(field, "array-contains", FRIEND))));
+    }
+    await assertFails(getDocs(query(collection(db(FRIEND), "groups"), where("member_ids", "array-contains", ACTOR))));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, MALLORY] }));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, ""] }));
+    await assertFails(updateDoc(ref(ALICE), { name: "Mine" }));
+    await assertFails(updateDoc(ref(ALICE), { invited_ids: [] }));
+    await assertFails(updateDoc(ref(MALLORY), { member_ids: [ACTOR, ALICE, MALLORY] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND, BOB), invited_ids: [] }));
+    await assertSucceeds(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND), invited_ids: arrayRemove(FRIEND) }));
+    await assertFails(updateDoc(ref(ALICE), { member_ids: arrayRemove(FRIEND) }));
+    await assertSucceeds(updateDoc(ref(FRIEND), { member_ids: arrayRemove(FRIEND) }));
+    await assertSucceeds(updateDoc(ref(ACTOR), { name: "Garage" }));
+    // Handed to someone in it, by someone on their way out.
+    await assertFails(updateDoc(ref(ALICE), { owner_id: ALICE }));
+    await assertFails(updateDoc(ref(ACTOR), { owner_id: BOB, member_ids: [ALICE] }));
+    await assertFails(updateDoc(ref(ACTOR), { owner_id: ALICE }));
+    await assertSucceeds(updateDoc(ref(ACTOR), { owner_id: ALICE, member_ids: arrayRemove(ACTOR) }));
+    await assertFails(deleteDoc(ref(ACTOR)));
+    await assertSucceeds(deleteDoc(ref(ALICE)));
+});
+
+t("groups: eight people at most, a short name, and nothing else in it", async () => {
+    const group = { ...contractFixture("group"), member_ids: [contractFixture("group").owner_id] };
+    const create = (change) => setDoc(doc(db(group.owner_id), `groups/${group.id}`), { ...group, ...change });
+    await assertFails(create({ name: "" }));
+    await assertFails(create({ name: "x".repeat(31) }));
+    await assertFails(create({ invited_ids: Array.from({ length: 8 }, (_, index) => `u${index}`) }));
+    await assertFails(create({ note: "hi" }));
+    await assertFails(create({ member_ids: [group.owner_id, BOB] }));
+    await assertFails(create({ member_ids: [group.owner_id, ""] }));
+    await assertSucceeds(create({ member_ids: [group.owner_id], invited_ids: Array.from({ length: 7 }, (_, index) => `u${index}`) }));
+});
+
+t("groups: a week is written by the one it is of, and read by the members only", async () => {
+    const group = contractFixture("group");
+    await seed(`groups/${group.id}`, { ...group, owner_id: ACTOR, member_ids: [ACTOR, FRIEND], invited_ids: [BOB] });
+    const week = (as, of = as) => doc(db(as), `groups/${group.id}/weeks/${of}`);
+    for (const name of ["minimal", "full"]) await assertSucceeds(setDoc(week(ACTOR), contractFixture("group_week", name)));
+    const full = contractFixture("group_week");
+    await assertSucceeds(getDoc(week(FRIEND, ACTOR)));
+    await assertSucceeds(getDocs(collection(db(FRIEND), `groups/${group.id}/weeks`)));
+    await assertFails(getDoc(week(BOB, ACTOR)));
+    await assertFails(setDoc(week(BOB), full));
+    await assertFails(setDoc(week(FRIEND, ACTOR), full));
+    await assertFails(setDoc(week(ACTOR), { ...full, name: "Leg Day" }));
+    await assertFails(setDoc(week(ACTOR), { ...full, goal: 0 }));
+    await assertFails(deleteDoc(week(FRIEND, ACTOR)));
+    await assertSucceeds(deleteDoc(week(ACTOR)));
 });
 
 t("contract: an invite is created by its inviter under its code, read by anyone, edited by nobody", async () => {
@@ -431,7 +563,7 @@ test("functions read only fields the social fixtures have", () => {
     assertKeysIn(["hidden"], "session_comment");
     assertKeysIn(["hidden", "ended_at", "is_rest_day", "deleted_at"], "workout_session");
     // onWorkoutSessionEndedForChallenges, activeChallengesFor, planChallengeProgress.
-    assertKeysIn(["id", "starts_at", "ends_at", "member_ids", "target_sessions", "title"], "challenge");
+    assertKeysIn(["id", "starts_at", "ends_at", "member_ids", "target_sessions", "title", "kind", "invited_ids"], "challenge");
     assertKeysIn(["sessions"], "challenge_progress");
     // acceptInvite, planInviteAcceptance.
     assertKeysIn(["inviter_id", "uses", "max_uses"], "invite");
@@ -904,7 +1036,8 @@ t("flutter social: only the recipient pages, marks read in a batch and deletes n
 });
 
 t("flutter social: a challenge is created by its owner; a member leaves alone; members list theirs", async () => {
-    const challenge = contractFixture("challenge");
+    // An older app knows only races, and puts people straight in.
+    const { kind, ...challenge } = contractFixture("challenge");
     const ref = (as) => doc(db(as), `challenges/${challenge.id}`);
     await assertFails(setDoc(ref(BOB), challenge));
     await assertSucceeds(setDoc(ref(ACTOR), challenge));
@@ -979,6 +1112,7 @@ for (const [sub, key] of [
     ["body_measurements", "author_id"], ["steps", "author_id"], ["goals", "user_id"],
     ["gym_profiles", "author_id"], ["training_programs", "author_id"], ["workout_templates", "author_id"],
     ["mesocycles", "author_id"], ["macrocycles", "author_id"], ["training_plans", "author_id"],
+    ["race_plans", "user_id"], ["cardio_sessions", "user_id"], ["plan_weeks", "user_id"],
     ["nutrition_day_annotations", "author_id"], ["logging_break", "author_id"],
     ["check_in_record", "author_id"], ["recipe_templates", "author_id"], ["foods", "author_id"],
 ]) {
@@ -1013,6 +1147,32 @@ t("users/goals: target, rate and objective can be edited; the start cannot", asy
     await assertFails(updateDoc(goal, { created_at: new Date() }));
     await assertFails(updateDoc(goal, { goal_id: "other" }));
 });
+
+// A training plan: its thresholds and how it ended change, and where it starts never does.
+for (const [sub, model, frozen, change] of [
+    ["race_plans", "training_plan", { plan_id: "x", user_id: BOB, created_at: new Date(), from: "2027-02-01", generator: 2 },
+        { status: "abandoned", thresholds: { ftp_w: 215.5 }, reason: deleteField() }],
+    ["cardio_sessions", "cardio_session", { session_id: "x", user_id: BOB, created_at: new Date() }, { effort: 7, plan_id: deleteField() }],
+    ["plan_weeks", "plan_week", { plan_id: "x", user_id: BOB, monday: "2027-02-01" }, { sore: deleteField(), illness: deleteField() }],
+]) {
+    t(`users/${sub}: its owner saves, changes and deletes the whole model; its frozen fields stay; nobody else gets in`, async () => {
+        const data = contractFixture(model);
+        const path = `users/${data.user_id}/${sub}/d`;
+        const own = doc(db(data.user_id), path);
+        await assertSucceeds(setDoc(own, data));
+        await assertSucceeds(getDoc(own));
+        const whole = { ...data, ...change };
+        await assertSucceeds(setDoc(own, whole, { mergeFields: Object.keys(whole) }));
+        for (const [field, value] of Object.entries(frozen)) await assertFails(updateDoc(own, { [field]: value }), field);
+        for (const other of [doc(db(BOB), path), doc(db(null), path)]) {
+            await assertFails(getDoc(other));
+            await assertFails(updateDoc(other, { extra: 1 }));
+            await assertFails(deleteDoc(other));
+            await assertFails(setDoc(other, data));
+        }
+        await assertSucceeds(deleteDoc(own));
+    });
+}
 
 // The iOS app's save for a `ReplacesClearedFields` model: every declared field as a merge field,
 // a cleared one as deleteField(). The goal's frozen fields are written unchanged, so make no diff.
@@ -1091,6 +1251,81 @@ t("users/workout_notes: only their author reads or writes them, whoever may see 
     await assertFails(setDoc(doc(db(ALICE), path), { ...note, author_id: BOB }));
     await assertFails(setDoc(doc(db(ALICE), path), { ...note, session_id: "s2" }));
     await assertSucceeds(deleteDoc(doc(db(ALICE), path)));
+});
+
+const KEPT = `users/${ALICE}/private_workouts/s1`;
+const kept = { author_id: ALICE, is_kept_private: true, date_created: now() };
+
+t("users/shared/status: a break is read by who may see the workouts, and written by its owner alone", async () => {
+    const status = `users/${ALICE}/shared/status`;
+    await assertSucceeds(setDoc(doc(db(ALICE), status), { away_until: later(14) }));
+    await assertSucceeds(getDoc(doc(db(BOB), status)));
+    await assertFails(getDoc(doc(db(MALLORY), status)));
+    await assertFails(getDoc(doc(db(), status)));
+    await assertFails(setDoc(doc(db(BOB), status), { away_until: later(14) }));
+    await assertFails(deleteDoc(doc(db(BOB), status)));
+    // Only the date, and not for years.
+    await assertFails(setDoc(doc(db(ALICE), status), { away_until: later(14), reason: "ill" }));
+    await assertFails(setDoc(doc(db(ALICE), status), { away_until: later(800) }));
+    await assertFails(setDoc(doc(db(ALICE), `users/${ALICE}/shared/other`), { away_until: later(14) }));
+    // A private account's is for the followers it accepted.
+    await seed(`users/${ALICE}`, { id: ALICE, is_private: true });
+    await assertFails(getDoc(doc(db(BOB), status)));
+    await seed(`users/${ALICE}/followers/${BOB}`, { user_id: BOB });
+    await assertSucceeds(getDoc(doc(db(BOB), status)));
+    await assertSucceeds(deleteDoc(doc(db(ALICE), status)));
+});
+
+t("users/private_workouts: only their author reads or writes them, whoever may see the others", async () => {
+    await assertSucceeds(setDoc(doc(db(ALICE), KEPT), kept));
+    await assertSucceeds(updateDoc(doc(db(ALICE), KEPT), { strava_activity_id: 1 }));
+    await assertSucceeds(getDocs(query(collection(db(ALICE), `users/${ALICE}/private_workouts`), where("author_id", "==", ALICE))));
+    await seed(`users/${ALICE}/followers/${BOB}`, { date_created: now() });
+    await assertFails(getDoc(doc(db(BOB), KEPT)));
+    await assertFails(getDocs(collection(db(BOB), `users/${ALICE}/private_workouts`)));
+    await assertFails(getDocs(query(collectionGroup(db(BOB), "private_workouts"), where("author_id", "==", ALICE))));
+    await assertFails(updateDoc(doc(db(BOB), KEPT), { liked_by_user_ids: [BOB] }));
+    await assertFails(setDoc(doc(db(ALICE), `users/${ALICE}/private_workouts/s2`), { ...kept, author_id: BOB }));
+    await assertFails(setDoc(doc(db(ALICE), `users/${ALICE}/private_workouts/s2`), { author_id: ALICE }));
+    await assertSucceeds(deleteDoc(doc(db(ALICE), KEPT)));
+});
+
+t("users/private_workouts: a workout moves in one write, and is never in both places", async () => {
+    const shared = { author_id: ALICE, date_created: now() };
+    await assertFails(setDoc(doc(db(ALICE), SESSION), kept));
+    await seedSession();
+    await assertFails(updateDoc(doc(db(ALICE), SESSION), { is_kept_private: true }));
+    await assertFails(setDoc(doc(db(ALICE), KEPT), kept));
+    const store = db(ALICE);
+    const move = (add, data, remove) => writeBatch(store).set(doc(store, add), data).delete(doc(store, remove)).commit();
+    await assertSucceeds(move(KEPT, kept, SESSION));
+    // An older version's save, or one queued on another device.
+    await assertFails(setDoc(doc(db(ALICE), SESSION), shared, { merge: true }));
+    await assertSucceeds(move(SESSION, shared, KEPT));
+    await assertSucceeds(getDoc(doc(db(BOB), SESSION)));
+});
+
+t("users/private_workouts: one that reports hid cannot come back through here", async () => {
+    await seedSession({ hidden: true });
+    await seed("moderation_queue/s1", { target_author_id: ALICE });
+    const store = db(ALICE);
+    await assertSucceeds(writeBatch(store).set(doc(store, KEPT), kept).delete(doc(store, SESSION)).commit());
+    await assertFails(writeBatch(store).set(doc(store, SESSION), { author_id: ALICE }).delete(doc(store, KEPT)).commit());
+});
+
+t("workout_session_comments: those on a workout kept private since are its author's alone", async () => {
+    await seedSession();
+    await seed("workout_session_comments/c1", { author_id: BOB, session_id: "s1", session_author_id: ALICE, text: "nice", liked_by_user_ids: [] });
+    const thread = (as) => getDocs(query(collection(db(as), "workout_session_comments"),
+        where("session_id", "==", "s1"), where("session_author_id", "==", ALICE)));
+    await assertSucceeds(thread("carol"));
+    const store = db(ALICE);
+    await writeBatch(store).set(doc(store, KEPT), kept).delete(doc(store, SESSION)).commit();
+    await assertSucceeds(thread(ALICE));
+    await assertFails(thread("carol"));
+    await assertFails(getDoc(doc(db(BOB), "workout_session_comments/c1")));
+    await assertFails(updateDoc(doc(db("carol"), "workout_session_comments/c1"), { liked_by_user_ids: arrayUnion("carol") }));
+    await assertFails(setDoc(doc(db(BOB), "workout_session_comments/c2"), { author_id: BOB, session_id: "s1", session_author_id: ALICE, text: "hi" }));
 });
 
 t("users/workout_sessions: a blocked user cannot like", async () => {
@@ -1338,6 +1573,7 @@ t("workout_session_comments: read and liked only by people who may see the worko
     const thread = (as) => getDocs(query(collection(db(as), "workout_session_comments"),
         where("session_id", "==", "s1"), where("session_author_id", "==", ALICE)));
     await seed(`users/${ALICE}`, { user_id: ALICE, is_private: true });
+    await seedSession();
     await seed(`users/${ALICE}/followers/${BOB}`, {});
     await seed(COMMENT, comment(BOB));
     for (const may of [ALICE, BOB]) {
@@ -1373,6 +1609,7 @@ t("workout_session_comments: author soft-deletes only; no edits, no hard delete"
 });
 
 t("workout_session_comments likes: own id only, and not by someone the comment author blocked", async () => {
+    await seedSession();
     await seed(COMMENT, comment(ALICE, { liked_by_user_ids: [BOB] }));
     await assertSucceeds(updateDoc(doc(db("carol"), COMMENT), { liked_by_user_ids: arrayUnion("carol") }));
     await assertFails(updateDoc(doc(db("carol"), COMMENT), { liked_by_user_ids: arrayRemove(BOB) }));
@@ -1440,6 +1677,11 @@ t("challenges: a member leaves; they cannot remove someone else; owner renames",
     await assertSucceeds(updateDoc(doc(db(BOB), CH), { member_ids: arrayRemove(BOB) }));
     await assertSucceeds(updateDoc(doc(db(ALICE), CH), { title: "Renamed" }));
     await assertFails(updateDoc(doc(db(BOB), CH), { title: "Hijacked" }));
+});
+
+t("challenges: someone leaving cannot fill the list with repeats", async () => {
+    await seed(CH, challenge());
+    await assertFails(updateDoc(doc(db(BOB), CH), { member_ids: Array(51).fill(ALICE) }));
 });
 
 t("challenges/progress: members read; no client writes", async () => {

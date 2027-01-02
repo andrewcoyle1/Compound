@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node scripts/build-functions.mjs",
     "check": "node scripts/build-functions.mjs --check",
+    "plan-parity": "node scripts/plan-parity.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=100 --test-coverage-functions=100 'test/*.test.ts'"
   },

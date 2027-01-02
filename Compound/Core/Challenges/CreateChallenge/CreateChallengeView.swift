@@ -5,18 +5,28 @@
 
 import SwiftUI
 
-/// How many workouts, by when, and with whom.
+/// Together or a race, how many workouts, by when, and whom to ask.
 struct CreateChallengeView: View {
 
     @State var presenter: CreateChallengePresenter
 
     var body: some View {
-        PlanPage(title: String(localized: "A Challenge"), subtitle: String(localized: "for people who like to race")) {
-            target
-            SegmentPills(options: ChallengeModel.durations, selection: $presenter.durationDays) {
-                CreateChallengePresenter.lengthText($0)
-            }
-            Text("With").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
+        PlanPage(title: "", subtitle: "") {
+            StageTitle(title: String(localized: "New challenge"))
+            ChoiceRow(
+                title: String(localized: "Together"), detail: String(localized: "one target, and every workout helps"),
+                symbol: Symbol.friends, isPicked: presenter.isTogether
+            ) { presenter.isTogether = true }
+            ChoiceRow(
+                title: String(localized: "A race"), detail: String(localized: "everyone to the same number, first one wins"),
+                symbol: Symbol.challenge, isPicked: !presenter.isTogether
+            ) { presenter.isTogether = false }
+            TargetStepper(
+                value: presenter.targetSessions, unit: presenter.targetUnit, range: ChallengeModel.targetRange,
+                onLess: presenter.onLessPressed, onMore: presenter.onMorePressed
+            )
+            SegmentPills(options: ChallengeModel.durations, selection: $presenter.durationDays) { TakeBreakPresenter.lengthText($0) }
+            Text("Ask").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
             if presenter.candidates.isEmpty {
                 ProgressNote(
                     symbol: Symbol.friends,
@@ -25,58 +35,64 @@ struct CreateChallengeView: View {
                 )
             } else {
                 PersonPicker(users: presenter.candidates, isPicked: presenter.isSelected, onPick: presenter.onCandidatePressed)
-                ProgressNote(
-                    symbol: Symbol.goal,
-                    title: String(localized: "About \(presenter.perWeek) a week each"),
-                    detail: presenter.fit
-                )
-                TextField("A name, if you like", text: $presenter.title)
-                    .plateFont(.body)
-                    .textInputAutocapitalization(.words)
-                    .padding(.horizontal, Spacing.l)
-                    .frame(minHeight: PlateMetrics.actionWide)
-                    .plateSurface()
-                if !presenter.trimmedTitleFits, let message = presenter.validationMessage {
-                    Text(verbatim: message).plateFont(.detail).foregroundStyle(.danger)
-                }
+                let note = presenter.note
+                ProgressNote(symbol: Symbol.goal, title: note.title, detail: note.detail)
             }
         }
-        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) { presenter.onCancelPressed() }
             }
         }
-        .footAction(presenter.startTitle, symbol: Symbol.challenge, isEnabled: presenter.canCreate) { presenter.onCreatePressed() }
+        .footAction(presenter.askTitle, symbol: Symbol.sendPlan, isEnabled: presenter.canCreate) { presenter.onCreatePressed() }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .interactiveDismissDisabled(presenter.hasUnsavedChanges)
     }
+}
 
-    private var target: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Train").plateFont(.plateTitle).foregroundStyle(.inkSecondary)
-            Figure(
-                presenter.targetSessions.formatted(),
-                unit: String(localized: "times in \(CreateChallengePresenter.lengthText(presenter.durationDays))"),
-                font: .figureHuge,
-                unitColor: .inkPrimary
-            )
-            Ruler(String(localized: "Workouts"), value: targetValue, scale: Self.scale, gap: 40) { value in
-                String(localized: "\(Int(value)) workouts")
+/// A large number with one less and one more beside it. Holding a button keeps it going.
+struct TargetStepper: View {
+    let value: Int
+    let unit: String
+    let range: ClosedRange<Int>
+    let onLess: () -> Void
+    let onMore: () -> Void
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            step(Symbol.decrease, isEnabled: value > range.lowerBound, action: onLess)
+            VStack(spacing: 0) {
+                Text(verbatim: value.formatted())
+                    .plateFont(.figureHuge)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(verbatim: unit).plateFont(.detailStrong).foregroundStyle(.inkSecondary).multilineTextAlignment(.center)
             }
-            .reachesEdges()
+            .frame(maxWidth: .infinity)
+            .reducedMotionAnimation(.plate, value: value)
+            step(Symbol.add, isEnabled: value < range.upperBound, action: onMore)
         }
+        .padding(.vertical, Spacing.s)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(unit)
+        .accessibilityValue(value.formatted())
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onMore()
+            case .decrement: onLess()
+            @unknown default: break
+            }
+        }
+        .sensoryFeedback(.selection, trigger: value)
     }
 
-    private static let scale = RulerScale(
-        range: Double(ChallengeModel.targetRange.lowerBound)...Double(ChallengeModel.targetRange.upperBound),
-        step: 1,
-        marksPerNumber: 1
-    )
-
-    private var targetValue: Binding<Double> {
-        Binding { Double(presenter.targetSessions) } set: { presenter.targetSessions = Int($0.rounded()) }
+    private func step(_ symbol: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol) }
+            .buttonStyle(PlateRoundStyle(isOnCanvas: true))
+            .buttonRepeatBehavior(.enabled)
+            .disabled(!isEnabled)
     }
 }
 

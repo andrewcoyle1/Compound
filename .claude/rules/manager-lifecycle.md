@@ -28,6 +28,9 @@ breaks every checkout until it is copied in by hand. Never change a key that has
 - Start it in `CoreInteractor.logIn` with the other `async let` lines, and await it there.
 - Stop it in `stopListeningBeforeAccountDeletion()` (`CoreInteractor+AccountDeletion.swift`), which both signing out and
   deleting the account call. A manager left out keeps the last person's data on screen for the next one.
+- Make its collection engines with `keptLogs.collection(of:…)` in `Dependencies.swift`. They read nothing until
+  `KeptLogs.open()` or `startListening()`, so never read a collection in a manager's `init`. Code that can run with no
+  screen, such as an App Intent, awaits `openKeptLogs()` first.
 - `DevPreview` signs its managers in by itself. Add the new one there.
 - Its Firestore collection needs a rule, an index if it is queried, and a contract fixture. Rules and indexes change the
   backend, so ask the owner first.

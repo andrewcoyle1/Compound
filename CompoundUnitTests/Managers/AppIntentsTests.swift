@@ -52,6 +52,19 @@ struct AppIntentsTests {
         #expect(stub.startedMicrocycles == [3])
     }
 
+    @Test("An easy round is as light from Siri as from its Start button")
+    func startWorkoutInAnEasyRound() async throws {
+        let template = Self.template(name: "Legs")
+        var mesocycle = Self.mesocycle([template])
+        mesocycle.deload = .start
+        let stub = StubAppIntentsInteractor(user: Self.user(), mesocycle: mesocycle)
+        stub.sessionAfterStart = WorkoutSessionModel(authorId: "me", name: "Legs", dateCreated: .now, exercises: [])
+
+        _ = try await stub.startWorkoutFromIntent(templateId: template.id)
+
+        #expect(stub.activeSession?.isDeload == true)
+    }
+
     @Test func startWorkoutPassesNoMicrocycleForALibraryTemplate() async throws {
         let template = Self.template(name: "Push Day")
         let stub = StubAppIntentsInteractor(user: Self.user(), templates: [template])
@@ -119,6 +132,19 @@ struct AppIntentsTests {
         #expect(sentence == "Logged 176.0 lb.")
         let kilograms = try #require(stub.savedMeasurements.first?.weightKg)
         #expect(abs(kilograms - UnitConversion.lbsToKg(176)) < 0.001)
+    }
+
+    @Test func logWeightTakesABodyFatToo() async throws {
+        let stub = StubAppIntentsInteractor(user: Self.user())
+
+        let sentence = try await stub.logWeightFromIntent(value: 80.5, unit: .kilograms, bodyFat: 18.2)
+
+        #expect(sentence == "Logged 80.5 kg and \(BodyFat.words(18.2)) body fat.")
+        #expect(stub.savedMeasurements.map { $0.bodyFatPercentage } == [18.2])
+        await #expect(throws: AppIntentsError.bodyFatOutOfRange) {
+            try await stub.logWeightFromIntent(value: 80.5, unit: .kilograms, bodyFat: 80.5)
+        }
+        #expect(stub.savedMeasurements.count == 1)
     }
 
     @Test func logWeightRejectsImplausibleValues() async {
@@ -253,7 +279,11 @@ private final class StubAppIntentsInteractor: AppIntentsInteractor {
         startedTemplateIds.append(template.id)
         startedMesocycleIds.append(mesocycleId)
         startedMicrocycles.append(microcycleIndex)
+        activeSession = sessionAfterStart
     }
+
+    var sessionAfterStart: WorkoutSessionModel?
+    func updateActiveSession(_ session: WorkoutSessionModel) throws { activeSession = session }
 
     func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws {
         savedMeasurements.append(bodyMeasurement)
@@ -262,6 +292,8 @@ private final class StubAppIntentsInteractor: AppIntentsInteractor {
     func updateWeight(userId: String, weight: Double, weightUnitPreference: WeightUnitPreference) async throws {
         updatedWeights.append((weight, weightUnitPreference))
     }
+
+    func openKeptLogs() async { }
 
     func openWorkoutTracker() {
         trackerOpenCount += 1

@@ -5,7 +5,7 @@
 //  The app's one streak: consecutive weeks in which the user finished at least their weekly
 //  session goal. A rest day never breaks it, which a day streak did to anyone not training daily, and
 //  neither does a week with nothing in it: only a week begun and left short does, and only once there is
-//  no spare week left to fill it. `maths/src/weeklyStreak.ts` is the reference.
+//  no spare week left to fill it. A short week with a day of a break in it changes nothing. `maths/src/weeklyStreak.ts` is the reference.
 //  Counted through `WorkoutSessionHighlights`' rule, like the circle's weekly goal, so the two
 //  cannot disagree about what a session is.
 //
@@ -54,12 +54,14 @@ struct WeeklyStreak: Equatable {
     var weeksToNextSpare: Int? = weeksPerSpare
     /// The run that last week ended by coming up short with no spare. 0 when it ended none.
     var endedLastWeek = 0
+    /// A break has a day in this week, so it can't end the run.
+    var isBreakWeek = false
 
     var sessionsRemaining: Int { CircleWeek.remaining(sessions: sessionsThisWeek, goal: goal) }
 
     var state: State {
         if sessionsThisWeek >= goal { return .met }
-        if weeks > 0, sessionsThisWeek > 0, !trainedToday, sessionsRemaining >= daysRemaining { return .atRisk }
+        if weeks > 0, sessionsThisWeek > 0, !trainedToday, !isBreakWeek, sessionsRemaining >= daysRemaining { return .atRisk }
         if weeks == 0, sessionsThisWeek == 0 { return .none }
         return .onTrack
     }
@@ -70,6 +72,7 @@ struct WeeklyStreak: Equatable {
         sessions: [WorkoutSessionModel],
         userId: String,
         goal: Int,
+        breaks: [TrainingBreak] = [],
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> WeeklyStreak {
@@ -82,8 +85,15 @@ struct WeeklyStreak: Equatable {
         }
         let perWeek = Dictionary(grouping: counted) { weekStart($0.dateCreated) }.mapValues(\.count)
 
+        func isAway(_ week: Date) -> Bool {
+            guard let week = calendar.dateInterval(of: .weekOfYear, for: week) else { return false }
+            return breaks.contains { $0.touches(week) }
+        }
+
         let thisWeek = weekStart(now)
-        let run = Run(perWeek: perWeek, goal: goal, thisWeek: thisWeek, lastWeek: weekStart(thisWeek.addingTimeInterval(-1)))
+        // A short week spent away is left out, like an empty one.
+        let read = perWeek.filter { $0.value >= goal || !isAway($0.key) }
+        let run = Run(perWeek: read, goal: goal, thisWeek: thisWeek, lastWeek: weekStart(thisWeek.addingTimeInterval(-1)))
 
         let today = calendar.startOfDay(for: now)
         let weekEnd = calendar.dateInterval(of: .weekOfYear, for: now)?.end ?? today.addingTimeInterval(86_400)
@@ -100,7 +110,8 @@ struct WeeklyStreak: Equatable {
             filledWeeks: run.filledWeeks,
             earnedSpare: run.earnedSpare,
             weeksToNextSpare: run.spares < mostSpares ? weeksPerSpare - run.weeks % weeksPerSpare : nil,
-            endedLastWeek: run.endedLastWeek
+            endedLastWeek: run.endedLastWeek,
+            isBreakWeek: isAway(thisWeek)
         )
     }
 
@@ -149,6 +160,7 @@ extension PrivateUserSettings {
         copy.weekGoal = streak.goal
         copy.weekEndsAt = streak.weekEndsAt
         copy.lastTrainedAt = streak.lastTrainedAt
+        copy.weekSpares = streak.spares
         return copy
     }
 }
@@ -162,13 +174,17 @@ func recordWeeklyStreak(_ streak: WeeklyStreak, users: UserManager) async throws
 }
 
 extension CoreInteractor {
-    /// The signed-in user's streak, from their own sessions and their weekly goal.
+    /// The signed-in user's streak, from their own sessions and their weekly goal. It goes through every
+    /// session there is, and one card asks for it several times, so it is kept (`Remembered`).
     var weeklyStreak: WeeklyStreak {
-        WeeklyStreak.make(
-            sessions: workoutSessions,
-            userId: currentUser?.userId ?? "",
-            goal: currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal
-        )
+        remembered.streak.value(on: Date()) {
+            WeeklyStreak.make(
+                sessions: workoutSessions,
+                userId: currentUser?.userId ?? "",
+                goal: currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
+                breaks: trainingBreaks
+            )
+        }
     }
 
     /// Best-effort: a failed write leaves the reminder working from the last figures.

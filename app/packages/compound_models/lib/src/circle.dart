@@ -34,6 +34,12 @@ abstract final class ChallengeModelKeys {
   /// `date_created`.
   static const dateCreated = 'date_created';
 
+  /// `kind`.
+  static const kind = 'kind';
+
+  /// `invited_ids`.
+  static const invitedIds = 'invited_ids';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     id,
@@ -44,6 +50,8 @@ abstract final class ChallengeModelKeys {
     endsAt,
     memberIds,
     dateCreated,
+    kind,
+    invitedIds,
   ];
 }
 
@@ -74,6 +82,13 @@ class const ChallengeModel({
 
   /// When it was made.
   required final DateTime dateCreated,
+
+  /// `together` for one target between everyone; otherwise a race. Only the
+  /// SwiftUI app shows the difference.
+  final String? kind,
+
+  /// Who was asked and isn't in it.
+  final List<String>? invitedIds,
 }) {
   /// Creates a [ChallengeModel].
   this;
@@ -88,6 +103,10 @@ class const ChallengeModel({
     endsAt: data[ChallengeModelKeys.endsAt]! as DateTime,
     memberIds: readStringList(data[ChallengeModelKeys.memberIds]),
     dateCreated: data[ChallengeModelKeys.dateCreated]! as DateTime,
+    kind: data[ChallengeModelKeys.kind] as String?,
+    invitedIds: data[ChallengeModelKeys.invitedIds] == null
+        ? null
+        : readStringList(data[ChallengeModelKeys.invitedIds]),
   );
 
   /// The Firestore-shaped map Swift writes.
@@ -100,6 +119,8 @@ class const ChallengeModel({
     ChallengeModelKeys.endsAt: endsAt,
     ChallengeModelKeys.memberIds: memberIds,
     ChallengeModelKeys.dateCreated: dateCreated,
+    ChallengeModelKeys.kind: ?kind,
+    ChallengeModelKeys.invitedIds: ?invitedIds,
   };
 }
 

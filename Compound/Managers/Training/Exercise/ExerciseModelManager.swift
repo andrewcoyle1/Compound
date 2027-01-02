@@ -12,7 +12,7 @@ import SwiftUI
 class ExerciseModelManager {
     
     private let userExerciseSyncEngine: CollectionSyncEngine<ExerciseModel>
-    private let systemExercisePersistence: any LocalCollectionPersistence<ExerciseModel>
+    private let builtIn: BuiltInLibrary<ExerciseModel>
 
     private let userDefaults = UserDefaults.standard
     private static let hasSeededKey = "hasSeededPrebuiltExercisesV2"
@@ -30,8 +30,7 @@ class ExerciseModelManager {
     }
 
     var systemExercises: [ExerciseModel] {
-        ((try? systemExercisePersistence.getCollection(managerKey: Keys.systemExerciseManagerKey)) ?? [])
-            .sorted(by: { $0.name < $1.name })
+        builtIn.items
     }
     
     var userExercises: [ExerciseModel] {
@@ -49,7 +48,7 @@ class ExerciseModelManager {
         systemExercisePersistence: any LocalCollectionPersistence<ExerciseModel>
     ) {
         self.userExerciseSyncEngine = userExerciseSyncEngine
-        self.systemExercisePersistence = systemExercisePersistence
+        self.builtIn = BuiltInLibrary(persistence: systemExercisePersistence, managerKey: Keys.systemExerciseManagerKey) { $0.name < $1.name }
     }
     
     func signIn(userId: String) async {
@@ -79,27 +78,21 @@ class ExerciseModelManager {
     // SYSTEM EXERCISE SEEDING
     
     /// Seed pre-built exercises if not already seeded
-    func seedExercisesIfNeeded() throws {
+    func seedExercisesIfNeeded() async throws {
         guard !hasSeeded || seedingVersion < Self.currentSeedingVersion else { return }
-        // Always clear before inserting — prevents accumulation from past version bumps
-        try deleteExistingSystemExercises()
-        let exercises = try loadPrebuiltExercises()
-        try seedExercises(exercises)
+        try await builtIn.replace(with: loadPrebuiltExercises())
         userDefaults.set(true, forKey: Self.hasSeededKey)
         userDefaults.set(Self.currentSeedingVersion, forKey: Self.seedingVersionKey)
     }
     
     /// Force re-seed exercises (useful for development/testing)
-    func resetAndReseed() throws {
-        // Delete existing system exercises
-        try deleteExistingSystemExercises()
-        
+    func resetAndReseed() async throws {
         // Reset seeding flags
         userDefaults.removeObject(forKey: Self.hasSeededKey)
         userDefaults.removeObject(forKey: Self.seedingVersionKey)
         
         // Seed again
-        try seedExercisesIfNeeded()
+        try await seedExercisesIfNeeded()
     }
     
     // MARK: - Private Methods
@@ -114,20 +107,6 @@ class ExerciseModelManager {
         let container = try JSONDecoder().decode(PrebuiltExercisesContainer.self, from: data)
         return container.exercises
     }
-    
-    private func seedExercises(_ exercises: [ExerciseModel]) throws {
-        for exercise in exercises {
-            try systemExercisePersistence.saveDocument(managerKey: Keys.systemExerciseManagerKey, exercise)
-        }
-    }
-    
-    /// Delete existing system exercises
-    private func deleteExistingSystemExercises() throws {
-        for exercise in systemExercises {
-            try systemExercisePersistence.deleteDocument(managerKey: Keys.systemExerciseManagerKey, id: exercise.id)
-        }
-    }
-
 }
 
 extension CoreInteractor {
@@ -162,8 +141,8 @@ extension CoreInteractor {
         try await exerciseModelManager.deleteExerciseModel(exerciseId: exerciseId)
     }
     
-    func seedExercisesIfNeeded() throws {
-        try exerciseModelManager.seedExercisesIfNeeded()
+    func seedExercisesIfNeeded() async throws {
+        try await exerciseModelManager.seedExercisesIfNeeded()
     }
 
 }

@@ -60,15 +60,19 @@ class DevPreview {
         container.register(ProgressPhotoManager.self, service: progressPhotoManager)
         // `CoreInteractor.init` resolves every manager, and this one had never been registered here.
         container.register(NutritionStrategyManager.self, service: nutritionStrategyManager)
+        container.register(TrainingPlanManager.self, service: trainingPlanManager)
 
         return container
     }
 
     /// Those with nothing a preview needs to hold on to.
     private func registerWithoutState(in container: DependencyContainer) {
+        container.register(KeptLogs.self, service: KeptLogs())
         container.register(PhoneCopyManager.self, service: PhoneCopyManager(service: MockPhoneCopyService()))
         container.register(ShareManager.self, service: ShareManager(service: MockShareService()))
         // MARK: - Challenges
+        container.register(FriendStatusManager.self, service: FriendStatusManager(service: MockFriendStatusService()))
+        container.register(GroupManager.self, service: GroupManager(service: MockGroupService()))
         container.register(ChallengeManager.self, service: ChallengeManager(service: MockChallengeService()))
         // MARK: - Invites
         container.register(InviteManager.self, service: InviteManager(service: MockInviteService()))
@@ -371,6 +375,7 @@ class DevPreview {
                 async let mealLogSignIn: () = mealLogManager.signIn(userId: mockUser.uid)
                 async let bodyMeasurementsSignIn: () = bodyMeasurementsManager.signIn(userId: mockUser.uid)
                 async let goalSignIn: () = goalManager.signIn(userId: mockUser.uid)
+                async let trainingPlanSignIn: () = trainingPlanManager.signIn()
                 try? await workoutSettingsSignIn
                 await exerciseSettingsSignIn
                 try? await foodLogSettingsSignIn
@@ -389,6 +394,7 @@ class DevPreview {
                 await mealLogSignIn
                 await bodyMeasurementsSignIn
                 try? await goalSignIn
+                await trainingPlanSignIn
             }
         }
     }
@@ -414,6 +420,24 @@ class DevPreview {
             logger: logManager
         )
     )
+
+    /// On, unlike in the app, so that a preview of a plan's screen has a plan.
+    lazy var trainingPlanManager = TrainingPlanManager(
+        planSyncEngine: previewEngine([TrainingPlanRecord.mock], key: TrainingPlanManager.ManagerKey.plans),
+        sessionSyncEngine: previewEngine([CardioSession.mock], key: TrainingPlanManager.ManagerKey.sessions),
+        weekSyncEngine: previewEngine([PlanWeekRecord.mock], key: TrainingPlanManager.ManagerKey.weeks),
+        mayKeepData: { true },
+        isReleased: true
+    )
+
+    private func previewEngine<T: DataSyncModelProtocol>(_ documents: [T], key: String) -> CollectionSyncEngine<T> {
+        CollectionSyncEngine<T>(
+            remote: MockRemoteCollectionService(collection: documents),
+            managerKey: key,
+            enableLocalPersistence: false,
+            logger: logManager
+        )
+    }
 
     lazy var progressPhotoManager = ProgressPhotoManager(
         syncEngine: CollectionSyncEngine<ProgressPhotoModel>(

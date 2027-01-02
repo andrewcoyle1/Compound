@@ -30,9 +30,9 @@ struct NotificationGroup: Identifiable {
     var actorSummary: String {
         let actors = actors
         switch actors.count {
-        case 0, 1: return newest.actorName
-        case 2: return String(localized: "\(String(describing: actors[0].actorName)) and \(String(describing: actors[1].actorName))")
-        default: return String(localized: "\(String(describing: actors[0].actorName)) and \(String(describing: actors.count - 1)) others")
+        case 0, 1: return newest.actorDisplayName
+        case 2: return String(localized: "\(String(describing: actors[0].actorDisplayName)) and \(String(describing: actors[1].actorDisplayName))")
+        default: return String(localized: "\(String(describing: actors[0].actorDisplayName)) and \(String(describing: actors.count - 1)) others")
         }
     }
 
@@ -59,7 +59,7 @@ enum NotificationGrouping {
     static func isGroupable(_ notification: ActivityNotificationModel) -> Bool {
         switch notification.type {
         case .like, .comment, .mention: return !notification.sessionId.isEmpty
-        case .follow, .nudge, .followAccepted, .share, .challengeComplete: return false
+        case .follow, .nudge, .followAccepted, .share, .challengeComplete, .challengeAdded, .challengeInvited, .groupInvited: return false
         }
     }
 

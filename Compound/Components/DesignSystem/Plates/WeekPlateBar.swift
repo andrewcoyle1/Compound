@@ -100,8 +100,9 @@ extension WeekPlateBar.Plate {
     static func plates(
         of sessions: [WorkoutSessionModel], inWeekOf date: Date, new: String? = nil, calendar: Calendar = .current
     ) -> [WeekPlateBar.Plate] {
-        sessions
-            .filter { $0.isFinishedWorkout && calendar.isDate($0.dateCreated, equalTo: date, toGranularity: .weekOfYear) }
+        let week = calendar.weekRange(of: date)
+        return sessions
+            .filter { week.contains($0.dateCreated) && $0.isFinishedWorkout }
             .sorted { $0.dateCreated < $1.dateCreated }
             .map { WeekPlateBar.Plate(isShort: $0.isShort == true, isNew: $0.id == new) }
     }

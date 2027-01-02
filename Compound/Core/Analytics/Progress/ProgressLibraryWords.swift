@@ -22,13 +22,14 @@ extension ProgressRow {
             return figures.changeWithUnit(amount, unit)
         case .level: return String(localized: "progress.level", defaultValue: "Level")
         case .same: return String(localized: "No change")
-        case .none: return nil
+        case .none, .lacksMax: return nil
         }
     }
 
     /// "82.4 kg", "7,963", "3.6": without what it is counted by.
     func figureText(_ figures: ProgressFigures) -> String {
-        unit.map { figures.withUnit(figure, $0) } ?? Self.count(figure)
+        guard let figure else { return Format.placeholder }
+        return unit.map { figures.withUnit(figure, $0) } ?? Self.count(figure)
     }
 
     /// "a day", "a week", for a figure that is counted by one.
@@ -42,6 +43,7 @@ extension ProgressRow {
 
     /// "82.4 kg", "7,963 a day", "3.6 a week".
     func standingText(_ figures: ProgressFigures) -> String {
+        guard figure != nil else { return Format.placeholder }
         let text = figureText(figures)
         switch subject {
         case .habit(.trained): return String(localized: "\(text) a week")
@@ -52,6 +54,7 @@ extension ProgressRow {
 
     /// "1 more weigh-in", for one that needs it.
     var waitingText: String? {
+        if change == .lacksMax { return ProgressSeries.lacksMaxText }
         guard case .none(let more?) = change, case .metric(let metric) = subject else { return nil }
         switch metric {
         case .weight: return String(localized: "\(more) more weigh-ins")
@@ -59,6 +62,11 @@ extension ProgressRow {
         default: return String(localized: "\(more) more readings")
         }
     }
+}
+
+extension ProgressSeries {
+    /// In place of how many more workouts it needs, as more of the same would never give it one.
+    static var lacksMaxText: String { String(localized: "Sets too long for a max") }
 }
 
 extension ProgressFinding {

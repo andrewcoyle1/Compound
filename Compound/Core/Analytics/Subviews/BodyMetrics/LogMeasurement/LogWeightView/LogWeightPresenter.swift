@@ -7,6 +7,16 @@
 
 import SwiftUI
 
+/// A body fat as it is logged, in percent. The range is Compound's own choice: wide enough for anybody, and too
+/// narrow for a weight typed in its place.
+enum BodyFat {
+    static let range = 2.0...75.0
+
+    static func words(_ percent: Double) -> String {
+        (percent / 100).formatted(.percent.precision(.fractionLength(0...1)))
+    }
+}
+
 @Observable
 @MainActor
 class LogWeightPresenter {
@@ -19,6 +29,8 @@ class LogWeightPresenter {
     var selectedPounds: Int = 154
     var selectedPoundsTenths: Int = 0
     var notes: String = ""
+    /// In percent. Empty at first, never the last one: that was another reading.
+    var bodyFat: Double?
     var unit: UnitOfWeight = .kilograms
     var isLoading: Bool = false
     /// Whether the value on show is somebody's: an earlier weight, or one set here. With neither, the ruler starts
@@ -58,6 +70,15 @@ class LogWeightPresenter {
     /// The latest weigh-in, in the unit on show.
     var lastTime: Double? {
         latestWeighIn.map { unit == .kilograms ? $0 : UnitConversion.kgToLbs($0) }
+    }
+
+    var isBodyFatRight: Bool { bodyFat.map(BodyFat.range.contains) ?? true }
+
+    var lastBodyFat: String? {
+        weightHistory
+            .filter { $0.deletedAt == nil && $0.bodyFatPercentage != nil }
+            .max { $0.date < $1.date }?
+            .bodyFatPercentage.map(BodyFat.words)
     }
 
     func name(of unit: UnitOfWeight) -> String {
@@ -114,14 +135,14 @@ class LogWeightPresenter {
     }
 
     func saveWeight() async {
-        guard let user = interactor.currentUser else { return }
+        guard let user = interactor.currentUser, isBodyFatRight else { return }
 
         isLoading = true
         interactor.trackEvent(event: Event.saveStart)
 
         do {
             // Save weight entry
-            let entry = BodyMeasurementEntry(authorId: user.userId, weightKg: weightKg, date: selectedDate)
+            let entry = BodyMeasurementEntry(authorId: user.userId, weightKg: weightKg, bodyFatPercentage: bodyFat, date: selectedDate)
             try await interactor.saveBodyMeasurement(bodyMeasurement: entry)
 
             // The profile keeps the latest weigh-in: one logged for an earlier day is history, not

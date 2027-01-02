@@ -14,6 +14,7 @@ import SwiftUI
 /// |---|---|
 /// | `.compact` | `[.fraction(0.35), .large]` |
 /// | `.half` | `[.medium, .large]` |
+/// | `.tall` | `[.fraction(0.7), .large]` |
 /// | `.full` | `[.large]` |
 ///
 /// Haptics are not a token. A presenter calls `interactor.playHaptic(option: .success)` after every
@@ -26,6 +27,11 @@ extension ResizableSheetConfig {
 
     static var half: ResizableSheetConfig {
         ResizableSheetConfig(detents: [.medium, .large], dragIndicator: .visible)
+    }
+
+    /// Four choices and a button, which half a screen cuts short.
+    static var tall: ResizableSheetConfig {
+        ResizableSheetConfig(detents: [.fraction(0.7), .large], dragIndicator: .visible)
     }
 
     static var full: ResizableSheetConfig {

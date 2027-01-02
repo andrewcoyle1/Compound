@@ -95,6 +95,18 @@ enum Format {
         return whole.formatted(.time(pattern: pattern).locale(locale))
     }
 
+    /// `"5 h 20"`: a night's sleep, to the minute.
+    static func sleep(minutes: Double) -> String {
+        let whole = Int(minutes.rounded())
+        let rest = (whole % 60).formatted(.number.precision(.integerLength(2)))
+        return String(localized: "\(whole / 60) h \(rest)", comment: "Hours and minutes slept, as in 5 h 20")
+    }
+
+    /// The same for VoiceOver: "5 hours, 20 minutes".
+    static func spokenSleep(minutes: Double) -> String {
+        Duration.seconds(minutes.rounded() * 60).formatted(.units(allowed: [.hours, .minutes], width: .wide))
+    }
+
     /// `"5.2 km"` / `"3.2 mi"`, up to one decimal, from a value stored in metres.
     static func distance(meters: Double, unit: DistanceUnitPreference, locale: Locale = .autoupdatingCurrent) -> String {
         let value = unit == .miles ? UnitConversion.metersToMiles(meters) : meters / 1000

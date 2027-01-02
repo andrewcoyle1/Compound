@@ -234,6 +234,32 @@ struct WorkoutTemplateDetailPresenterTests {
         #expect(change(from: (60, 10), to: (60, 8)) == "2 fewer reps")
     }
 
+    @Test("A lighter workout says only what came off")
+    func lighterCut() {
+        func text(_ sets: [(kg: Double, reps: Int)], rounding: @escaping (Double) -> Double) -> String? {
+            let whole = session(sets, logged: false)
+            var lighter = whole
+            lighter.applyDeload { _ in rounding }
+            return WorkoutTemplateDetailPresenter.LighterCut(from: whole.exercises, to: lighter.exercises).text
+        }
+        let any: (Double) -> Double = { $0 }
+        let onlyOne: (Double) -> Double = { _ in 20 }
+
+        #expect(text([(100, 8), (100, 8)], rounding: any) == "Half the sets and 10% less weight. Warm-ups stay.")
+        #expect(text([(20, 8), (20, 8)], rounding: onlyOne) == "Half the sets. Warm-ups stay.")
+        #expect(text([(100, 8)], rounding: any) == "10% less weight. Warm-ups stay.")
+        #expect(text([(20, 8)], rounding: onlyOne) == nil)
+    }
+
+    @Test("An exercise on a lighter day says what it was, and no set count that stayed")
+    func wholeSets() {
+        let whole = WorkoutTemplateDetailPresenter.WholeSets(sets: 4, weight: "100 kg")
+        #expect(whole.text(now: 2) == "was 4 at 100 kg")
+        #expect(whole.text(now: 4) == "was 100 kg")
+        #expect(WorkoutTemplateDetailPresenter.WholeSets(sets: 4, weight: nil).text(now: 2) == "was 4")
+        #expect(WorkoutTemplateDetailPresenter.WholeSets(sets: 1, weight: nil).text(now: 1) == nil)
+    }
+
     @Test("Test The Plan's Lines Say What Is Set And Nothing Else")
     func testThePlansLinesSayWhatIsSetAndNothingElse() {
         let (presenter, _) = makePresenter()

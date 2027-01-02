@@ -69,6 +69,14 @@ describe('finishing', () => {
     expect(changes[3]?.stored).toMatchObject({ workout_template_id: 'rest-1', is_rest_day: true, date_created: new Date(2026, 11, 27), ended_at: new Date(2026, 11, 27) });
   });
 
+  it('takes the rest day after the day it began, when it ended past midnight', () => {
+    const late = workout('late', 0, { dateCreated: day(0, 23), endedAt: day(1, 0), mesocycleId: 'meso', workoutTemplateId: 'a' });
+    const evening = workout('evening-rest', 0, { isRestDay: true, mesocycleId: 'meso' });
+    const changes = finishing(late, given({ sessions: [evening], now: day(1, 0) }));
+    expect(pathsOf(changes)).toContain('-workout_sessions/evening-rest');
+    expect(changes.find(({ stored }) => stored && 'workout_template_id' in stored && stored.workout_template_id === 'rest-1')?.stored).toMatchObject({ date_created: new Date(2026, 11, 27) });
+  });
+
   it('moves on to the next mesocycle after the last workout, and completes the macrocycle after the last mesocycle', () => {
     const first = workout('first', -2, { mesocycleId: 'meso', workoutTemplateId: 'a' });
     const last = workout('last', 0, { mesocycleId: 'meso', workoutTemplateId: 'b' });

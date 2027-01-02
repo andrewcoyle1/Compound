@@ -31,6 +31,14 @@ struct ActivityNotificationModel: Identifiable {
         /// Cloud Function with the user as their own actor; `challengeId` is the challenge and
         /// `commentText` its title.
         case challengeComplete = "challenge_complete"
+        /// A friend put the user in their challenge. Written by `onChallengeMembersChanged` with the owner as
+        /// the actor; `challengeId` is the challenge and `commentText` its title.
+        case challengeAdded = "challenge_added"
+        /// A friend asks the user into their challenge, which they are in once they say yes. Written as
+        /// `challengeAdded` was, which the server no longer sends.
+        case challengeInvited = "challenge_invited"
+        /// A friend asks the user into a group. Written by `onGroupChanged`; `groupId` is the group.
+        case groupInvited = "group_invited"
     }
 
     let id: String
@@ -50,11 +58,43 @@ struct ActivityNotificationModel: Identifiable {
     /// A `.comment` that answers the recipient's own comment rather than one on their workout.
     var isReply: Bool = false
     // MARK: - Challenges
-    /// The `challenges/{id}` document behind a `.challengeComplete` notification; nil otherwise.
+    /// The `challenges/{id}` document behind a notification about a challenge; nil otherwise.
     var challengeId: String?
+    /// The `groups/{id}` document behind a `.groupInvited` notification; nil otherwise.
+    var groupId: String?
 }
 
 extension ActivityNotificationModel {
+    /// What is stored for somebody with no name. The stored word is English on every phone.
+    static let noName = "Someone"
+
+    static func shownName(_ name: String) -> String { name == noName ? String(localized: "Someone") : name }
+
+    var actorDisplayName: String { Self.shownName(actorName) }
+
+    /// The words the push has, for what is the same on the Notifications screen and the banner.
+    var shareTitle: String {
+        guard let commentText else { return String(localized: "\(actorDisplayName) shared a workout") }
+        return String(localized: "\(actorDisplayName) shared \"\(commentText)\"")
+    }
+
+    var challengeAddedTitle: String {
+        guard let commentText else { return String(localized: "\(actorDisplayName) added you to a challenge") }
+        return String(localized: "\(actorDisplayName) added you to \"\(commentText)\"")
+    }
+
+    /// Asked into a group or a challenge.
+    var invitedTitle: String {
+        type == .groupInvited
+            ? String(localized: "\(actorDisplayName) asks you to join a group")
+            : String(localized: "\(actorDisplayName) asks you to join a challenge")
+    }
+
+    var challengeCompleteTitle: String {
+        guard let commentText else { return String(localized: "You finished a challenge") }
+        return String(localized: "You finished \(commentText)")
+    }
+
     static var mocks: [ActivityNotificationModel] {
         [
             ActivityNotificationModel(

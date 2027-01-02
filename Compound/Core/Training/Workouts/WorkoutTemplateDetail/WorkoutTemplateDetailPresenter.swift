@@ -19,6 +19,10 @@ class WorkoutTemplateDetailPresenter {
 
     /// What each exercise starts at, by its place in the workout, once it is known.
     private(set) var targets: [NextTarget] = []
+    /// Each exercise as planned, on a day it was made lighter. Empty on any other.
+    private(set) var wholeSets: [WholeSets] = []
+    /// What making it lighter took off, once it is known. Nil on any other day.
+    private(set) var lighterCut: LighterCut?
 
     var currentUser: UserModel? {
         interactor.currentUser
@@ -235,19 +239,40 @@ class WorkoutTemplateDetailPresenter {
         interactor.playHaptic(option: .selection)
     }
 
+    /// Today's workout whole again. Back to the page it came from, which shows it.
+    func onDoAllOfItPressed(delegate: WorkoutTemplateDetailDelegate) {
+        guard let mesocycleId = delegate.mesocycleId, let round = delegate.microcycleIndex else { return }
+        interactor.askForLighter(LighterAsk(
+            day: Date(), mesocycleId: mesocycleId, round: round, templateId: delegate.workoutTemplate.id, isWhole: true
+        ))
+        interactor.playHaptic(option: .success)
+        router.dismissScreen()
+    }
+
     /// What the tracker would start each exercise at. The page works without them.
     func onTargetsTask(delegate: WorkoutTemplateDetailDelegate) async {
         do {
             var session = try await interactor.plannedSession(
                 for: delegate.workoutTemplate, in: delegate.mesocycleId, microcycleIndex: delegate.microcycleIndex
             )
+            wholeSets = delegate.isLighterToday ? session.exercises.map { exercise in
+                var unit = interactor.getPreference(templateId: exercise.templateId)
+                unit.weightUnit = exercise.weightUnit ?? unit.weightUnit
+                let sets = exercise.workingSets
+                let weight = exercise.trackingMode == .weightReps ? sets.first?.loadKg.flatMap { $0 > 0 ? Format.weight(kg: $0, unit: unit.weightUnit) : nil } : nil
+                return WholeSets(sets: sets.pairedSetCount, weight: weight)
+            } : []
+            let whole = session.exercises
             if delegate.isDeloadCycle { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            lighterCut = delegate.isLighterToday ? LighterCut(from: whole, to: session.exercises) : nil
             let last = NextTarget.lastTimes(in: interactor.workoutSessions)
             targets = session.exercises.map { exercise in
                 NextTarget(planned: exercise, last: last[exercise.templateId], preference: interactor.getPreference(templateId: exercise.templateId))
             }
         } catch {
             targets = []
+            wholeSets = []
+            lighterCut = nil
             interactor.trackEvent(event: Event.loadTargetsFail(error: error))
         }
     }
@@ -262,8 +287,45 @@ class WorkoutTemplateDetailPresenter {
         targets.indices.contains(place) ? targets[place] : nil
     }
 
-    /// "3 sets, 1 rep up", or the reps to aim for the first time.
+    /// What came off. An exercise planned at one set keeps it, and some weights have nothing lighter, so it says only what changed.
+    struct LighterCut: Equatable {
+        let sets: Bool
+        let weight: Bool
+
+        init(from whole: [WorkoutExerciseModel], to lighter: [WorkoutExerciseModel]) {
+            let pairs = zip(whole, lighter)
+            sets = pairs.contains { $0.workingSets.pairedSetCount > $1.workingSets.pairedSetCount }
+            weight = pairs.contains { $0.workingSets.first?.weightKg != $1.workingSets.first?.weightKg }
+        }
+
+        var text: String? {
+            switch (sets, weight) {
+            case (true, true): String(localized: "Half the sets and 10% less weight. Warm-ups stay.")
+            case (true, false): String(localized: "Half the sets. Warm-ups stay.")
+            case (false, true): String(localized: "10% less weight. Warm-ups stay.")
+            case (false, false): nil
+            }
+        }
+    }
+
+    /// An exercise before today was made lighter.
+    struct WholeSets: Equatable {
+        let sets: Int
+        let weight: String?
+
+        /// "was 4 at 100 kg", or "was 100 kg" where the sets stayed. Nil with nothing to say.
+        func text(now kept: Int) -> String? {
+            guard kept != sets else { return weight.map { String(localized: "was \($0)") } }
+            return weight.map { String(localized: "was \(sets) at \($0)") } ?? String(localized: "was \(sets)")
+        }
+    }
+
+    /// "2 sets, was 4 at 100 kg" on a lighter day. "3 sets, 1 rep up", or the reps to aim for the first time.
     func detail(of exercise: WorkoutTemplateExercise, at place: Int) -> String {
+        if wholeSets.indices.contains(place) {
+            let kept = exercise.setTargets.count
+            return [Format.sets(Double(kept)), wholeSets[place].text(now: kept)].compactMap { $0 }.joined(separator: ", ")
+        }
         guard let change = target(at: place)?.change else {
             return WorkoutTemplateExercise.targetSummary(exercise.setTargets, separator: ", ")
         }
@@ -273,7 +335,7 @@ class WorkoutTemplateDetailPresenter {
     /// "~40 min"
     func lengthText(_ delegate: WorkoutTemplateDetailDelegate) -> String {
         TodaysWorkoutCardPresenter.aboutText(TodaysWorkoutCardPresenter.estimatedDuration(
-            of: planned(delegate), history: delegate.isDeloadCycle ? [] : interactor.workoutSessions
+            of: delegate.workoutTemplate, round: delegate.microcycleIndex, isLight: delegate.isDeloadCycle, history: interactor.workoutSessions
         ))
     }
 

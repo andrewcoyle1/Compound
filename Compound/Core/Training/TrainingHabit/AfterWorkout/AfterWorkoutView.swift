@@ -24,9 +24,19 @@ struct AfterWorkoutView: View {
             .entersStage(from: presenter.place == 0 ? 0 : StageMetrics.travel)
             .id(presenter.place)
         }
-        .footAction(presenter.actionTitle, symbol: Symbol.selected) { presenter.onNextPressed() }
+        .footActions(foldsBesideTab: true) {
+            if presenter.asksAboutBreak {
+                HStack(spacing: Spacing.s) {
+                    Button("I’m Back", systemImage: Symbol.backFromBreak) { presenter.onBackPressed() }.buttonStyle(.platePrimaryWide)
+                    Button("Stay Away") { presenter.onNextPressed() }.buttonStyle(.plateQuietWide)
+                }
+            } else {
+                Button(presenter.actionTitle, systemImage: Symbol.selected) { presenter.onNextPressed() }.buttonStyle(.platePrimaryWide)
+            }
+        }
         .navigationBarBackButtonHidden()
         .onAppear { presenter.onViewAppear() }
+        .task { await presenter.onWholeTask() }
     }
 
     private func weekBar(isLarge: Bool) -> some View {
@@ -38,12 +48,25 @@ struct AfterWorkoutView: View {
         let note = presenter.sessionNote
         Figure(presenter.after.streak.sessionsThisWeek.formatted(), unit: presenter.goalText, font: .hero)
         weekBar(isLarge: true)
-        StageTitle(title: presenter.barTitle)
-        if let detail = presenter.barDetail { StageMessage(detail) }
-        ProgressNote(
-            symbol: presenter.after.isShort ? Symbol.rest : Symbol.equipment, title: note.title, detail: note.detail,
-            method: presenter.after.isShort ? .shortWorkout : nil
-        )
+        if let back = presenter.breakUntil {
+            StageTitle(title: String(localized: "You trained on your break"))
+            StageMessage(String(localized: "It counts for you. Friends still see you as away."))
+            ProgressNote(
+                symbol: Symbol.away, title: String(localized: "Back already?"),
+                detail: String(localized: "Your break runs until \(CircleWords.date(back)).")
+            )
+        } else {
+            StageTitle(title: presenter.barTitle)
+            if let detail = presenter.barDetail { StageMessage(detail) }
+            ProgressNote(
+                symbol: presenter.after.isShort ? Symbol.rest : presenter.isLighterDay ? Symbol.lighter : Symbol.equipment, title: note.title, detail: note.detail,
+                method: presenter.after.isShort ? .shortWorkout : presenter.isLighterDay ? .lighterDay : nil
+            )
+            if let whole = presenter.wholeTitle {
+                ProgressNote(symbol: Symbol.equipment, title: whole, detail: String(localized: "Where you left it."))
+            }
+        }
+        if let friends = presenter.friendsBar { FriendsBarCard(friends: friends) }
     }
 
     @ViewBuilder

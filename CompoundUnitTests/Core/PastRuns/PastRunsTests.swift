@@ -122,13 +122,15 @@ struct PastRunsTests {
 
     @Test("Test Lifts Aren't Counted As Runs")
     func testCount() async {
-        interactor.activities = [activity(at: date(8)), activity(.ride, at: date(12)), activity(.lift, at: date(18), meters: nil)]
+        interactor.activities = [
+            activity(at: date(8)), activity(.ride, at: date(12)), activity(.swim, at: date(7)), activity(.lift, at: date(18), meters: nil)
+        ]
         let presenter = makePresenter()
         await presenter.onConnectPressed()
         await presenter.read()
         let entries = presenter.entries(in: date(8))
-        #expect(entries.count == 3)
-        #expect(presenter.count(of: entries) == 2)
+        #expect(entries.count == 4)
+        #expect(presenter.count(of: entries) == 3)
         #expect(presenter.entries(in: TrainingTabFixture.date(month: 2, day: 12)).isEmpty)
     }
 
@@ -211,6 +213,9 @@ struct PastRunsTests {
         let presenter = makePresenter()
         #expect(presenter.title(run) == "Morning Run")
         #expect(presenter.detail(run) == "33 minutes, 45 m up, heart rate 151")
+        let swim = activity(.swim, at: date(7), minutes: 41, meters: 1_850)
+        #expect(presenter.title(swim) == "Morning Swim")
+        #expect(presenter.figure(swim) == "1,850 m")
 
         interactor.currentUser = UserModel(userId: "me", submittedDistanceUnitPreference: .miles)
         #expect(presenter.detail(run) == "33 minutes, 148 ft up, heart rate 151")

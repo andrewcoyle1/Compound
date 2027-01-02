@@ -442,7 +442,7 @@ struct CoachTests {
 
     private func makeManager(service: CoachService = MockCoachService(), chats: [CoachChat] = []) async throws -> (CoachManager, UserManager) {
         let users = try await TestManagers.signedInUserManager(UserModel(userId: "me"))
-        let manager = CoachManager(service: service, chatSyncEngine: TestManagers.collectionEngine(chats, key: "coach-chats"), users: users)
+        let manager = CoachManager(service: service, chatSyncEngine: TestManagers.collectionEngine(chats, key: "coach-chats"), users: users, isReleased: true)
         await manager.signIn()
         return (manager, users)
     }

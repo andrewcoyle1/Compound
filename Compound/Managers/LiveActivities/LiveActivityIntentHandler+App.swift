@@ -35,12 +35,15 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
     private let mesocycleManager: MesocycleManager
     private let userManager: UserManager
     private let macrocycleManager: MacrocycleManager?
+    private let trainingPlanManager: TrainingPlanManager?
     private let stravaManager: StravaManager?
     private let logManager: LogManager
     /// Where the tracker keeps the exercise the user is on and the rests set by hand on a row.
     private let screenStateStore: UserDefaults
     /// A workout finished from the Lock Screen takes today's training reminder back, as one finished in the app does.
     private let willFinish: (WorkoutSessionModel) async -> Void
+    /// A tap after iOS dropped the app launches it with no screen, so nothing else has read the phone's logs.
+    private let openLogs: () async -> Void
 
     init(
         workoutSessionManager: WorkoutSessionManager,
@@ -53,11 +56,14 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
         mesocycleManager: MesocycleManager,
         userManager: UserManager,
         macrocycleManager: MacrocycleManager? = nil,
+        trainingPlanManager: TrainingPlanManager? = nil,
         stravaManager: StravaManager? = nil,
         logManager: LogManager = LogManager(services: []),
         screenStateStore: UserDefaults = ActiveWorkoutScreenState.appGroupStore,
+        openLogs: @escaping () async -> Void = { },
         willFinish: @escaping (WorkoutSessionModel) async -> Void = { _ in }
     ) {
+        self.openLogs = openLogs
         self.willFinish = willFinish
         self.workoutSessionManager = workoutSessionManager
         self.hkWorkoutManager = hkWorkoutManager
@@ -69,6 +75,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
         self.mesocycleManager = mesocycleManager
         self.userManager = userManager
         self.macrocycleManager = macrocycleManager
+        self.trainingPlanManager = trainingPlanManager
         self.stravaManager = stravaManager
         self.logManager = logManager
         self.screenStateStore = screenStateStore
@@ -83,6 +90,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
     /// The values logged are the set's own — the weight, reps, duration and distance already on it
     /// — not the activity's `target*` fields, which are a formatted copy that can be a push behind.
     func completeSet(id: String) async {
+        await openLogs()
         guard let session = workoutSessionManager.activeSession,
               let exercise = session.exercises.first(where: { $0.sets.contains { $0.id == id } })
         else { return pushActiveSession() }
@@ -168,6 +176,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
     /// screen here to retry through, so the first answer is the answer; a failed save leaves the
     /// active session in place for Training to offer again.
     func completeWorkout() async {
+        await openLogs()
         guard var session = workoutSessionManager.activeSession else { return }
         let now = Date()
         session.endSession(at: now, pausedSeconds: hkWorkoutManager.totalPausedDuration(at: now))
@@ -182,6 +191,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
             mesocycles: mesocycleManager,
             users: userManager,
             macrocycles: macrocycleManager,
+            trainingPlan: trainingPlanManager,
             strava: stravaManager,
             logger: logManager
         ))

@@ -148,7 +148,7 @@ struct ReminderOfferFlowTests {
     @Test("Test Absent Settings Read As Come Back On And Meals And Streak Off")
     func testDefaults() {
         let settings = PrivateUserSettings()
-        #expect(settings.isComeBackRemindersEnabled)
+        #expect(!settings.isWeeklyDigestEnabled)
         #expect(!settings.isMealRemindersEnabled)
         #expect(!settings.isStreakReminderEnabled)
     }

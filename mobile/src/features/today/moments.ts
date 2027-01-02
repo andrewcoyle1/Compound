@@ -133,7 +133,7 @@ export function momentsOf({ logs, workout, items, checkInWeek, isOnBreak, starte
 export function todaysSession({ uid, sessions }: Pick<Logs, 'uid' | 'sessions'>, workout: TodaysWorkout, now: Date) {
   if (workout.kind === 'done' && workout.session) return workout.session;
   return sessions
-    .filter((one) => one.authorId === uid && isFinishedWorkout(one) && isSameDay(one.endedAt!, now))
+    .filter((one) => one.authorId === uid && isFinishedWorkout(one) && isSameDay(one.dateCreated, now))
     .sort((a, b) => a.endedAt!.getTime() - b.endedAt!.getTime())
     .at(-1);
 }

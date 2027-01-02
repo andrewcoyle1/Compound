@@ -191,12 +191,13 @@ struct WidgetSnapshotTests {
         return plan
     }
 
-    private func workout(_ plan: Mesocycle) -> WidgetSnapshot.TodaysWorkout? {
+    private func workout(_ plan: Mesocycle, lighterAsk: LighterAsk? = nil) -> WidgetSnapshot.TodaysWorkout? {
         WidgetSnapshot.make(
             userId: "user-1",
             run: MesocycleSchedule.Run(mesocycle: plan, startedAt: .distantPast),
             sessions: [],
             weeklyGoal: 3,
+            lighterAsk: lighterAsk,
             now: Self.wednesday,
             calendar: Self.calendar
         ).todaysWorkout
@@ -219,6 +220,22 @@ struct WidgetSnapshotTests {
         let built = workout(plan(sets: 4, images: ["TBarRow", "Pullup"], deload: .start))
         #expect(built?.setCount == 4)
         #expect(built?.minutes == 10)
+    }
+
+    private func ask(_ plan: Mesocycle) -> LighterAsk {
+        LighterAsk(day: Self.wednesday, mesocycleId: plan.id, round: 1, templateId: "pull")
+    }
+
+    @Test("A workout made lighter counts the sets it keeps, and starts that way")
+    func lighter() async throws {
+        let plan = plan(sets: 4, images: ["TBarRow", "Pullup"])
+        #expect(workout(plan, lighterAsk: ask(plan))?.setCount == 4)
+
+        let starter = StarterDouble(plan: plan)
+        starter.lighterAsk = ask(plan)
+        starter.sessionAfterStart = WorkoutSessionModel(authorId: "user-1", name: "Pull", dateCreated: Self.wednesday, exercises: [])
+        #expect(try await starter.startTodaysWorkout(now: Self.wednesday))
+        #expect(starter.activeSession?.isDeload == true)
     }
 
     @Test("Test A Workout Written Before The Sets Were Counted Still Decodes")
@@ -300,6 +317,8 @@ struct WidgetSnapshotTests {
         var activeMesocycleRun: MesocycleSchedule.Run?
         var workoutSessions: [WorkoutSessionModel] = []
         private(set) var started: [String] = []
+        var lighterAsk: LighterAsk?
+        var sessionAfterStart: WorkoutSessionModel?
 
         init(plan: Mesocycle) {
             activeMesocycleRun = MesocycleSchedule.Run(mesocycle: plan, startedAt: .distantPast)
@@ -307,6 +326,7 @@ struct WidgetSnapshotTests {
 
         func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {
             started.append("\(template.id) in \(mesocycleId ?? "none"), microcycle \(microcycleIndex ?? 0)")
+            activeSession = sessionAfterStart
         }
 
         func updateActiveSession(_ session: WorkoutSessionModel) throws { activeSession = session }
@@ -346,6 +366,38 @@ struct WidgetSnapshotTests {
         #expect(presenter.selectedTab == .today)
     }
 
+    @Test("Test The What's Next Links Open The Weigh In And The Meal Logger")
+    func testTheWhatsNextLinksOpenTheWeighInAndTheMealLogger() {
+        let router = TabBarRouterDouble()
+        let presenter = TabBarPresenter(interactor: TabBarInteractorDouble(), router: router)
+        presenter.selectedTab = .social
+
+        presenter.onOpenURL(DaySnapshotStore.logWeightURL)
+        #expect(router.logWeightShown == 1)
+        #expect(presenter.selectedTab == .today)
+
+        for url in [DaySnapshotStore.logMealURL, DaySnapshotStore.photoMealURL, DaySnapshotStore.scanMealURL, DaySnapshotStore.searchMealURL] {
+            presenter.onOpenURL(url)
+        }
+        #expect(router.mealsStarted.map(\.opensOn) == [nil, .photo, .barcode, .search])
+    }
+
+    @Test("Test The What's Next Links Survive Being Posted", arguments: [
+        DeepLink.logWeight, .logMeal(nil), .logMeal(.photo), .logMeal(.barcode), .logMeal(.search)
+    ])
+    func testTheWhatsNextLinksSurviveBeingPosted(link: DeepLink) async {
+        var received: DeepLink?
+        let observer = NotificationCenter.default.addObserver(forName: Constants.selectTab, object: nil, queue: nil) { note in
+            let posted = note.userInfo.flatMap(DeepLink.init(pushUserInfo:))
+            MainActor.assumeIsolated { if posted == link { received = posted } }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        link.post()
+
+        #expect(received == link)
+    }
+
     private final class TabBarInteractorDouble: SpyGlobalInteractor, TabBarInteractor {
         func consumePendingDeepLink() -> DeepLink? { nil }
         var hasWorkoutToStart = false
@@ -358,6 +410,8 @@ struct WidgetSnapshotTests {
         var draftMeal: MealLogModel?
         var activityNotifications: [ActivityNotificationModel] = []
         var incomingFollowRequests: [FollowRequestModel] = []
+        var userId: String? = "user-1"
+        func deleteDraftMeal() throws { draftMeal = nil }
     }
 
     private final class TabBarRouterDouble: TabBarRouter {
@@ -365,6 +419,10 @@ struct WidgetSnapshotTests {
         private(set) var trackerShown = 0
 
         func showWorkoutTrackerView() { trackerShown += 1 }
+        private(set) var logWeightShown = 0
+        private(set) var mealsStarted: [AddMealDelegate] = []
+        func showLogWeightView() { logWeightShown += 1 }
+        func showAddMealView(delegate: AddMealDelegate) { mealsStarted.append(delegate) }
         func showAlert(error: Error) { }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }
         func showSimpleAlert(title: String, subtitle: String?) { }

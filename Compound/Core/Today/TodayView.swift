@@ -93,6 +93,52 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         }
     }
 
+    /// The week of the training plan, and a new plan when there is a reason for one.
+    @ViewBuilder
+    private var racePlan: some View {
+        if let today = presenter.racePlanToday {
+            if today.hasProposal {
+                TodayLinkPlate(
+                    title: String(localized: "A plan that fits better?"),
+                    detail: String(localized: "See what would change")
+                ) {
+                    presenter.onRacePlanProposalPressed()
+                } leading: {
+                    TodayLinkSymbol(symbol: Symbol.racePlan)
+                }
+                .settles(0)
+            }
+            TodayPlanWeekPlate(content: today) { presenter.onRacePlanWeekPressed(today) }
+                .settles(0)
+            if let note = today.liftNote, presenter.hasActiveMesocycle {
+                ProgressNote(
+                    symbol: note.isLight ? Symbol.lighter : Symbol.workout, title: note.title, detail: note.detail,
+                    method: note.isLight ? .lighterDay : nil
+                )
+                    .settles(1)
+            }
+        }
+    }
+
+    /// Right under the workout that was made lighter, which is why it is asked.
+    @ViewBuilder
+    private var sleep: some View {
+        if presenter.offersSleep {
+            SleepOfferPlate(
+                isBusy: presenter.isAskingForSleep,
+                onRead: { Task { await presenter.onReadSleepPressed() } },
+                onNo: { presenter.onNoSleepPressed() }
+            )
+            .settles(0)
+        } else if presenter.saysSleepIsOn {
+            ProgressNote(
+                symbol: Symbol.sleep, title: String(localized: "Short nights will show here"),
+                detail: String(localized: "Nothing shows after a normal one.")
+            )
+            .settles(0)
+        }
+    }
+
     @ViewBuilder
     private var underneath: some View {
         if presenter.isOffline {
@@ -100,6 +146,8 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
                 .padding(.horizontal, PlateMetrics.padding)
                 .settles(0)
         }
+        sleep
+        racePlan
         shortDay
         if presenter.showsFoodOff {
             TodayLinkPlate(title: String(localized: "Food is off"), detail: String(localized: "Turn it on in Settings any day")) {

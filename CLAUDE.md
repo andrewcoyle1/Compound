@@ -241,8 +241,10 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `FoodManager` / `RecipeTemplateManager` | Food and recipe library |
 | `BodyMeasurementsManager` | Body measurements and scale weight |
 | `StepsManager` | Daily step history |
+| `ChallengeManager` / `GroupManager` | Challenges (a race, or one target together) and named groups. People are asked, never added. Spec: `docs/specs/swiftui/social-additions.md` |
 | `GoalManager` | The weight goal. Each goal is its own document in `users/{uid}/goals` (`goal_id`), and the user's `currentGoalId` names the running one; documents from before goal ids sit under the user id. The rules freeze where a goal started (`starting_weight_kg`, `created_at`), so editing changes only objective, target and rate, and a fresh start is a new goal with the old one marked abandoned (`WeightGoalChoices`) |
-| `WeeklyStreak` (`Core/Social/CircleGoals`) | The one streak: consecutive weeks meeting the weekly session goal (`CircleWeek.goal`). Every fourth met week earns a spare week, two at most, which fills a week that came up short; `maths/src/weeklyStreak.ts` is the reference, and spares are counted, never stored. Stamped on sessions as `week_streak_count`, and copied to `users/{uid}/private/settings` (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) for the streak reminder. SwiftfulGamification (+Firebase) is still linked in the project but nothing imports it; remove it from the project when convenient |
+| `TrainingPlanManager` (`Managers/Training/Plan`) | The saved training plan: its answers in `users/{uid}/race_plans`, never its weeks; done swims, rides and runs in `cardio_sessions`; how each week went in `plan_weeks`. Other answers are a new plan. `RacePlan` is the weeks worked out, and the screens are in `Core/Training/Plan/`, with a session on Today (`TodayCardio`) and a way in on Training. A light lifting day makes the program's next workout lighter (`LightDay`, `PlanLightLifts`). **Switched off** by `TrainingPlanAccess.isReleased`: nothing is read, saved or shown until then. To see it, open a `RacePlanMoment`. Spec: `docs/specs/training-plan-saved.md` |
+| `WeeklyStreak` (`Core/Social/CircleGoals`) | The one streak: consecutive weeks meeting the weekly session goal (`CircleWeek.goal`). Every fourth met week earns a spare week, two at most, which fills a week that came up short; `maths/src/weeklyStreak.ts` is the reference, and spares are counted, never stored. Stamped on sessions as `week_streak_count`, and copied to `users/{uid}/private/settings` (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`, `week_spares`) for the streak reminder. SwiftfulGamification (+Firebase) is still linked in the project but nothing imports it; remove it from the project when convenient |
 | `TrainingHabit` (`Managers/Training/Habit`) | The days and the moment someone picked to train at, in private settings; picking days sets the weekly goal. `TrainingHabitAgenda` works out what waits today and when to remind. Ten-minute workouts (`is_short`) count toward the week and never toward weights or usual figures. Spec: `docs/specs/swiftui/training-habit.md` |
 | `CoachManager` | The AI coach (see Backend and `docs/specs/ai-coach.md`): streams answers from `coachChat`, reads the saved chats in `users/{uid}/coach_chats` (the function writes them; the app only reads and deletes), and holds consent in private settings (`coach_consent`, written `false` on withdrawal because saves merge). The coach screen checks premium, then consent, itself, so every way in behaves the same. A screen offers it by adopting `AskCoachRouter` and passing a `CoachContext`, from `AskCoachToolbarItem` or inside a `CoachEntry`, which show only to someone who consented and hasn't switched it off (`coach_enabled`). **Hidden for everyone since 31 Dec 2026 (owner)** by `CoachAccess.isReleased`. There is one chat a day: `CoachConversation` holds the screen's rules, and `CoachDrawing` reads what the coach draws |
 | `HealthKitManager` / `HKWorkoutManager` | HealthKit read/write |
@@ -286,6 +288,14 @@ document and cannot show the bug.
 ### Live Activities
 
 `WorkoutSessionActivityExtension` target provides the Dynamic Island / Lock Screen UI during workouts. Uses `ActivityKit` guarded with `#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)` throughout.
+
+### Home Screen widgets
+
+`WorkoutSessionActivity/` also holds the Home Screen and Lock Screen widgets. They read two snapshots from the App Group:
+`WidgetSnapshot` (training) and `DaySnapshot` (the What's Next widget: weigh-in, meals and what is left). The app writes both as
+it goes to the background. Something that saves without the app coming forward (a widget's button, Siri) changes the
+`DaySnapshot` itself, because nothing listens to Firestore then. Fill a widget's button with `.widgetButton`, never a solid
+color of its own: a tinted Home Screen paints both the button and its words white.
 
 ### Onboarding Flow
 
@@ -380,7 +390,7 @@ cannot apply. If a rule fires, use the token; do not suppress it.
   No client may write to a collection whose model fails it. A client silently drops a document it
   cannot decode, so the shapes stay **frozen**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
 - `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
-  `progression`, `tracker`, `program`, and `progress` from `maths/`) and the program-import samples. `maths/` is the source of
+  `progression`, `tracker`, `program`, and `progress` and `plan` from `maths/`) and the program-import samples. `maths/` is the source of
   truth: change an expected value only with a deliberate change to a calculation. The Swift tests read these files. The Dart packages
   test against their own frozen copies in `test/fixtures/`.
 - `contracts/catalogue/` holds the bundled `Prebuilt*.json`. The SwiftUI app's copies in
@@ -435,7 +445,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD, or 1.96 for one picked out of many. Weight and expenditure by their own SD; `liftChange`, `repsChange`, `tapeChange` and `stepsChange` by a published error or the log's own scatter. Body fat, shoulders and bust get no verdict. Show the change that was judged | `docs/specs/adaptive-expenditure.md`, `docs/research/real-change.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
-| 70.3 plan | `trainingPlan`: every week to the race from the person's answers, by fixed rules. No screen uses it yet | `docs/specs/training-plan.md` |
+| Training plan | `trainingPlan`, `trainingSeason`: every week to a race, or to each race of a season, from the person's answers, by fixed rules. With no race it is a year of the sports picked, which builds up or stays level. Seven distances, and settings held to `PLAN_LIMITS`. `weekWorkouts` and `zoneTarget` (`planWorkout.ts`) turn a session into warm-up, repeats and cool-down, and a zone into a pace, power or heart rate. `adjustWeek` (`planHealth.ts`) eases or stops a week for a sore spot, an illness or days off. `planCheck` (`planProgress.ts`) proposes writing the plan again when training fell behind or stopped, and never applies it. Raise `PLAN_GENERATOR` when a change alters an existing plan's weeks. The Swift copy is in `Compound/Managers/Training/Plan/Maths/`, and its `TrainingPlanRecord.currentGenerator` goes up with it. Its method notes are in `MethodInfo+Plan.swift` | `docs/specs/training-plan.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
 | Volume | `hardSets` (RPE ≥ 6, drops 0.5, secondaries 0.5), one 10–20 band with four tiers | `docs/specs/training-volume.md` |
 
@@ -595,9 +605,14 @@ both check it against `contracts/fixtures/coach-parity.json`. After changing the
 (application-default credentials, `GCLOUD_PROJECT=compound-development`) after changing the
 prompt, the tools or the model.
 
+**Pushes and reminders** are listed in `docs/specs/swiftui/notifications.md`, with what each needs. A new push needs its
+`loc-key` in `RemotePushCopy`, its type in `PushManager.socialPushTypes` and a `PushCategory`; a new local one needs its id in
+`LocalReminder.allIds`, or the next launch withdraws it.
+
 **Streak reminder.** `streakReminder` reads the app's weekly streak from the private settings doc
-(`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) and pushes only
-when every remaining day of the week is needed and none is logged today.
+(`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`, `week_spares`, `workout_started_at`) and
+pushes only when every remaining day of the week is needed, none is logged today, no workout is under way and no spare
+week would fill it.
 
 **Unused guests.** Everyone who doesn't sign in has an anonymous account, which only their device can open.
 `deleteUnusedGuests` runs daily and deletes those unused for a year (`isUnusedGuest` in `functions/lib.js`: no sign-in
@@ -617,6 +632,11 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
 - The apps only set `deleted_at` on a deleted comment. `onCommentDeleted` then empties its `text` (never removes it: every
   app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
+- `users/{uid}/shared/status` holds the day someone on a break is back, for whoever may see their workouts. The breaks
+  themselves are `training_breaks` in the private settings, which `streakReminder` and the nudges read.
+- A notification's name, picture and words are put right from what it is about (`withTrueContents`), and one that tells of
+  nothing that happened is never pushed. Nor is a share or mention to somebody with no tie to its sender (`notificationFacts`). `push_claims/{recipient}_{actor}`, which only the functions touch, keeps the same
+  thing from being pushed twice. The digest counts only friends whose workouts its reader may see (`countsInDigest`).
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
 - `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
   works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel
@@ -628,7 +648,10 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it
   in `server_state/account_privacy`.
-- The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).
+- The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`). Someone who doesn't
+  subscribe gets three meal estimates a day, words and photos together (`FREE_DAILY_ESTIMATES`, owner, 2 Jan 2027), in
+  their own time zone; `withMealEstimate` (`functions/ai-limits.js`) asks RevenueCat only once those are used, and gives
+  back one that failed. Labels don't count, and `compound-development` has no cap.
 - Reports hide a workout only when three accounts that `isTrustedReporter` accepts agree.
 - Analytics go through `PrivateLogService`, which sends only the parameters on its list: a new one stays on the phone
   until it is added there, and nothing about the person or what they log may be. `StatisticsLogService` starts

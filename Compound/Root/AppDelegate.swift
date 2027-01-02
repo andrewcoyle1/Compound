@@ -28,6 +28,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     #endif
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        LaunchClock.mark(.handedOver)
         // Before any manager reads the rest or the started HealthKit session.
         if let legacy = UserDefaults(suiteName: SharedWorkoutStorage.legacyAppGroupIdentifier),
            let current = SharedWorkoutStorage.sharedDefaults {
@@ -50,16 +51,19 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
         
         config.configure()
+        LaunchClock.mark(.firebase)
         
         // Must be called AFTER configuring Firebase
         setNotificationDelegates()
 
         let dependencies = Dependencies(config: config)
         self.dependencies = dependencies
+        LaunchClock.mark(.managers)
         self.builder = CoreBuilder(interactor: CoreInteractor(container: dependencies.container))
         followDataPermission(application: application, container: dependencies.container)
         seedPushPayloadFromLaunchArguments()
         registerAppIntents()
+        LaunchClock.mark(.ready)
         return true
     }
 
@@ -83,6 +87,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     /// user's data has synced.
     private func registerAppIntents() {
         AppIntentsBridge.interactor = builder.interactor
+        WidgetMealHandler.current = builder.interactor
         NotificationCenter.default.addObserver(forName: Constants.remoteDataSyncDidComplete, object: nil, queue: .main) { _ in
             CompoundAppShortcuts.updateAppShortcutParameters()
         }
@@ -104,9 +109,14 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             mesocycleManager: container.resolve(MesocycleManager.self)!,
             userManager: container.resolve(UserManager.self)!,
             macrocycleManager: container.resolve(MacrocycleManager.self),
+            trainingPlanManager: container.resolve(TrainingPlanManager.self),
             stravaManager: container.resolve(StravaManager.self),
             logManager: container.resolve(LogManager.self)!,
-            willFinish: { [weak self] session in await self?.builder.interactor.refreshTrainingReminders(with: session) }
+            openLogs: { [weak self] in await self?.builder.interactor.openKeptLogs() },
+            willFinish: { [weak self] session in
+                await self?.builder.interactor.refreshTrainingReminders(with: session)
+                self?.builder.interactor.putOnGroupBars(session)
+            }
         )
         liveActivityIntentHandler = handler
         LiveActivityIntentHandler.current = handler
@@ -145,7 +155,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     private func setNotificationDelegates() {
         UNUserNotificationCenter.current().delegate = self
-        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories)
+        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories.union(PushCategory.categories))
         #if !MOCK
         // Only need to set Firebase Messaging if Firebase is configured
         Messaging.messaging().delegate = self

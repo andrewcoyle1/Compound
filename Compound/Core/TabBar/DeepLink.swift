@@ -20,6 +20,18 @@ enum DeepLink: Equatable {
     /// opens it — with its comments on top when `openComments` is set.
     case session(id: String, authorId: String, openComments: Bool)
 
+    /// Somebody's profile, from a follow push. Lands on Social, as the next two do.
+    case person(id: String)
+
+    /// Something a friend sent, from a share push.
+    case share(id: String, senderId: String)
+
+    /// A challenge's standings, from a push about it.
+    case challenge(id: String)
+
+    /// A group on Social, or the question whether to join it.
+    case group(id: String)
+
     /// The notifications screen, from a follow-request push. Lands on Social, which opens it from
     /// its bell.
     case notifications
@@ -39,6 +51,17 @@ enum DeepLink: Equatable {
     /// `compound://workout/short`, from a training reminder's "10 Minutes" button. Begins the ten-minute
     /// version of today's workout.
     case startShortWorkout
+
+    /// `compound://log/weight`, from the What's Next widget. Opens the weigh-in's ruler.
+    case logWeight
+
+    /// `compound://log/meal`, or `compound://log/meal/photo`, `barcode` or `search`, from the What's Next
+    /// widget. Opens the meal logger, on one of its ways in.
+    case logMeal(MealEntry?)
+
+    enum MealEntry: String {
+        case photo, barcode, search
+    }
 
     /// The tab bar's roots, and the `TabView`'s selection. One job each: Today is what to do now,
     /// Training and Nutrition are the plan and the library for each, Progress is the trends, and
@@ -89,16 +112,33 @@ enum DeepLink: Equatable {
             return
         }
         if host == "workout" {
-            switch firstPath {
-            case "start": self = .startWorkout
-            case "short": self = .startShortWorkout
-            default: self = .workout
-            }
+            self = Self.workout(firstPath)
+            return
+        }
+        if host == "log" {
+            guard let link = Self.log(components.path.split(separator: "/").map { $0.lowercased() }) else { return nil }
+            self = link
             return
         }
         guard host == "tab" else { return nil }
         guard let name = firstPath ?? queryName, let tab = Tab(name: name) else { return nil }
         self = .tab(tab)
+    }
+
+    private static func workout(_ path: String?) -> DeepLink {
+        switch path {
+        case "start": .startWorkout
+        case "short": .startShortWorkout
+        default: .workout
+        }
+    }
+
+    private static func log(_ path: [String]) -> DeepLink? {
+        switch path.first {
+        case "weight": .logWeight
+        case "meal": .logMeal(path.dropFirst().first.flatMap(MealEntry.init(rawValue:)))
+        default: nil
+        }
     }
 
     /// Asks the tab bar to show this destination from inside the app — the Dashboard's empty feed
@@ -118,28 +158,48 @@ enum DeepLink: Equatable {
                 object: nil,
                 userInfo: ["session_id": id, "session_author_id": authorId, "type": openComments ? "comment" : "like"]
             )
+        case .person(let id):
+            NotificationCenter.default.post(name: Constants.openFriendsItem, object: nil, userInfo: ["type": "follow", "actor_id": id])
+        case .share(let id, let senderId):
+            NotificationCenter.default.post(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "share", "share_id": id, "actor_id": senderId]
+            )
+        case .challenge(let id):
+            NotificationCenter.default.post(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "challenge_added", "challenge_id": id]
+            )
+        case .group(let id):
+            NotificationCenter.default.post(
+                name: Constants.openFriendsItem, object: nil, userInfo: ["type": "group_invited", "group_id": id]
+            )
         case .notifications:
             NotificationCenter.default.post(name: Constants.openNotifications, object: nil)
         case .join(let code):
             NotificationCenter.default.post(name: Constants.acceptInvite, object: nil, userInfo: ["code": code])
-        case .workout, .startWorkout, .startShortWorkout:
-            let url = switch self {
-            case .startWorkout: WidgetSnapshotStore.startURL
-            case .startShortWorkout: WidgetSnapshotStore.shortStartURL
-            default: WidgetSnapshotStore.workoutURL
-            }
+        case .workout, .startWorkout, .startShortWorkout, .logWeight, .logMeal:
             NotificationCenter.default.post(
                 name: Constants.selectTab,
                 object: nil,
-                userInfo: ["deep_link": url.absoluteString]
+                userInfo: ["deep_link": widgetURL.absoluteString]
             )
+        }
+    }
+
+    private var widgetURL: URL {
+        switch self {
+        case .startWorkout: WidgetSnapshotStore.startURL
+        case .startShortWorkout: WidgetSnapshotStore.shortStartURL
+        case .logWeight: DaySnapshotStore.logWeightURL
+        case .logMeal(let entry): entry.map { DaySnapshotStore.logMealURL.appending(path: $0.rawValue) } ?? DaySnapshotStore.logMealURL
+        default: WidgetSnapshotStore.workoutURL
         }
     }
 
     /// The same destinations from a push payload, so a notification tap and a link agree on what
     /// they mean. Reads `deep_link` as a full URL string, then `session_id` with
-    /// `session_author_id` (both non-empty) as a session, then `tab` as a bare name. A
-    /// `follow_request` type opens the notifications screen, where the request is answered.
+    /// `session_author_id` (both non-empty) as a session, then what a follow, a share or a challenge is
+    /// about, then `tab` as a bare name. A `follow_request` type opens the notifications screen, where the
+    /// request is answered.
     init?(pushUserInfo: [AnyHashable: Any]) {
         if let link = pushUserInfo["deep_link"] as? String, let url = URL(string: link) {
             self.init(url: url)
@@ -155,10 +215,29 @@ enum DeepLink: Equatable {
             self = .session(id: id, authorId: authorId, openComments: type == "comment" || type == "mention")
             return
         }
+        if let link = Self.friendsItem(pushUserInfo) {
+            self = link
+            return
+        }
         if let name = (pushUserInfo["tab"] as? String)?.lowercased(), let tab = Tab(name: name) {
             self = .tab(tab)
             return
         }
         return nil
+    }
+
+    /// Nil for a push from before the server sent the ids, which opens its `tab`. So does a nudge: it asks for
+    /// a workout, and that starts on Today.
+    private static func friendsItem(_ payload: [AnyHashable: Any]) -> DeepLink? {
+        func id(_ key: String) -> String? { (payload[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+        switch payload["type"] as? String {
+        case "follow", "followAccepted": return id("actor_id").map { .person(id: $0) }
+        case "share":
+            guard let share = id("share_id"), let sender = id("actor_id") else { return nil }
+            return .share(id: share, senderId: sender)
+        case "group_invited": return id("group_id").map { .group(id: $0) }
+        case "challenge_complete", "challenge_added", "challenge_invited": return id("challenge_id").map { .challenge(id: $0) }
+        default: return nil
+        }
     }
 }

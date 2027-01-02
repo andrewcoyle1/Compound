@@ -18,6 +18,13 @@ struct TodayPresenterTests {
         func trainingAgenda(now: Date) -> TrainingHabitAgenda? { agenda }
         private(set) var movedToTomorrow = 0
         func moveTrainingToTomorrow() async { movedToTomorrow += 1 }
+        var canReadSleep = true
+        var sleepAnswer: SleepAnswer?
+        func answerAboutSleep(_ answer: SleepAnswer) { sleepAnswer = answer }
+        var sleepError: Error?
+        func requestSleep() async throws { if let sleepError { throw sleepError } }
+        private(set) var nightsRead = 0
+        func readLastNight(now: Date) async { nightsRead += 1 }
         var weekNote: WeekNote?
         func weekNote(now: Date) -> WeekNote? { weekNote }
         func markWeekNoteTold(_ note: WeekNote) { weekNote = nil }
@@ -124,6 +131,9 @@ struct TodayPresenterTests {
             analyticsSettings = settings
         }
         var stravaIsConnected = false
+        var isRacePlanOffered = false
+        var racePlan: RacePlan?
+        var cardioSessions: [CardioSession] = []
         var followingWorkoutSessions: [WorkoutSessionModel] = []
         var followingUsers: [UserModel] = []
     }
@@ -139,6 +149,20 @@ struct TodayPresenterTests {
         private(set) var shown: [String] = []
         private(set) var alertTitles: [String] = []
         private(set) var addMealDelegates: [AddMealDelegate] = []
+
+        private(set) var planSessions: [RacePlanSessionDelegate] = []
+        func showRacePlanView() { shown.append("racePlan") }
+        func showMakeRacePlanView() { shown.append("makeRacePlan") }
+        func showRacePlanWeekView(weekId: String) { shown.append("racePlanWeek") }
+        func showRacePlanSessionView(delegate: RacePlanSessionDelegate) {
+            shown.append("racePlanSession")
+            planSessions.append(delegate)
+        }
+        func showRacePlanMoveView(delegate: RacePlanSessionDelegate) {
+            shown.append("racePlanMove")
+            planSessions.append(delegate)
+        }
+        func showRacePlanProposalView() { shown.append("racePlanProposal") }
 
         func showDevSettingsView() { shown.append("devSettings") }
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
@@ -242,6 +266,40 @@ struct TodayPresenterTests {
 
         #expect(screen.router.alertTitles == ["Active Workout"])
         #expect(screen.interactor.startedBlankCount == 0)
+    }
+
+    // MARK: Sleep
+
+    @Test("Sleep is asked about for one day, and a yes is said back")
+    func sleepOffer() async {
+        let screen = makeScreen()
+        #expect(!screen.presenter.offersSleep)
+
+        screen.interactor.sleepAnswer = .asked(day: Date().addingTimeInterval(-86_400))
+        #expect(!screen.presenter.offersSleep, "Left alone, it goes")
+
+        screen.interactor.sleepAnswer = .asked(day: Date())
+        #expect(screen.presenter.offersSleep)
+
+        await screen.presenter.onReadSleepPressed()
+        #expect(!screen.presenter.offersSleep)
+        #expect(screen.presenter.saysSleepIsOn)
+        #expect(screen.interactor.nightsRead == 1)
+    }
+
+    @Test("A sheet that couldn't come up leaves the question, and No Thanks ends it")
+    func sleepOfferFailsOrEnds() async {
+        let screen = makeScreen()
+        screen.interactor.sleepAnswer = .asked(day: Date())
+        screen.interactor.sleepError = URLError(.unknown)
+
+        await screen.presenter.onReadSleepPressed()
+        #expect(screen.presenter.offersSleep)
+        #expect(screen.router.alertTitles == ["Unable to Access Apple Health"])
+
+        screen.presenter.onNoSleepPressed()
+        #expect(!screen.presenter.offersSleep)
+        #expect(!screen.presenter.saysSleepIsOn)
     }
 
     // MARK: Nutrition

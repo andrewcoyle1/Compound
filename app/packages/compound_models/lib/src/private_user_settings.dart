@@ -53,6 +53,12 @@ abstract final class PrivateUserSettingsKeys {
   /// `last_trained_at`.
   static const lastTrainedAt = 'last_trained_at';
 
+  /// `week_spares`.
+  static const weekSpares = 'week_spares';
+
+  /// `workout_started_at`.
+  static const workoutStartedAt = 'workout_started_at';
+
   /// `social_push_challenges`.
   static const socialPushChallenges = 'social_push_challenges';
 
@@ -92,6 +98,12 @@ abstract final class PrivateUserSettingsKeys {
   /// `push_training_reminders`.
   static const pushTrainingReminders = 'push_training_reminders';
 
+  /// `training_breaks`.
+  static const trainingBreaks = 'training_breaks';
+
+  /// `declined_invitations`.
+  static const declinedInvitations = 'declined_invitations';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     fcmToken,
@@ -110,6 +122,8 @@ abstract final class PrivateUserSettingsKeys {
     weekGoal,
     weekEndsAt,
     lastTrainedAt,
+    weekSpares,
+    workoutStartedAt,
     socialPushChallenges,
     pushComeBackReminders,
     pushMealReminders,
@@ -123,6 +137,8 @@ abstract final class PrivateUserSettingsKeys {
     trainingCueMinutes,
     trainingIdentity,
     pushTrainingReminders,
+    trainingBreaks,
+    declinedInvitations,
   ];
 }
 
@@ -180,6 +196,12 @@ class const PrivateUserSettings({
   /// When the user last trained.
   final DateTime? lastTrainedAt,
 
+  /// Spare weeks held, which the SwiftUI app counts.
+  final int? weekSpares,
+
+  /// When the workout under way in the SwiftUI app began.
+  final DateTime? workoutStartedAt,
+
   /// Push for challenges.
   final bool? socialPushChallenges,
 
@@ -220,6 +242,12 @@ class const PrivateUserSettings({
 
   /// Whether the training reminders are on; absent means off.
   final bool? pushTrainingReminders,
+
+  /// The user's breaks from training, each with its `from` and `until`.
+  final List<Object?>? trainingBreaks,
+
+  /// The challenges and groups the user said no to, by id.
+  final List<Object?>? declinedInvitations,
 }) {
   /// Creates a [PrivateUserSettings].
   this;
@@ -248,6 +276,9 @@ class const PrivateUserSettings({
     weekGoal: data[PrivateUserSettingsKeys.weekGoal] as int?,
     weekEndsAt: data[PrivateUserSettingsKeys.weekEndsAt] as DateTime?,
     lastTrainedAt: data[PrivateUserSettingsKeys.lastTrainedAt] as DateTime?,
+    weekSpares: data[PrivateUserSettingsKeys.weekSpares] as int?,
+    workoutStartedAt:
+        data[PrivateUserSettingsKeys.workoutStartedAt] as DateTime?,
     socialPushChallenges:
         data[PrivateUserSettingsKeys.socialPushChallenges] as bool?,
     pushComeBackReminders:
@@ -273,6 +304,10 @@ class const PrivateUserSettings({
     trainingIdentity: data[PrivateUserSettingsKeys.trainingIdentity] as String?,
     pushTrainingReminders:
         data[PrivateUserSettingsKeys.pushTrainingReminders] as bool?,
+    trainingBreaks:
+        data[PrivateUserSettingsKeys.trainingBreaks] as List<Object?>?,
+    declinedInvitations:
+        data[PrivateUserSettingsKeys.declinedInvitations] as List<Object?>?,
   );
 
   /// The Firestore-shaped map Swift writes: a null field is left out,
@@ -294,6 +329,8 @@ class const PrivateUserSettings({
     PrivateUserSettingsKeys.weekGoal: ?weekGoal,
     PrivateUserSettingsKeys.weekEndsAt: ?weekEndsAt,
     PrivateUserSettingsKeys.lastTrainedAt: ?lastTrainedAt,
+    PrivateUserSettingsKeys.weekSpares: ?weekSpares,
+    PrivateUserSettingsKeys.workoutStartedAt: ?workoutStartedAt,
     PrivateUserSettingsKeys.socialPushChallenges: ?socialPushChallenges,
     PrivateUserSettingsKeys.pushComeBackReminders: ?pushComeBackReminders,
     PrivateUserSettingsKeys.pushMealReminders: ?pushMealReminders,
@@ -307,5 +344,7 @@ class const PrivateUserSettings({
     PrivateUserSettingsKeys.trainingCueMinutes: ?trainingCueMinutes,
     PrivateUserSettingsKeys.trainingIdentity: ?trainingIdentity,
     PrivateUserSettingsKeys.pushTrainingReminders: ?pushTrainingReminders,
+    PrivateUserSettingsKeys.trainingBreaks: ?trainingBreaks,
+    PrivateUserSettingsKeys.declinedInvitations: ?declinedInvitations,
   };
 }

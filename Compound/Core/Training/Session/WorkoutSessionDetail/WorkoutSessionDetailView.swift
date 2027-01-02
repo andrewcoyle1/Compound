@@ -185,6 +185,8 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                 Button("Fixed. Put It Back", systemImage: Symbol.undo) { presenter.onPutBackPressed(session: $session) }
                     .buttonStyle(.plateQuietWide)
                     .accessibilityIdentifier("SessionDetail.putBack")
+            } else if delegate.isWorkoutSummary, presenter.canKeepPrivate {
+                WhoSeesRow(isKeptPrivate: session.isKeptPrivate == true) { presenter.onWhoSeesPressed() }.leftOutWhenFolded()
             }
             if friend == nil, presenter.fixing.done == nil || delegate.isWorkoutSummary {
                 HStack(spacing: Spacing.s) {
@@ -220,6 +222,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         case .leftRunning: FixLeftRunningSheet(presenter: presenter, session: $session)
         case .pounds: FixPoundsSheet(presenter: presenter, session: $session)
         case .note: FixNoteSheet(presenter: presenter, session: $session)
+        case .whoSees: WhoSeesSheet(presenter: presenter, session: $session)
         case .delete: FixDeleteSheet(presenter: presenter, session: session, isEmpty: false)
         case .nothingLeft: FixDeleteSheet(presenter: presenter, session: session, isEmpty: true)
         }
@@ -350,6 +353,9 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
             Section {
                 Button("When It Was", systemImage: Symbol.calendar) { presenter.onTimePressed() }
                 Button(session.notes == nil ? "Add a Note" : "Change the Note", systemImage: Symbol.note) { presenter.onNotePressed() }
+                if presenter.canKeepPrivate {
+                    Button("Who Sees It", systemImage: session.isKeptPrivate == true ? Symbol.locked : Symbol.friends) { presenter.onWhoSeesPressed() }
+                }
                 Button("Order and Supersets", systemImage: Symbol.set) { presenter.enterEditMode(session: session) }
                     .accessibilityIdentifier("SessionDetail.edit")
             }

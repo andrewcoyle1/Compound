@@ -52,15 +52,44 @@ extension TodaysWorkoutCardPresenter {
     // MARK: - The stage
 
     /// "After work" on a day they picked, then "Week 3 of 5", "5 exercises", "~40 min", as many as are known.
+    /// On a day made lighter: "6 sets", "10% less weight", "~20 min".
     var stageLines: [String] {
         guard let template = todaysWorkoutTemplate else { return [] }
         let agenda = agenda
+        if lightDay == .asked {
+            return [
+                agenda?.isToday == true ? agenda?.habit.cue : nil,
+                setCounts.map { Format.sets(Double($0.light)) },
+                lessWeightText,
+                estimatedDurationText
+            ].compactMap { $0 }
+        }
         return [
             agenda?.isToday == true ? agenda?.habit.cue : nil,
             weekText,
             String(localized: "\(template.exercises.count) exercises"),
             estimatedDurationText
         ].compactMap { $0 }
+    }
+
+    /// "Leg Day", or "Leg Day, lighter" once it was asked for.
+    var stageTitle: String {
+        let name = todaysWorkoutTemplate?.name ?? ""
+        return lightDay == .asked ? String(localized: "\(name), lighter") : name
+    }
+
+    /// What loads the stage's figures again: another workout, or the same one lighter.
+    var targetsKey: [String] { [todaysWorkoutTemplate?.id ?? "", lightDay.map { "\($0)" } ?? ""] }
+
+    /// "6 sets instead of 10, 10% less weight"
+    var lighterOfferText: String? {
+        guard let counts = setCounts else { return nil }
+        let sets = counts.light < counts.all ? String(localized: "\(Format.sets(Double(counts.light))) instead of \(counts.all)") : nil
+        return [sets, lessWeightText].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private var lessWeightText: String? {
+        lighterTakesWeightOff ? String(localized: "\(Format.percent(1 - MesocycleDeload.loadFraction)) less weight") : nil
     }
 
     var stagePicture: ExercisePicture { todaysWorkoutTemplate?.picture ?? ExercisePicture() }

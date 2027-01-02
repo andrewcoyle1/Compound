@@ -32,9 +32,21 @@ class MacrocycleManager {
             .max { $0.dateModified < $1.dateModified }
     }
 
-    init(macrocycleSyncEngine: CollectionSyncEngine<Macrocycle>, logManager: LogManager) {
+    /// "Make it lighter", on this iPhone only (`LightDay`).
+    private(set) var lighterAsk: LighterAsk?
+    private let userDefaults: UserDefaults
+    static let lighterAskKey = "lighter_ask"
+
+    init(macrocycleSyncEngine: CollectionSyncEngine<Macrocycle>, logManager: LogManager, userDefaults: UserDefaults = .standard) {
         self.macrocycleSyncEngine = macrocycleSyncEngine
         self.logManager = logManager
+        self.userDefaults = userDefaults
+        lighterAsk = userDefaults.data(forKey: Self.lighterAskKey).flatMap { try? JSONDecoder().decode(LighterAsk.self, from: $0) }
+    }
+
+    func askForLighter(_ ask: LighterAsk?) {
+        lighterAsk = ask
+        userDefaults.set(ask.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.lighterAskKey)
     }
 
     func signIn() async {
@@ -43,6 +55,7 @@ class MacrocycleManager {
 
     func signOut() {
         macrocycleSyncEngine.stopListening()
+        askForLighter(nil)
     }
 
     /// The mesocycle to schedule from. With no macrocycle yet (an account from before them, or the

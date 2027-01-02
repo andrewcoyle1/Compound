@@ -36,6 +36,7 @@ struct AfterWorkoutView: View {
         }
         .navigationBarBackButtonHidden()
         .onAppear { presenter.onViewAppear() }
+        .task { await presenter.onWholeTask() }
     }
 
     private func weekBar(isLarge: Bool) -> some View {
@@ -58,9 +59,12 @@ struct AfterWorkoutView: View {
             StageTitle(title: presenter.barTitle)
             if let detail = presenter.barDetail { StageMessage(detail) }
             ProgressNote(
-                symbol: presenter.after.isShort ? Symbol.rest : Symbol.equipment, title: note.title, detail: note.detail,
-                method: presenter.after.isShort ? .shortWorkout : nil
+                symbol: presenter.after.isShort ? Symbol.rest : presenter.isLighterDay ? Symbol.lighter : Symbol.equipment, title: note.title, detail: note.detail,
+                method: presenter.after.isShort ? .shortWorkout : presenter.isLighterDay ? .lighterDay : nil
             )
+            if let whole = presenter.wholeTitle {
+                ProgressNote(symbol: Symbol.equipment, title: whole, detail: String(localized: "Where you left it."))
+            }
         }
         if let friends = presenter.friendsBar { FriendsBarCard(friends: friends) }
     }

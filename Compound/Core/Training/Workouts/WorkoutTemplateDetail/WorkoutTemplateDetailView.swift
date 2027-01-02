@@ -11,7 +11,8 @@ struct WorkoutTemplateDetailDelegate {
     let workoutTemplate: WorkoutTemplateModel
     let mesocycleId: String?
     let onStartWorkoutPressed: (@Sendable () -> Void)?
-    var isDeloadCycle: Bool = false
+    /// Why this one is lighter than planned. Nil when it isn't.
+    var lightDay: LightDay?
     /// The 1-based microcycle the day was opened from, whose targets the screen shows and Start
     /// uses; nil for a template on its own.
     var microcycleIndex: Int?
@@ -21,6 +22,10 @@ struct WorkoutTemplateDetailDelegate {
     /// The mesocycle this workout is a day of, when the library opens one to start on its own
     /// (so `mesocycleId` is nil). Opened from the mesocycle itself, `mesocycleId` says the same.
     var mesocycle: Mesocycle?
+
+    var isDeloadCycle: Bool { lightDay != nil }
+    /// Made lighter for today, which can be undone.
+    var isLighterToday: Bool { lightDay == .asked && allowsStart }
 }
 
 struct WorkoutTemplateDetailView: View {
@@ -39,10 +44,13 @@ struct WorkoutTemplateDetailView: View {
     
     var body: some View {
         let workout = presenter.planned(delegate)
-        PlanPage(title: workout.name, subtitle: "") {
+        PlanPage(title: delegate.isLighterToday ? String(localized: "\(workout.name), lighter") : workout.name, subtitle: "") {
             // On the page, where a long one has room.
             if let about = workout.description, !about.isEmpty {
                 Text(verbatim: about).plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+            if let about = presenter.lighterCut?.text {
+                Text(verbatim: about).plateFont(.body).foregroundStyle(.inkSecondary)
             }
             summary(workout)
             PlateGrid {
@@ -50,6 +58,7 @@ struct WorkoutTemplateDetailView: View {
                     plate(exercise, at: place).settles(place + 1)
                 }
             }
+            if delegate.isLighterToday { lighter(workout.name) }
             if delegate.allowsStart {
                 place
                 repairs
@@ -83,6 +92,17 @@ struct WorkoutTemplateDetailView: View {
         .padding(Spacing.l)
         .plateSurface()
         .settles(0)
+    }
+
+    /// What a lighter day leaves alone, and the way back to all of it.
+    @ViewBuilder
+    private func lighter(_ name: String) -> some View {
+        ProgressNote(
+            symbol: Symbol.lighter, title: String(localized: "Your next \(name) is the full one"),
+            detail: String(localized: "Today never lowers a weight or counts as a miss."), method: .lighterDay
+        )
+        Button("Do All of It") { presenter.onDoAllOfItPressed() }
+            .buttonStyle(.plateQuietWide)
     }
 
     /// The gym today's workout is at, with the way to another.
@@ -165,10 +185,10 @@ struct WorkoutTemplateDetailView: View {
     private var foot: some View {
         FootFigure(
             figure: presenter.lengthText(delegate),
-            detail: delegate.microcycleIndex.map { delegate.isDeloadCycle ? String(localized: "easy round \($0)") : String(localized: "round \($0)") }
+            detail: delegate.microcycleIndex.map { delegate.lightDay == .easyRound ? String(localized: "easy round \($0)") : String(localized: "round \($0)") }
                 ?? String(localized: "about how long it takes"),
             standsAlone: true,
-            method: delegate.isDeloadCycle ? .mesocycleDeload : .workoutLength
+            method: delegate.lightDay?.method ?? .workoutLength
         ) {
             if let mesocycle = owningMesocycle {
                 Button("Edit Plan", systemImage: Symbol.edit) { presenter.onEditMesocyclePressed(mesocycle) }

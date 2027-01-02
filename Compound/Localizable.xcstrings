@@ -670,6 +670,16 @@
         }
       }
     },
+    "%@ instead of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en vez de %2$lld"
+          }
+        }
+      }
+    },
     "%@ is done" : {
       "localizations" : {
         "es" : {
@@ -976,6 +986,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ menos de lo habitual"
+          }
+        }
+      }
+    },
+    "%@ less weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ menos de peso"
           }
         }
       }
@@ -1815,6 +1835,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, en 100 ml"
+          }
+        }
+      }
+    },
+    "%@, lighter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, más ligero"
           }
         }
       }
@@ -3235,6 +3265,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ft de subida"
+          }
+        }
+      }
+    },
+    "%lld h %@" : {
+      "comment" : "Hours and minutes slept, as in 5 h 20",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$@"
           }
         }
       }
@@ -6065,6 +6106,16 @@
         }
       }
     },
+    "10% less weight. Warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un 10% menos de peso. Los calentamientos se quedan."
+          }
+        }
+      }
+    },
     "10K run" : {
       "localizations" : {
         "es" : {
@@ -6641,6 +6692,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un día de pesas más temprano en la semana deja las piernas más frescas."
+          }
+        }
+      }
+    },
+    "A Lighter Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más ligero"
+          }
+        }
+      }
+    },
+    "A lighter day fills it like any other." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más ligero la llena como cualquier otro."
           }
         }
       }
@@ -7231,6 +7302,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un ajuste que no encuentro"
+          }
+        }
+      }
+    },
+    "A short night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche corta"
+          }
+        }
+      }
+    },
+    "A Short Night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche corta"
           }
         }
       }
@@ -11425,6 +11516,16 @@
         }
       }
     },
+    "Compound can read how long you slept from Apple Health, and say so on mornings like this. It stays on this iPhone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compound puede leer en Apple Health cuánto has dormido y decírtelo en mañanas como esta. Se queda en este iPhone."
+          }
+        }
+      }
+    },
     "Compound is not a medical device and does not give medical advice." : {
       "localizations" : {
         "es" : {
@@ -12272,6 +12373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacer %@ otra vez"
+          }
+        }
+      }
+    },
+    "Do All of It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo todo"
           }
         }
       }
@@ -18896,12 +19007,32 @@
         }
       }
     },
+    "Half the sets and 10% less weight. Warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mitad de las series y un 10% menos de peso. Los calentamientos se quedan."
+          }
+        }
+      }
+    },
     "half the sets in round %lld" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "la mitad de las series en la ronda %lld"
+          }
+        }
+      }
+    },
+    "Half the sets. Warm-ups stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mitad de las series. Los calentamientos se quedan."
           }
         }
       }
@@ -18972,6 +19103,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "series efectivas en los últimos 7 días"
+          }
+        }
+      }
+    },
+    "Hard work may feel harder today." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy el esfuerzo puede costar más."
           }
         }
       }
@@ -19096,12 +19237,12 @@
         }
       }
     },
-    "health, healthkit, strava, watch, apple watch, sync, integration, steps, garmin, import, link" : {
+    "health, healthkit, strava, watch, apple watch, sync, integration, steps, sleep, night, garmin, import, link" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "salud, healthkit, strava, reloj, apple watch, sincronizar, integracion, pasos, garmin, importar, enlazar"
+            "value" : "salud, healthkit, strava, reloj, apple watch, sincronizar, integracion, pasos, sueño, dormir, noche, garmin, importar, enlazar"
           }
         }
       }
@@ -19536,12 +19677,12 @@
         }
       }
     },
-    "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes." : {
+    "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. Ten-minute workouts, easy rounds and lighter days are left out, and a lighter one is given its share of that time by its sets. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La duración de un entrenamiento es la del medio de sus últimas cinco veces, de principio a fin y sin el tiempo en pausa. Uno que aún no has hecho cuenta dos minutos y medio por cada serie efectiva, descanso incluido. Cuando cambias sus series, el tiempo se mueve esos mismos dos minutos y medio por serie. Cuando cambias sus descansos, se mueve lo que cambien los descansos, y dos series hechas como superserie ahorran un minuto y medio. Se muestra redondeado a cinco minutos."
+            "value" : "La duración de un entrenamiento es la del medio de sus últimas cinco veces, de principio a fin y sin el tiempo en pausa. Los entrenamientos de diez minutos, las rondas fáciles y los días más ligeros no cuentan, y a uno más ligero le toca su parte de ese tiempo según sus series. Uno que aún no has hecho cuenta dos minutos y medio por cada serie efectiva, descanso incluido. Cuando cambias sus series, el tiempo se mueve esos mismos dos minutos y medio por serie. Cuando cambias sus descansos, se mueve lo que cambien los descansos, y dos series hechas como superserie ahorran un minuto y medio. Se muestra redondeado a cinco minutos."
           }
         }
       }
@@ -20046,6 +20187,16 @@
         }
       }
     },
+    "In studies, 6 hours or less lowered strength by about 3% on average, and endurance by about 6%. People varied a lot, so you may not notice." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En los estudios, 6 horas o menos redujeron la fuerza alrededor de un 3% de media, y la resistencia alrededor de un 6%. Varió mucho de una persona a otra, así que puede que no lo notes."
+          }
+        }
+      }
+    },
     "in the last 7 days" : {
       "localizations" : {
         "es" : {
@@ -20132,6 +20283,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambió más de lo que suele desviarse una cinta. Mide de la misma forma y a la misma hora del día."
+          }
+        }
+      }
+    },
+    "It changes nothing in your workout." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada en tu entrenamiento."
           }
         }
       }
@@ -22032,6 +22193,16 @@
         }
       }
     },
+    "Last night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche"
+          }
+        }
+      }
+    },
     "last on %@" : {
       "localizations" : {
         "es" : {
@@ -22602,12 +22773,42 @@
         }
       }
     },
+    "Lighter or ten minutes still makes it a day you trained." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más ligero o con diez minutos sigue siendo un día en que entrenaste."
+          }
+        }
+      }
+    },
+    "Lighter still makes it a day you trained." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más ligero sigue siendo un día en que entrenaste."
+          }
+        }
+      }
+    },
     "lighter, %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "más ligera, %@"
+          }
+        }
+      }
+    },
+    "Lighter, ten minutes, another day, or skip it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más ligero, diez minutos, otro día o saltarlo"
           }
         }
       }
@@ -23584,6 +23785,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacerla suave"
+          }
+        }
+      }
+    },
+    "Make it lighter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo más ligero"
+          }
+        }
+      }
+    },
+    "Make It Lighter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo más ligero"
           }
         }
       }
@@ -24778,6 +24999,16 @@
         }
       }
     },
+    "Next %@: %@ at %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo %1$@: %2$@ a %3$@"
+          }
+        }
+      }
+    },
     "Next exercise" : {
       "localizations" : {
         "es" : {
@@ -25838,6 +26069,16 @@
         }
       }
     },
+    "Not Feeling It?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sin ganas?"
+          }
+        }
+      }
+    },
     "Not found" : {
       "localizations" : {
         "es" : {
@@ -26434,6 +26675,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadie ha dicho nada. Basta una palabra."
+          }
+        }
+      }
+    },
+    "Nothing shows after a normal one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de una normal no aparece nada."
           }
         }
       }
@@ -30108,6 +30359,16 @@
         }
       }
     },
+    "Read My Sleep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer mi sueño"
+          }
+        }
+      }
+    },
     "Read on this phone" : {
       "localizations" : {
         "es" : {
@@ -30234,6 +30495,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo tus entrenamientos…"
+          }
+        }
+      }
+    },
+    "Reads how long you slept. It stays on this iPhone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee cuánto has dormido. Se queda en este iPhone."
           }
         }
       }
@@ -32487,6 +32758,16 @@
         }
       }
     },
+    "Short nights will show here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las noches cortas se verán aquí"
+          }
+        }
+      }
+    },
     "Short ones, and they count" : {
       "localizations" : {
         "es" : {
@@ -32503,16 +32784,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acortar los descansos"
-          }
-        }
-      }
-    },
-    "Shorter" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más corto"
           }
         }
       }
@@ -34277,6 +34548,16 @@
         }
       }
     },
+    "Stop Telling Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No avisarme más"
+          }
+        }
+      }
+    },
     "Stop These Days" : {
       "localizations" : {
         "es" : {
@@ -35317,6 +35598,16 @@
         }
       }
     },
+    "Tell me after a short night" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme tras una noche corta"
+          }
+        }
+      }
+    },
     "ten minutes" : {
       "localizations" : {
         "es" : {
@@ -35363,16 +35654,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los diez minutos, los 4 ejercicios, una serie de cada uno y contarlo como un entrenamiento entero de tu semana son decisiones propias de Compound. El tiempo que lleva depende de tus calentamientos y descansos."
-          }
-        }
-      }
-    },
-    "Ten minutes, another day, or skip it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diez minutos, otro día o saltarlo"
           }
         }
       }
@@ -35923,6 +36204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La media es lo que comiste en los días completos del mes. Un día cuenta cuando registraste al menos la mitad de lo que gastaste, o dijiste que fue un ayuno. Los días con menos, los días sin nada, los que marcaste como incompletos y las pausas del registro se dejan fuera, y nunca cuentan como cero. Hoy no cuenta hasta que termine."
+          }
+        }
+      }
+    },
+    "The averages hide large differences between people and between studies, so they can't say how you will do today. A watch estimates sleep from movement and heart rate, and can be well out on one night. Apple Health doesn't tell an app when reading is switched off, so no line can also mean that nothing was found." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las medias esconden grandes diferencias entre personas y entre estudios, así que no pueden decir cómo te irá hoy. Un reloj calcula el sueño a partir del movimiento y el pulso, y una noche concreta puede fallar bastante. Apple Health no avisa a una app cuando la lectura está desactivada, así que si no hay aviso también puede ser que no se haya encontrado nada."
           }
         }
       }
@@ -36847,6 +37138,16 @@
         }
       }
     },
+    "The review counted 6 hours or less as sleep loss. Showing the line only under 6 hours and an hour below your usual, needing 14 nights of the last 28, and reading less than 2 hours as a watch that wasn't worn all night are Compound's own choices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La revisión contó 6 horas o menos como falta de sueño. Mostrar el aviso solo por debajo de 6 horas y una hora menos de lo habitual, necesitar 14 noches de las últimas 28 y leer menos de 2 horas como un reloj que no se llevó puesto toda la noche son decisiones propias de Compound."
+          }
+        }
+      }
+    },
     "the right" : {
       "localizations" : {
         "es" : {
@@ -37063,6 +37364,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las series cambian con las rondas."
+          }
+        }
+      }
+    },
+    "The sources describe easier weeks that were planned ahead, not one day picked on the spot, and no trial has tested that. Many lighter days in a row are simply less training." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fuentes describen semanas más fáciles planificadas de antemano, no un solo día elegido sobre la marcha, y ningún ensayo lo ha probado. Muchos días ligeros seguidos son, sin más, menos entrenamiento."
           }
         }
       }
@@ -38497,6 +38808,16 @@
         }
       }
     },
+    "Today never lowers a weight or counts as a miss." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy nunca baja un peso ni cuenta como una falta."
+          }
+        }
+      }
+    },
     "Today stays at %@." : {
       "localizations" : {
         "es" : {
@@ -39823,6 +40144,16 @@
         }
       }
     },
+    "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el recorte de la semana más fácil en un solo día, la mitad de las series, el 90% del peso y contarlo como un entrenamiento completo para tu semana son decisiones propias de Compound."
+          }
+        }
+      }
+    },
     "Usual" : {
       "localizations" : {
         "es" : {
@@ -40163,6 +40494,16 @@
         }
       }
     },
+    "was %lld at %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antes %1$lld a %2$@"
+          }
+        }
+      }
+    },
     "was %lld sets" : {
       "localizations" : {
         "en" : {
@@ -40199,6 +40540,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Was it a short night?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ha sido una noche corta?"
           }
         }
       }
@@ -41223,6 +41574,16 @@
         }
       }
     },
+    "What one short night does" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué hace una noche corta"
+          }
+        }
+      }
+    },
     "What people log usually runs below what they ate, so the real average is probably higher. With only a few full days, one big meal moves it a lot, and the days you didn't log may have been different." : {
       "localizations" : {
         "es" : {
@@ -41763,6 +42124,16 @@
         }
       }
     },
+    "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando eliges Hacerlo más ligero, el entrenamiento de ese día conserva más o menos la mitad de sus series efectivas (la mitad, redondeada hacia arriba: 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado al peso más cercano que permite tu equipo, y un escalón más ligero cuando ese sería el peso previsto. Las repeticiones y los calentamientos se quedan. Cuenta como un entrenamiento para tu semana. Nunca baja tus próximos pesos ni se usa para tu tiempo habitual, así que la próxima vez toca el entrenamiento completo. Quienes levantan pesas y sus entrenadores recortan las series y el esfuerzo del mismo modo cuando planifican una semana más fácil."
+          }
+        }
+      }
+    },
     "When you say something hurts, you are ill or you had days off, this week gets easier. It never gets harder, and missed sessions are never made up. Pain of 0 to 2 changes nothing. Pain of 3 to 5 that is not getting worse makes hard sessions easy and the long one shorter. Pain of 6 or more, or pain that is getting worse, stops the sports that load that place. Pain of 3 or more in a shin or foot stops running at once, because a few of these are a bone injury and the app cannot tell which. A head cold leaves easy sessions of 40 minutes at most. With a fever, a chest or stomach illness, or aches, there is no training." : {
       "localizations" : {
         "es" : {
@@ -41889,6 +42260,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "donde lo dejaste"
+          }
+        }
+      }
+    },
+    "Where you left it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde lo dejaste."
           }
         }
       }
@@ -42329,6 +42710,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "con lo que hay en %@"
+          }
+        }
+      }
+    },
+    "With your yes, Compound reads from Apple Health how long you were asleep, and tells you on Today after a short night. Short means under 6 hours and at least an hour less than you usually sleep. It changes nothing in your workout. In a review of 77 studies, one night of 6 hours or less, or none, lowered performance the same or the next day: strength by about 3% on average and endurance by about 6%." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con tu permiso, Compound lee en Apple Health cuánto tiempo has dormido y te lo dice en Hoy tras una noche corta. Corta significa menos de 6 horas y al menos una hora menos de lo que sueles dormir. No cambia nada en tu entrenamiento. En una revisión de 77 estudios, una noche de 6 horas o menos, o sin dormir, redujo el rendimiento ese día o al siguiente: la fuerza alrededor de un 3% de media y la resistencia alrededor de un 6%."
           }
         }
       }
@@ -43613,6 +44004,16 @@
         }
       }
     },
+    "You slept %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has dormido %@"
+          }
+        }
+      }
+    },
     "You start when you join, and it ends %@" : {
       "localizations" : {
         "es" : {
@@ -44805,6 +45206,16 @@
         }
       }
     },
+    "Your next %@ is the full one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próximo %@ es el completo"
+          }
+        }
+      }
+    },
     "Your next one lands here by itself." : {
       "localizations" : {
         "es" : {
@@ -45616,6 +46027,16 @@
       }
     },
     "Your Usual" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo habitual en ti"
+          }
+        }
+      }
+    },
+    "Your usual" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -58587,12 +59008,12 @@
         }
       }
     },
-    "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded down to your equipment, and a step lighter where 90% would round back to the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks." : {
+    "In a mesocycle's deload week, each exercise keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps stay as planned and warm-ups stay. The week after a deload carries on from the week before it. You keep training as often as usual. Lifters and coaches deload mostly by cutting volume and effort while keeping frequency. In a survey of strength and physique athletes, a typical deload lasted about a week every 5 to 6 weeks." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En la semana de descarga de un mesociclo, cada ejercicio mantiene aproximadamente la mitad de sus series de trabajo (la mitad, redondeando al alza, así que 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado a la baja a tu equipo, y un escalón más ligero cuando el 90% volvería a redondearse al peso previsto. Las repeticiones se mantienen según lo previsto y los calentamientos también. La semana siguiente a una descarga continúa desde la semana anterior a ella. Sigues entrenando con la frecuencia habitual. Levantadores y entrenadores hacen la descarga sobre todo reduciendo el volumen y el esfuerzo sin cambiar la frecuencia. En una encuesta a atletas de fuerza y de físico, una descarga típica duraba aproximadamente una semana cada 5 o 6 semanas."
+            "value" : "En la semana de descarga de un mesociclo, cada ejercicio mantiene aproximadamente la mitad de sus series de trabajo (la mitad, redondeando al alza, así que 4 pasan a 2 y 3 pasan a 2) al 90% del peso previsto, redondeado al peso más cercano que permite tu equipo, y un escalón más ligero cuando ese sería el peso previsto. Las repeticiones se mantienen según lo previsto y los calentamientos también. La semana siguiente a una descarga continúa desde la semana anterior a ella. Sigues entrenando con la frecuencia habitual. Levantadores y entrenadores hacen la descarga sobre todo reduciendo el volumen y el esfuerzo sin cambiar la frecuencia. En una encuesta a atletas de fuerza y de físico, una descarga típica duraba aproximadamente una semana cada 5 o 6 semanas."
           }
         }
       }

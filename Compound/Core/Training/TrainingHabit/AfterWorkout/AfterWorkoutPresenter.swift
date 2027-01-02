@@ -6,7 +6,7 @@
 import SwiftUI
 
 @MainActor
-protocol AfterWorkoutInteractor: GlobalInteractor, TrainingBreaking {
+protocol AfterWorkoutInteractor: GlobalInteractor, TrainingBreaking, LightDayReading {
     var offersTrainingDays: Bool { get }
     /// The bar shared with friends.
     var currentUser: UserModel? { get }
@@ -14,6 +14,7 @@ protocol AfterWorkoutInteractor: GlobalInteractor, TrainingBreaking {
     var privateUserSettings: PrivateUserSettings { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var followingWorkoutSessions: [WorkoutSessionModel] { get }
+    func wholeWorkout(after session: WorkoutSessionModel) async -> (exercise: String, detail: String)?
 }
 
 extension CoreInteractor: AfterWorkoutInteractor { }
@@ -36,6 +37,10 @@ final class AfterWorkoutPresenter {
 
     let after: AfterWorkout
     private(set) var place = 0
+    /// After a lighter day, what the whole workout takes up at: "Squat" at "100 kg × 6".
+    private(set) var whole: (exercise: String, detail: String)?
+    /// The workout was made lighter for its day, and not by its round.
+    let isLighterDay: Bool
     /// The day back, for someone who trained on their break.
     let breakUntil: Date?
 
@@ -47,6 +52,12 @@ final class AfterWorkoutPresenter {
         self.router = router
         after = delegate.after
         breakUntil = interactor.breakUntil
+        isLighterDay = delegate.after.session.isDeload == true && interactor.lighterAsk.map { ask in
+            ask.covers(
+                templateId: delegate.after.session.workoutTemplateId ?? "", round: ask.round,
+                mesocycleId: delegate.after.session.mesocycleId, now: delegate.after.session.dateCreated
+            )
+        } == true
     }
 
     var step: AfterWorkout.Step { after.steps[place] }
@@ -60,6 +71,8 @@ final class AfterWorkoutPresenter {
         interactor.playHaptic(option: .success)
         Task { await interactor.refreshFriendStatuses() }
     }
+
+    func onWholeTask() async { whole = await interactor.wholeWorkout(after: after.session) }
 
     /// On the first page, where the break is asked about.
     var asksAboutBreak: Bool { step == .bar && breakUntil != nil }
@@ -104,7 +117,13 @@ final class AfterWorkoutPresenter {
 
     var barDetail: String? {
         guard after.isWeekDone else { return String(localized: "\(streak.sessionsRemaining) more make your week.") }
+        if isLighterDay { return String(localized: "A lighter day fills it like any other.") }
         return after.identity.map { String(localized: "You're someone \($0).") }
+    }
+
+    /// "Next Leg Day: Squat at 100 kg × 6"
+    var wholeTitle: String? {
+        whole.map { String(localized: "Next \(after.session.name): \($0.exercise) at \($0.detail)") }
     }
 
     /// "4 sets in 10 minutes"
@@ -118,7 +137,7 @@ final class AfterWorkoutPresenter {
                 String(localized: "Saved as short: \(summary).")
             )
         }
-        return (summary, after.session.name)
+        return (summary, isLighterDay ? String(localized: "\(after.session.name), lighter") : after.session.name)
     }
 
     var weeksText: String { streak.weeks == 1 ? String(localized: "week on the bar") : String(localized: "weeks in a row") }

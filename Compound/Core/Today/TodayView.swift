@@ -117,6 +117,25 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         }
     }
 
+    /// Right under the workout that was made lighter, which is why it is asked.
+    @ViewBuilder
+    private var sleep: some View {
+        if presenter.offersSleep {
+            SleepOfferPlate(
+                isBusy: presenter.isAskingForSleep,
+                onRead: { Task { await presenter.onReadSleepPressed() } },
+                onNo: { presenter.onNoSleepPressed() }
+            )
+            .settles(0)
+        } else if presenter.saysSleepIsOn {
+            ProgressNote(
+                symbol: Symbol.sleep, title: String(localized: "Short nights will show here"),
+                detail: String(localized: "Nothing shows after a normal one.")
+            )
+            .settles(0)
+        }
+    }
+
     @ViewBuilder
     private var underneath: some View {
         if presenter.isOffline {
@@ -124,6 +143,7 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
                 .padding(.horizontal, PlateMetrics.padding)
                 .settles(0)
         }
+        sleep
         racePlan
         shortDay
         if presenter.showsFoodOff {

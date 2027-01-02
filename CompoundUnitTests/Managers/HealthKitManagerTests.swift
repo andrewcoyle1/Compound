@@ -91,6 +91,8 @@ struct HealthKitManagerTests {
         #expect(HealthDataScope.sex.typesToRead == [HKCharacteristicType(.biologicalSex)])
         #expect(HealthDataScope.height.typesToRead == [HKQuantityType(.height)])
         #expect(HealthDataScope.weight.typesToRead == [HKQuantityType(.bodyMass)])
+        #expect(HealthDataScope.sleep.typesToRead == [HKCategoryType(.sleepAnalysis)])
+        #expect(HealthDataScope.sleep.typesToShare.isEmpty)
         for scope in [HealthDataScope.dateOfBirth, .sex, .height, .weight] {
             #expect(scope.typesToShare.isEmpty)
         }

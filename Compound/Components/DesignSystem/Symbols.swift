@@ -75,6 +75,8 @@ enum Symbol {
     /// A step along the strip, layout-direction aware.
     static let moveEarlier = "arrow.backward"
     static let moveLater = "arrow.forward"
+    /// Less of the same workout, as in an easy round.
+    static let lighter = "leaf"
     static let swap = "arrow.left.arrow.right"
     static let smartProgression = "wand.and.stars"
 
@@ -162,6 +164,7 @@ enum Symbol {
     static let question = "bubble"
     /// Put away until tomorrow, or later.
     static let keep = "moon"
+    static let sleep = "moon"
     static let call = "phone"
     static let regenerate = "arrow.clockwise"
     static let helpful = "hand.thumbsup"

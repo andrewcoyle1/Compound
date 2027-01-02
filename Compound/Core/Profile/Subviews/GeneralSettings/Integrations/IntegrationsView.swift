@@ -12,6 +12,7 @@ struct IntegrationsView: View {
     var body: some View {
         PlanPage(title: String(localized: "Connections"), subtitle: "") {
             health
+            if presenter.offersSleepSwitch { sleep }
             if let letGoAt = presenter.stravaLetGoAt { stravaLetGo(letGoAt) } else { strava }
             if presenter.stravaIsConnected { uploads }
         }
@@ -48,6 +49,18 @@ struct IntegrationsView: View {
                 Text("Your steps come in by themselves.").plateFont(.note).foregroundStyle(.inkSecondary)
                 Button("Connect Apple Health") { presenter.onHealthConnectPressed() }.buttonStyle(.plateQuiet)
             }
+        }
+    }
+
+    private var sleep: some View {
+        plate {
+            Toggle(isOn: presenter.readsSleep) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Tell me after a short night").plateFont(.plateTitle)
+                    Text("Reads how long you slept. It stays on this iPhone.").plateFont(.note).foregroundStyle(.inkSecondary)
+                }
+            }
+            .accessibilityIdentifier("Integrations.sleep")
         }
     }
 

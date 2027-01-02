@@ -634,6 +634,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
 - `users/{uid}/shared/status` holds the day someone on a break is back, for whoever may see their workouts. The breaks
   themselves are `training_breaks` in the private settings, which `streakReminder` and the nudges read.
+- A notification's name, picture and words are put right from what it is about (`withTrueContents`), and one that tells of
+  nothing that happened is never pushed. Nor is a share or mention to somebody with no tie to its sender (`notificationFacts`). `push_claims/{recipient}_{actor}`, which only the functions touch, keeps the same
+  thing from being pushed twice. The digest counts only friends whose workouts its reader may see (`countsInDigest`).
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
 - `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
   works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel

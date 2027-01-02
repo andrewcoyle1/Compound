@@ -85,8 +85,8 @@ t("users: only the owner deletes their profile, whatever its username (account d
     await assertSucceeds(deleteDoc(doc(db(BOB), `users/${BOB}`)));
 });
 
-t("ai_usage, server_state and erasures: closed to every client", async () => {
-    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy", `erasures/${ALICE}`]) {
+t("ai_usage, push_claims, server_state and erasures: closed to every client", async () => {
+    for (const path of [`ai_usage/${ALICE}`, `push_claims/${ALICE}_${BOB}`, "server_state/account_privacy", `erasures/${ALICE}`]) {
         await seed(path, { n: 1 });
         await assertFails(getDoc(doc(db(ALICE), path)));
         await assertFails(setDoc(doc(db(ALICE), path), { n: 0 }));
@@ -1677,6 +1677,11 @@ t("challenges: a member leaves; they cannot remove someone else; owner renames",
     await assertSucceeds(updateDoc(doc(db(BOB), CH), { member_ids: arrayRemove(BOB) }));
     await assertSucceeds(updateDoc(doc(db(ALICE), CH), { title: "Renamed" }));
     await assertFails(updateDoc(doc(db(BOB), CH), { title: "Hijacked" }));
+});
+
+t("challenges: someone leaving cannot fill the list with repeats", async () => {
+    await seed(CH, challenge());
+    await assertFails(updateDoc(doc(db(BOB), CH), { member_ids: Array(51).fill(ALICE) }));
 });
 
 t("challenges/progress: members read; no client writes", async () => {

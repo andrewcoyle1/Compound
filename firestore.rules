@@ -472,6 +472,11 @@ service cloud.firestore {
     }
 
     // ---------------- AI ----------------
+    // What of each person's doings was pushed to another's phone. Only the functions touch it.
+    match /push_claims/{claim_id} {
+      allow read, write: if false;
+    }
+
     // How often each person has used the food and image functions. Only those functions touch it.
     match /ai_usage/{user_id} {
       allow read, write: if false;
@@ -747,7 +752,8 @@ service cloud.firestore {
         (request.auth.uid in resource.data.member_ids
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids'])
           && request.resource.data.member_ids.toSet()
-               == resource.data.member_ids.toSet().difference([request.auth.uid].toSet()))
+               == resource.data.member_ids.toSet().difference([request.auth.uid].toSet())
+          && request.resource.data.member_ids.size() <= 50)
       );
       allow delete: if isAuthed() && resource.data.owner_id == request.auth.uid;
 

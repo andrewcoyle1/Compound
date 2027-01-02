@@ -6,7 +6,7 @@ import {
     planFollowAccepted, pushRecipientSettings, requireAuth, userDisplayName,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     deviceTokens, messagesForDevices, planDeadTokens, newlyAsked, planAsking,
-    buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, isNudgeOnCooldown,
+    buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, planPushClaim, PUSHES_PER_HOUR, countsInDigest,
     isStreakReminderDue, isWeeklyDigestDue, localTime, INTERRUPTION_LEVELS, formatLocKey, streakWeek,
     SOCIAL_PUSH_PREFERENCE_KEYS as SOCIAL_PUSH_PREFERENCE_KEYS_FOR_LEVELS, sessionPageContent, offProductToFood,
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
@@ -436,14 +436,33 @@ test("the digest counts real sessions and needs someone followed", () => {
     assert.equal(buildWeeklyDigestPush({}, { mine: 3, circle: 1, followingCount: 1 }), null);
 });
 
-test("isNudgeOnCooldown holds for just under 24 hours after the last nudge", () => {
-    const now = new Date("2026-01-15T00:01:00Z");
-    const hoursAgo = (h) => new Date(now.getTime() - h * 3600 * 1000);
-    assert.equal(isNudgeOnCooldown(hoursAgo(0.05), now), true);
-    assert.equal(isNudgeOnCooldown({ toDate: () => hoursAgo(23.99) }, now), true);
-    assert.equal(isNudgeOnCooldown(hoursAgo(24), now), false);
-    assert.equal(isNudgeOnCooldown(hoursAgo(30), now), false);
-    assert.equal(isNudgeOnCooldown(undefined, now), false);
+test("planPushClaim tells of each thing once, a nudge once a day, and ten an hour at most", () => {
+    const now = Date.parse("2027-01-10T12:00:00Z");
+    const hour = 60 * 60 * 1000;
+    const like = { type: "like", subject: "s1" };
+    const sent = planPushClaim(undefined, like, now);
+    assert.deepEqual(sent, { like_s1: now });
+    assert.equal(planPushClaim({ sent }, like, now + 6 * 24 * hour), null);
+    assert.deepEqual(planPushClaim({ sent }, like, now + 7 * 24 * hour), { like_s1: now + 7 * 24 * hour });
+    assert.ok(planPushClaim({ sent }, { type: "like", subject: "s2" }, now));
+
+    const nudged = planPushClaim(undefined, { type: "nudge" }, now);
+    assert.equal(planPushClaim({ sent: nudged }, { type: "nudge" }, now + 23.9 * hour), null);
+    assert.ok(planPushClaim({ sent: nudged }, { type: "nudge" }, now + 24 * hour));
+
+    const full = Object.fromEntries(Array.from({ length: PUSHES_PER_HOUR }, (_, index) => [`comment_c${index}`, now]));
+    assert.equal(planPushClaim({ sent: full }, like, now + 0.9 * hour), null);
+    assert.ok(planPushClaim({ sent: full }, like, now + hour));
+});
+
+test("countsInDigest takes friends whose workouts the reader may see", () => {
+    const friend = { following_ids: ["u"] };
+    assert.equal(countsInDigest("u", friend, false), true);
+    assert.equal(countsInDigest("u", undefined, true), false);
+    assert.equal(countsInDigest("u", { following_ids: ["x"] }, true), false);
+    assert.equal(countsInDigest("u", { ...friend, blocked_user_ids: ["u"] }, true), false);
+    assert.equal(countsInDigest("u", { ...friend, is_private: true }, false), false);
+    assert.equal(countsInDigest("u", { ...friend, is_private: true }, true), true);
 });
 
 // Account deletion cleanup

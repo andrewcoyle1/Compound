@@ -229,6 +229,15 @@ private enum RacePlanSample {
         for _ in 0..<50 where interactor.racePlan?.record.id != plan.id { try? await Task.sleep(for: .milliseconds(100)) }
     }
 
+    /// The moments with nothing trained yet.
+    private static func startApart(for moment: RacePlanMoment, in interactor: CoreInteractor) async {
+        if moment == .empty {
+            try? await interactor.endRacePlan(as: .abandoned, on: today)
+        } else {
+            await startWithLightLift(in: interactor)
+        }
+    }
+
     static func make(for moment: RacePlanMoment) async -> CoreInteractor {
         let interactor = CoreInteractor(container: DevPreview.shared.container())
         // Signing the sample in takes a moment.
@@ -237,12 +246,8 @@ private enum RacePlanSample {
         for _ in 0..<50 where !interactor.cardioSessions.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
         // Answered, so that Today doesn't ask over the picture.
         try? await interactor.setStreakReminder(isEnabled: false)
-        if moment == .empty {
-            try? await interactor.endRacePlan(as: .abandoned, on: today)
-            return interactor
-        }
-        if moment == .light || moment == .lightWorkout {
-            await startWithLightLift(in: interactor)
+        if [.empty, .light, .lightWorkout].contains(moment) {
+            await startApart(for: moment, in: interactor)
             return interactor
         }
         await startWithoutRace(for: moment, in: interactor)

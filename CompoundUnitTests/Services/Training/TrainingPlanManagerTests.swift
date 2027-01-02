@@ -90,11 +90,19 @@ struct TrainingPlanManagerTests {
         ), startedAt: .distantPast)
     }
 
-    private func lightDay() throws -> (key: String, noon: Date, weekId: String, index: Int) {
+    private struct LightLift {
+        let key: String
+        let noon: Date
+        let monday: String
+        let index: Int
+    }
+
+    private func lightDay() throws -> LightLift {
         for week in try #require(RacePlan(.mock)).weeks {
             if let index = week.week.sessions.firstIndex(where: { $0.kind == .lift && $0.effort == .light }) {
                 let key = week.week.sessions[index].day
-                return (key, try #require(Date(dayKey: key)).addingTimeInterval(12 * 3600), week.week.monday, index)
+                let midnight = try #require(Date(dayKey: key))
+                return LightLift(key: key, noon: midnight.addingTimeInterval(12 * 3600), monday: week.week.monday, index: index)
             }
         }
         throw TrainingPlanManager.SaveError.noSuchPlan
@@ -124,7 +132,7 @@ struct TrainingPlanManagerTests {
     @Test("A lift left out, a full one and a switched-off plan lighten nothing")
     func nothingLighter() async throws {
         let day = try lightDay()
-        let skipped = PlanWeekRecord(planId: "plan-1", userId: "me", monday: day.weekId, skipped: [day.index])
+        let skipped = PlanWeekRecord(planId: "plan-1", userId: "me", monday: day.monday, skipped: [day.index])
         let plan = try #require(RacePlan(.mock))
         #expect(plan.hasLightLift(on: day.key, weeks: []))
         #expect(!plan.hasLightLift(on: day.key, weeks: [skipped]))

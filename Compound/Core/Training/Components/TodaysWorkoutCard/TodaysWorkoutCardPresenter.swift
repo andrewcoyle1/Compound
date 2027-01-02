@@ -30,7 +30,7 @@ class TodaysWorkoutCardPresenter {
     /// Moving a workout and making it lighter are kept on the phone, where Observation may not see them.
     private var phoneRevision = 0
 
-    /// The tip under "Not Feeling It?" has its place on the stage.
+    /// The tip over "Not Feeling It?" has its place on the stage.
     var showsLighterTip = false
 
     enum ShorterChoice: Hashable { case lighter, tenMinutes, tomorrow, skip }

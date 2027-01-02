@@ -135,7 +135,7 @@ struct WhatsNewTile: View {
                     Image(systemName: Symbol.profile)
                         .resizable()
                         .scaledToFit()
-                        .foregroundStyle(.onDone)
+                        .foregroundStyle(.inkPrimary)
                         .frame(width: Metrics.face, height: Metrics.face)
                         .background(.surface, in: .circle)
                         .padding(Spacing.xxs)

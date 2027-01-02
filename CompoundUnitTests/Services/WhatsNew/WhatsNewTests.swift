@@ -15,7 +15,7 @@ struct WhatsNewTests {
     private func version(_ text: String) throws -> AppVersion { try #require(AppVersion(text)) }
 
     private func change(_ id: String, _ kind: WhatsNewChange.Kind) -> WhatsNewChange {
-        WhatsNewChange(id: id, kind: kind, title: .init(en: id, es: id))
+        WhatsNewChange(id: id, kind: kind, title: .init(english: id, spanish: id))
     }
 
     private func notes(_ versions: [(String, [WhatsNewChange])]) throws -> WhatsNewNotes {
@@ -43,7 +43,7 @@ struct WhatsNewTests {
 
     @Test("Test Words Come In Spanish And English")
     func testWordsComeInBothLanguages() {
-        let words = WhatsNewChange.Words(en: "Close", es: "Cerrar")
+        let words = WhatsNewWords(english: "Close", spanish: "Cerrar")
         #expect(words.text(in: "es-419") == "Cerrar")
         #expect(words.text(in: "en") == "Close")
         #expect(words.text(in: nil) == "Close")

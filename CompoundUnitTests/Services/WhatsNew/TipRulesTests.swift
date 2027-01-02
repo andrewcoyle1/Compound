@@ -65,8 +65,8 @@ struct TipRulesTests {
 
     // MARK: - On Today
 
-    private func today(_ interactor: TodayPresenterTests.Interactor, _ router: TodayPresenterTests.Router = .init()) -> TodayPresenter {
-        TodayPresenter(interactor: interactor, router: router, defaults: TestManagers.scratchDefaults("tips"), now: { now })
+    private func today(_ interactor: TodayPresenterTests.Interactor, _ router: TodayPresenterTests.Router? = nil) -> TodayPresenter {
+        TodayPresenter(interactor: interactor, router: router ?? .init(), defaults: TestManagers.scratchDefaults("tips"), now: { now })
     }
 
     @Test("Test The Widget Tip Waits For The News, And Goes Once It Is Used")

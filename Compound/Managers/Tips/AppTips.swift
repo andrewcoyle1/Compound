@@ -14,7 +14,7 @@ enum AppTip: String, CaseIterable, Sendable {
     case lighterDay, homeScreenLog, privateWorkout
 }
 
-/// Under "Not Feeling It?", the day after a skipped workout.
+/// Over "Not Feeling It?", the day after a skipped workout.
 struct LighterDayTip: Tip {
     @Parameter(.transient)
     static var isDue: Bool = false

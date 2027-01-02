@@ -13,6 +13,8 @@
 // reason; these two rules are scoped here on the same grounds.
 // swiftlint:disable type_body_length file_length
 
+import Foundation
+
 @MainActor
 struct Dependencies {
     let container: DependencyContainer

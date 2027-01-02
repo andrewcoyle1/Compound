@@ -62,7 +62,7 @@ extension SettingsPresenter {
         switch place.group {
         case .you, .yours, .people: openAccount(place)
         case .train, .eat: openScreen(place)
-        case .app: openApp(place)
+        case .app: if place == .whatsNew { router.showWhatsNewVersionsView() } else { openApp(place) }
         }
     }
 
@@ -96,7 +96,6 @@ extension SettingsPresenter {
 
     private func openApp(_ place: SettingPlace) {
         switch place {
-        case .whatsNew: router.showWhatsNewVersionsView()
         case .connections: onIntegrationsPressed()
         case .siri: onSiriPressed()
         case .coach: onCoachPressed()

@@ -29,9 +29,10 @@ struct MomentStage<WorkoutStage: View>: View {
             CardioStage(cardio: cardio) { presenter.onCardioPressed(cardio) } onNotToday: { presenter.onCardioNotTodayPressed(cardio) }
         case .meal(let meal):
             MealStage(
-                content: presenter.mealStage(meal), timesForTip: presenter.timesForTip(meal), onHowToAddPressed: { presenter.onHowToAddWidgetPressed() }
-            ) { presenter.onSeeMealPressed(meal) }
-                .task(id: meal.mealId) { await presenter.updateHomeScreenLogTip(for: meal) }
+                content: presenter.mealStage(meal), timesForTip: presenter.timesForTip(meal),
+                onHowToAddPressed: { presenter.onHowToAddWidgetPressed() }, onSeeMealPressed: { presenter.onSeeMealPressed(meal) }
+            )
+            .task(id: meal.mealId) { await presenter.updateHomeScreenLogTip(for: meal) }
         case .nextMeal(let meal, let isLast): food(next: meal, isLast: isLast)
         case .program: program
         case .loggingBreak: loggingBreak

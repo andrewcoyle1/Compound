@@ -38,6 +38,22 @@ struct AppVersion: Comparable, Hashable, Sendable, Codable, CustomStringConverti
     static func < (one: Self, other: Self) -> Bool { one.parts.lexicographicallyPrecedes(other.parts) }
 }
 
+/// The same words in both of the app's languages.
+struct WhatsNewWords: Codable, Equatable, Sendable {
+    let english: String
+    let spanish: String
+
+    enum CodingKeys: String, CodingKey {
+        case english = "en"
+        case spanish = "es"
+    }
+
+    /// In the language the rest of the app is in.
+    var text: String { text(in: Bundle.main.preferredLocalizations.first) }
+
+    func text(in language: String?) -> String { language?.hasPrefix("es") == true ? spanish : english }
+}
+
 struct WhatsNewChange: Codable, Equatable, Identifiable, Sendable {
 
     enum Kind: String, Codable, Sendable { case big, small, fix }
@@ -48,22 +64,12 @@ struct WhatsNewChange: Codable, Equatable, Identifiable, Sendable {
         case social
     }
 
-    struct Words: Codable, Equatable, Sendable {
-        let en: String
-        let es: String
-
-        /// In the language the rest of the app is in.
-        var text: String { text(in: Bundle.main.preferredLocalizations.first) }
-
-        func text(in language: String?) -> String { language?.hasPrefix("es") == true ? es : en }
-    }
-
     let id: String
     let kind: Kind
     /// On the banner: "A lighter day".
-    var short: Words?
-    let title: Words
-    var detail: Words?
+    var short: WhatsNewWords?
+    let title: WhatsNewWords
+    var detail: WhatsNewWords?
     /// "exercise:Barbell Squat", "symbol:calendar" or "drawing:widget". See `WhatsNewPicture`.
     var picture: String?
     var opens: Destination?

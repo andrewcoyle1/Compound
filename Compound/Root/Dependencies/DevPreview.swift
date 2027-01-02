@@ -46,7 +46,6 @@ class DevPreview {
         #endif
         container.register(AppState.self, service: appState)
         container.register(DataPermissionManager.self, service: .mock())
-        container.register(WhatsNewManager.self, service: .live(defaults: nil))
         container.register(PremiumEntitlementResolution.self, service: premiumEntitlementResolution)
         container.register(ImageUploadManager.self, service: imageUploadManager)
         container.register(SoundEffectManager.self, service: soundEffectManager)
@@ -69,6 +68,7 @@ class DevPreview {
     /// Those with nothing a preview needs to hold on to.
     private func registerWithoutState(in container: DependencyContainer) {
         container.register(KeptLogs.self, service: KeptLogs())
+        container.register(WhatsNewManager.self, service: .live(defaults: nil))
         container.register(PhoneCopyManager.self, service: PhoneCopyManager(service: MockPhoneCopyService()))
         container.register(ShareManager.self, service: ShareManager(service: MockShareService()))
         // MARK: - Challenges

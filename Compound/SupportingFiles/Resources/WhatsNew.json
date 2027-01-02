@@ -1,7 +1,7 @@
 {
   "versions": [
     {
-      "version": "1.4.0",
+      "version": "1.5.0",
       "date": "2027-01",
       "changes": [
         {
@@ -14,7 +14,13 @@
             "es": "Campanitas para series, récords, comidas y metas. Se quitan en Ajustes."
           },
           "picture": "symbol:music.note"
-        },
+        }
+      ]
+    },
+    {
+      "version": "1.4.0",
+      "date": "2027-01",
+      "changes": [
         {
           "id": "lighter-day",
           "kind": "big",

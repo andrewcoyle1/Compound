@@ -53,6 +53,7 @@ export const SOCIAL_PUSH_PREFERENCE_KEYS = {
     follow_request: "social_push_follows",
     share: "social_push_shares",
     challenge_complete: "social_push_challenges",
+    challenge_added: "social_push_challenges",
 };
 
 // The token and preferences moved from the public user doc to users/{uid}/private/settings. Each
@@ -60,11 +61,43 @@ export const SOCIAL_PUSH_PREFERENCE_KEYS = {
 // private doc yet still gets pushes and keeps their opt-outs.
 // ponytail: the user-doc fallback can go once every active install writes the private doc.
 export function pushRecipientSettings(privateSettings, userDoc) {
-    const keys = ["fcm_token", ...Object.values(SOCIAL_PUSH_PREFERENCE_KEYS)];
+    const keys = ["fcm_token", "fcm_tokens", "muted_user_ids", ...Object.values(SOCIAL_PUSH_PREFERENCE_KEYS)];
     return Object.fromEntries(keys.map((key) => [key, privateSettings?.[key] ?? userDoc?.[key]]));
 }
 
+// Every device of one account: `fcm_tokens`, which each device adds itself to, and `fcm_token`, the last
+// one opened, which is all an older app writes.
+export function deviceTokens(settings) {
+    const tokens = Array.isArray(settings?.fcm_tokens) ? settings.fcm_tokens : [];
+    return [...new Set([settings?.fcm_token, ...tokens])].filter((token) => typeof token === "string" && token !== "");
+}
+
+// One message for each device. The builders below address the first.
+export function messagesForDevices(message, settings) {
+    return message ? deviceTokens(settings).map((token) => ({ ...message, token })) : [];
+}
+
+// FCM says the app is gone from that device, or its token was replaced: it will never work again.
+export const isDeadToken = (error) => error?.code === "messaging/registration-token-not-registered";
+
+// The change that takes dead tokens out of a private settings doc, or null when it holds none of them: the
+// device may have saved a new one since.
+export function planDeadTokens(settings, dead) {
+    const change = {};
+    const held = settings?.fcm_tokens;
+    if (Array.isArray(held) && held.some((token) => dead.includes(token))) change.fcm_tokens = held.filter((token) => !dead.includes(token));
+    if (dead.includes(settings?.fcm_token)) change.fcm_token = null;
+    return Object.keys(change).length > 0 ? change : null;
+}
+
+// The recipient muted whoever did this. Their own doings (a finished challenge) always reach them.
+export const isMuted = (notification, recipient) =>
+    Array.isArray(recipient?.muted_user_ids) && recipient.muted_user_ids.includes(notification?.actor_id);
+
 const COMMENT_PREVIEW_LENGTH = 60;
+
+// What a doc says for someone who never gave a name.
+export const NO_NAME = "Someone";
 
 function commentPreview(notification) {
     const text = (notification.comment_text || "").trim();
@@ -86,7 +119,16 @@ export const INTERRUPTION_LEVELS = {
     nudge: "active",
     share: "active",
     challenge_complete: "active",
+    challenge_added: "active",
 };
+
+// How long APNs keeps trying a phone that is off. Without it, that is up to a month.
+const HOUR_MS = 60 * 60 * 1000;
+const SOCIAL_LIFESPAN_MS = 7 * 24 * HOUR_MS;
+const NUDGE_LIFESPAN_MS = 24 * HOUR_MS;
+const STREAK_LIFESPAN_MS = 3 * HOUR_MS;
+const DIGEST_LIFESPAN_MS = 24 * HOUR_MS;
+const expiresIn = (ms, now) => ({ "apns-expiration": String(Math.floor((now.getTime() + ms) / 1000)) });
 
 // Fills a catalog key's %@ placeholders in order, for the English text sent beside the key.
 export function formatLocKey(key, args) {
@@ -98,22 +140,26 @@ export function formatLocKey(key, args) {
 // Notifications screen already shows for the same activity) and its arguments. The device looks
 // the key up, so the push arrives in the recipient's language. No title: the generic ones ("New
 // like", "Mention") said less than the app's name, which the system shows instead.
+// Someone with no name gets a key of their own, because an argument can't be translated.
 export function activityAlert(notification) {
-    const actor = notification.actor_name || "Someone";
+    const actor = notification.actor_name || NO_NAME;
+    const by = (key, ...args) => (actor === NO_NAME ? { key: key.replace("%@", NO_NAME), args } : { key, args: [actor, ...args] });
     const preview = commentPreview(notification);
     switch (notification.type) {
-    case "like": return { key: "%@ liked your workout", args: [actor] };
+    case "like": return by("%@ liked your workout");
     case "comment":
         // is_reply: the comment answers the recipient's own comment, not their workout.
-        if (notification.is_reply === true) return { key: "%@ replied to your comment: \"%@\"", args: [actor, preview] };
-        return preview ? { key: "%@ commented: \"%@\"", args: [actor, preview] } : { key: "%@ commented", args: [actor] };
-    case "mention":
-        return preview ? { key: "%@ mentioned you: \"%@\"", args: [actor, preview] } : { key: "%@ mentioned you", args: [actor] };
-    case "follow": return { key: "%@ started following you", args: [actor] };
-    case "nudge": return { key: "%@ nudged you to train", args: [actor] };
-    case "followAccepted": return { key: "%@ accepted your follow request", args: [actor] };
-    case "follow_request": return { key: "%@ wants to follow you", args: [actor] };
-    case "share": return { key: "%@ shared a workout", args: [actor] };
+        if (notification.is_reply === true) return by("%@ replied to your comment: \"%@\"", preview);
+        return preview ? by("%@ commented: \"%@\"", preview) : by("%@ commented");
+    case "mention": return preview ? by("%@ mentioned you: \"%@\"", preview) : by("%@ mentioned you");
+    case "follow": return by("%@ started following you");
+    case "nudge": return by("%@ nudged you to train");
+    case "followAccepted": return by("%@ accepted your follow request");
+    case "follow_request": return by("%@ wants to follow you");
+    // comment_text: the name of the workout or plan.
+    case "share": return preview ? by("%@ shared \"%@\"", preview) : by("%@ shared a workout");
+    // comment_text: the challenge's title.
+    case "challenge_added": return preview ? by("%@ added you to \"%@\"", preview) : by("%@ added you to a challenge");
     case "challenge_complete":
         return notification.comment_text
             ? { key: "You finished %@", args: [notification.comment_text] }
@@ -133,23 +179,27 @@ function localizedAlert({ key, args }, title = null) {
 // no token, an unknown type, or the recipient turned that type off. `badge` is the recipient's
 // unread count, read by the caller. `data.tab` is what DeepLink(pushUserInfo:) reads, so a tap lands
 // on the Dashboard where the bell lives; with `session_id` and `session_author_id` as well, the
-// Dashboard then opens that session.
-export function buildActivityPush(notification, recipient, badge = 1) {
-    const token = recipient?.fcm_token;
+// Dashboard then opens that session. `thread-id` stacks what happened to one workout; `category` is what
+// iOS shows in place of the words with previews hidden ("New comment"), from PushCategory in the app.
+export function buildActivityPush(notification, recipient, badge = 1, now = new Date()) {
+    const [token] = deviceTokens(recipient);
     const preferenceKey = SOCIAL_PUSH_PREFERENCE_KEYS[notification?.type];
-    if (!token || !preferenceKey || recipient[preferenceKey] === false) return null;
+    if (!token || !preferenceKey || recipient[preferenceKey] === false || isMuted(notification, recipient)) return null;
 
     const alert = localizedAlert(activityAlert(notification));
     return {
         token,
         notification: { body: alert.body },
         apns: {
+            headers: expiresIn(notification.type === "nudge" ? NUDGE_LIFESPAN_MS : SOCIAL_LIFESPAN_MS, now),
             payload: {
                 aps: {
                     alert,
                     badge: Math.max(1, badge),
                     sound: "default",
                     "interruption-level": INTERRUPTION_LEVELS[notification.type],
+                    "thread-id": notification.session_id ? `workout_${notification.session_id}` : notification.type,
+                    category: `social_${notification.type}`,
                 },
             },
         },
@@ -159,6 +209,8 @@ export function buildActivityPush(notification, recipient, badge = 1) {
             session_id: notification.session_id || "",
             session_author_id: notification.session_author_id || "",
             actor_id: notification.actor_id || "",
+            share_id: notification.share_id || "",
+            challenge_id: notification.challenge_id || "",
         },
     };
 }
@@ -179,7 +231,7 @@ export function newlyBlockedIds(before, after) {
 export function userDisplayName(user) {
     const first = user?.submitted_first_name ?? user?.first_name;
     const last = user?.submitted_last_name ?? user?.last_name;
-    return [first, last].filter(Boolean).join(" ") || "Someone";
+    return [first, last].filter(Boolean).join(" ") || NO_NAME;
 }
 
 // Decides whether an update to a follow request is an acceptance to act on. Returns null unless the
@@ -272,8 +324,8 @@ export function shouldReleaseReservation(reservation, uid) {
 // Scheduled pushes: streak reminder, Sunday digest, and the nudge cooldown
 // ---------------------------------------------------------------------------
 
-// The scheduled pushes' switches, in users/{uid}/private/settings. The digest is on unless turned
-// off; the streak reminder is off until the person says yes (the app offers it at a two-week streak).
+// The scheduled pushes' switches, in users/{uid}/private/settings. Both are off until the person says yes
+// (the app offers the streak reminder at a two-week streak; the digest is a switch in its settings).
 export const SCHEDULED_PUSH_PREFERENCE_KEYS = {
     streakReminder: "social_push_streak_reminder",
     weeklyDigest: "social_push_weekly_digest",
@@ -319,36 +371,39 @@ function previousDay(isoDate) {
     return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
 }
 
-function scheduledPushBase(settings, preferenceKey, now, { optIn = false } = {}) {
-    if (!settings?.fcm_token) return null;
-    if (optIn ? settings[preferenceKey] !== true : settings[preferenceKey] === false) return null;
+function scheduledPushBase(settings, preferenceKey, now) {
+    if (deviceTokens(settings).length === 0 || settings[preferenceKey] !== true) return null;
     return localTime(now, settings.timezone);
 }
 
 // Whether it is this user's reminder hour on their clock and they want the reminder. The
 // scheduled function checks this before reading the user's streak.
 export function isStreakReminderDue(settings, now) {
-    const local = scheduledPushBase(settings, SCHEDULED_PUSH_PREFERENCE_KEYS.streakReminder, now, { optIn: true });
+    const local = scheduledPushBase(settings, SCHEDULED_PUSH_PREFERENCE_KEYS.streakReminder, now);
     return !!local && local.hour === (settings.reminder_hour ?? DEFAULT_REMINDER_HOUR);
 }
 
 // This week as the server can know it, from the app's WeeklyStreak copy in the private settings
-// (week_streak, week_sessions, week_goal, week_ends_at), or null when there is nothing to keep.
-// The server cannot work out the user's weeks (it does not know their first weekday), so it
-// trusts week_ends_at and, when the app has not been opened since, rolls one week on: the streak
-// survives into it only if the stored week met its goal.
+// (week_streak, week_sessions, week_goal, week_ends_at, week_spares), or null when nothing would be lost by
+// stopping now (maths/src/weeklyStreak.ts): a week with nothing in it never ends a streak, so neither does one
+// the app hasn't been opened in, and a spare week fills one that comes up short. An older app writes no
+// week_spares, and is taken to hold none.
 export function streakWeek(settings, now) {
-    let endsAt = toDate(settings?.week_ends_at);
-    let sessions = settings?.week_sessions ?? 0;
+    const endsAt = toDate(settings?.week_ends_at);
+    const sessions = settings?.week_sessions ?? 0;
     const goal = settings?.week_goal ?? 0;
     const weeks = settings?.week_streak ?? 0;
-    if (!endsAt || goal <= 0 || weeks <= 0) return null;
-    if (now >= endsAt) {
-        if (sessions < goal || now.getTime() >= endsAt.getTime() + 7 * DAY_MS) return null;
-        endsAt = new Date(endsAt.getTime() + 7 * DAY_MS);
-        sessions = 0;
-    }
+    if (!endsAt || now >= endsAt || goal <= 0 || weeks <= 0 || sessions <= 0 || (settings.week_spares ?? 0) > 0) return null;
     return { weeks, remaining: Math.max(goal - sessions, 0), daysLeft: Math.ceil((endsAt - now) / DAY_MS) };
+}
+
+// How long a workout that was started counts as under way. The app writes only its start, so one left
+// running or thrown away stops counting by itself.
+const WORKOUT_UNDER_WAY_MS = 3 * HOUR_MS;
+
+export function isWorkoutUnderWay(settings, now) {
+    const startedAt = toDate(settings?.workout_started_at);
+    return !!startedAt && startedAt <= now && now - startedAt < WORKOUT_UNDER_WAY_MS;
 }
 
 // The "one more session keeps your streak" push for one user, or null. Sent in the reminder hour
@@ -356,7 +411,7 @@ export function streakWeek(settings, now) {
 // today included, and none logged today on the user's clock. Not when more are owed than days
 // remain: the streak is already gone, and the push would promise what cannot happen.
 export function buildStreakReminderPush(settings, now) {
-    if (!isStreakReminderDue(settings, now)) return null;
+    if (!isStreakReminderDue(settings, now) || isWorkoutUnderWay(settings, now)) return null;
     const week = streakWeek(settings, now);
     if (!week || week.remaining === 0 || week.remaining !== week.daysLeft) return null;
     const lastTrained = localTime(toDate(settings.last_trained_at), settings.timezone);
@@ -365,11 +420,14 @@ export function buildStreakReminderPush(settings, now) {
     const body = week.remaining === 1
         ? { key: "One more session this week keeps your %@-week streak.", args: [String(week.weeks)] }
         : { key: "%@ more sessions this week keep your %@-week streak.", args: [String(week.remaining), String(week.weeks)] };
-    const alert = localizedAlert(body, { key: "Streak at Risk", args: [] });
+    const alert = localizedAlert(body, { key: "Your Week", args: [] });
     return {
-        token: settings.fcm_token,
+        token: deviceTokens(settings)[0],
         notification: { title: alert.title, body: alert.body },
-        apns: { payload: { aps: { alert, sound: "default", "interruption-level": "active" } } },
+        apns: {
+            headers: expiresIn(STREAK_LIFESPAN_MS, now),
+            payload: { aps: { alert, sound: "default", "interruption-level": "active", category: "streak_reminder" } },
+        },
         data: { tab: "training", type: "streakReminder" },
     };
 }
@@ -391,18 +449,22 @@ export function countTrainingSessions(sessions) {
     return (sessions ?? []).filter((s) => !s.deleted_at && !s.is_rest_day).length;
 }
 
-// The Sunday digest, or null when there is no token or the user follows nobody.
-export function buildWeeklyDigestPush(settings, { mine, circle, followingCount }) {
-    if (!settings?.fcm_token || !followingCount) return null;
+// The Sunday digest, or null when there is no token, nobody is followed, or nobody trained.
+export function buildWeeklyDigestPush(settings, { mine, circle, followingCount }, now = new Date()) {
+    const [token] = deviceTokens(settings);
+    if (!token || !followingCount || mine + circle === 0) return null;
     // Counts as %@ arguments: loc-args are strings, and "Workouts this week" reads right for 1 too.
     const alert = localizedAlert(
         { key: "Workouts this week: you %@, your circle %@.", args: [String(mine), String(circle)] },
         { key: "Your Week", args: [] }
     );
     return {
-        token: settings.fcm_token,
+        token,
         notification: { title: alert.title, body: alert.body },
-        apns: { payload: { aps: { alert, sound: "default", "interruption-level": "passive" } } },
+        apns: {
+            headers: expiresIn(DIGEST_LIFESPAN_MS, now),
+            payload: { aps: { alert, sound: "default", "interruption-level": "passive", category: "weekly_digest" } },
+        },
         // Social, not Today ("dashboard"): the digest is about the circle.
         data: { tab: "social", type: "weeklyDigest" },
     };
@@ -606,6 +668,30 @@ export function normaliseInviteCode(raw) {
 export function uninvitedMembers(before, after, followerIds) {
     const known = new Set([...(before?.member_ids ?? []), ...followerIds, after?.owner_id]);
     return (after?.member_ids ?? []).filter((id) => !known.has(id));
+}
+
+// The people a write to a challenge really added: not its owner, and not the `uninvited`.
+export function newChallengeMembers(before, after, uninvited) {
+    const passed = new Set([...(before?.member_ids ?? []), ...uninvited, after?.owner_id]);
+    return [...new Set(after?.member_ids ?? [])].filter((id) => !passed.has(id));
+}
+
+// users/{memberId}/notifications/challenge_added_{id}: the owner put them in a challenge.
+export function buildChallengeAddedNotification(challenge, challengeId, owner, memberId, now = new Date()) {
+    const notification = {
+        type: "challenge_added",
+        actor_id: challenge.owner_id,
+        actor_name: userDisplayName(owner),
+        session_id: "",
+        session_author_id: memberId,
+        comment_text: challenge.title ?? "",
+        challenge_id: challengeId,
+        date_created: now,
+        is_read: false,
+    };
+    const image = owner?.submitted_profile_image ?? owner?.photo_url;
+    if (image) notification.actor_image_url = image;
+    return notification;
 }
 
 // Decides what accepting an invite does, from the docs acceptInvite read in its transaction.
@@ -1077,7 +1163,7 @@ export function actorCorrection(notification, actor) {
 export function commentAuthorCorrection(comment, author) {
     const change = actorCorrection({ actor_name: comment.author_name, actor_image_url: comment.author_image_url }, author);
     // No name is stored as none: each app has its own word for that.
-    if (change?.actor_name === "Someone") change.actor_name = null;
+    if (change?.actor_name === NO_NAME) change.actor_name = null;
     if (!change || (change.actor_name === null && comment.author_name == null && !("actor_image_url" in change))) return null;
     return Object.fromEntries(Object.entries(change).map(([key, value]) => [key.replace("actor_", "author_"), value]));
 }

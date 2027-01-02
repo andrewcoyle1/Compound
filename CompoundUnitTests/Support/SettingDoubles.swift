@@ -53,11 +53,6 @@ class SpySettingInteractor: SpyGlobalInteractor, SettingChangerInteractor {
         change(&privateUserSettings)
     }
 
-    func setComeBackReminders(isEnabled: Bool) async throws {
-        try save("daysAway")
-        privateUserSettings.pushComeBackReminders = isEnabled
-    }
-
     func setMealReminders(isEnabled: Bool) async throws {
         try save("meals")
         privateUserSettings.pushMealReminders = isEnabled

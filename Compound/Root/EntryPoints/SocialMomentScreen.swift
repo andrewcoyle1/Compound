@@ -183,6 +183,8 @@ extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkIntera
     func fetchWorkoutSession(id: String, authorId: String) async throws -> WorkoutSessionModel {
         try await base.fetchWorkoutSession(id: id, authorId: authorId)
     }
+    func fetchShare(id: String) async throws -> ShareModel { try await base.fetchShare(id: id) }
+    func fetchChallenge(id: String) async throws -> ChallengeModel { try await base.fetchChallenge(id: id) }
     func workoutSessions(authoredBy authorId: String) -> [WorkoutSessionModel] {
         (workoutSessions + followingWorkoutSessions).filter { $0.authorId == authorId }
     }

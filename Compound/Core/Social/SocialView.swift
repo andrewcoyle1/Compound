@@ -57,6 +57,7 @@ struct SocialView: View {
         .onNotificationReceived(name: Constants.openWorkoutSession) { notification in
             presenter.onOpenWorkoutSessionNotificationReceived(notification)
         }
+        .onNotificationReceived(name: Constants.openFriendsItem) { presenter.onOpenFriendsItemReceived($0) }
         // A follow-request push tap — see `DeepLink.post()`.
         .onNotificationReceived(name: Constants.openNotifications) { _ in presenter.onPushNotificationsPressed() }
         .onNotificationReceived(name: Constants.acceptInvite) { presenter.onAcceptInviteNotificationReceived($0) }

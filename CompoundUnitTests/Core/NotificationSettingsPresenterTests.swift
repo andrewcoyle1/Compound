@@ -59,13 +59,16 @@ struct NotificationSettingsPresenterTests {
         }
 
         /// What the device was last told to schedule, as `CoreInteractor` passes it to `PushManager`.
-        private(set) var scheduledComeBack: Bool?
         private(set) var scheduledMeals: Bool?
 
-        func setComeBackReminders(isEnabled: Bool) async throws {
-            try await updatePrivateUserSettings { $0.pushComeBackReminders = isEnabled }
-            scheduledComeBack = isEnabled
+        var trainingHabit: TrainingHabit? { privateUserSettings.trainingHabit }
+        func setTrainingHabit(_ habit: TrainingHabit?) async throws {
+            try await updatePrivateUserSettings { $0.setTrainingHabit(habit) }
         }
+        var weighInReminder = WeighInReminder()
+        func setWeighInReminder(_ reminder: WeighInReminder) async { weighInReminder = reminder }
+        var foodReminderAt: Date?
+        func cancelFoodReminder() async { foodReminderAt = nil }
 
         func setMealReminders(isEnabled: Bool) async throws {
             try await updatePrivateUserSettings { $0.pushMealReminders = isEnabled }
@@ -77,6 +80,9 @@ struct NotificationSettingsPresenterTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var alertedErrors: [Error] = []
 
+        private(set) var shown: [String] = []
+        func showHabitSetUpView(delegate: HabitSetUpDelegate) { shown.append("days") }
+        func showHabitHelpView(delegate: HabitHelpDelegate) { shown.append("weighIn") }
         func showAlert(error: Error) { alertedErrors.append(error) }
         // Error alerts carry a title saying what failed; they are the same alert to a test.
         func showAlert(title: String, error: Error) { alertedErrors.append(error) }
@@ -281,15 +287,16 @@ struct NotificationSettingsPresenterTests {
 
     // MARK: - Reminders
 
-    /// Changed: the streak reminder used to default on. It is now off until chosen (offered once at
-    /// a two-week streak), and the two local reminders have joined: come-back on, meals off.
-    @Test("Test Reminder Defaults: Digest And Come-Back On, Streak And Meals Off, Hour Nineteen")
+    /// Changed: the weekly digest used to default on, and the come-back reminders are gone.
+    @Test("Test Every Reminder Is Off Until Chosen, And The Hour Is Nineteen")
     func testReminderDefaults() {
         let screen = makeScreen()
 
         #expect(!screen.presenter.isStreakReminderEnabled)
-        #expect(screen.presenter.isWeeklyDigestEnabled)
-        #expect(screen.presenter.isComeBackRemindersEnabled)
+        #expect(!screen.presenter.isWeeklyDigestEnabled)
+        #expect(!screen.presenter.isTrainingRemindersEnabled)
+        #expect(!screen.presenter.isWeighInReminderEnabled)
+        #expect(screen.presenter.foodReminderAt == nil)
         #expect(!screen.presenter.isMealRemindersEnabled)
         #expect(screen.presenter.streakReminderHour == 19)
     }
@@ -298,22 +305,57 @@ struct NotificationSettingsPresenterTests {
     func testLocalReminderSwitches() async throws {
         let screen = makeScreen()
 
-        screen.presenter.isComeBackRemindersEnabled = false
-        #expect(await TestManagers.eventually { screen.interactor.scheduledComeBack == false })
         screen.presenter.isMealRemindersEnabled = true
         #expect(await TestManagers.eventually { screen.interactor.scheduledMeals == true })
 
         let stored = try storedKeys(screen.interactor.privateUserSettings)
-        #expect(stored["push_come_back_reminders"] as? Bool == false)
         #expect(stored["push_meal_reminders"] as? Bool == true)
-        #expect(!screen.presenter.isComeBackRemindersEnabled)
         #expect(screen.presenter.isMealRemindersEnabled)
-        let expectedEvents = ["NotificationSettingsView_ComeBackReminders_Toggle", "NotificationSettingsView_MealReminders_Toggle"]
+        let expectedEvents = ["NotificationSettingsView_MealReminders_Toggle"]
         // Each write also logs SaveSetting Start and Success, which can interleave with the next toggle.
         #expect(screen.interactor.trackedEventNames.filter { !$0.contains("_SaveSetting_") } == expectedEvents)
         #expect(await TestManagers.eventually {
-            screen.interactor.trackedEventNames.filter { $0 == "NotificationSettingsView_SaveSetting_Success" }.count == 2
+            screen.interactor.trackedEventNames.filter { $0 == "NotificationSettingsView_SaveSetting_Success" }.count == 1
         })
+    }
+
+    /// Turning one on needs a day or a time, so the page that asks for it opens instead.
+    @Test("Test Training And Weigh-In Reminders With Nothing Picked Open What Picks It")
+    func testRemindersWithNothingPicked() {
+        let screen = makeScreen()
+
+        screen.presenter.isTrainingRemindersEnabled = true
+        screen.presenter.isWeighInReminderEnabled = true
+
+        #expect(screen.router.shown == ["days", "weighIn"])
+        #expect(screen.interactor.writeCount == 0)
+        #expect(!screen.presenter.isTrainingRemindersEnabled)
+        #expect(!screen.presenter.isWeighInReminderEnabled)
+    }
+
+    @Test("Test Reminders Asked For Elsewhere Can Be Turned Off Here")
+    func testRemindersAskedForElsewhere() async throws {
+        let interactor = Interactor()
+        interactor.privateUserSettings.setTrainingHabit(
+            TrainingHabit(days: [1, 3], cue: "After work", minutes: 1_050, identity: nil, reminds: true)
+        )
+        interactor.weighInReminder.isOn = true
+        interactor.foodReminderAt = Date(timeIntervalSinceNow: 3_600)
+        let screen = makeScreen(interactor)
+        #expect(screen.presenter.isTrainingRemindersEnabled)
+        #expect(screen.presenter.isWeighInReminderEnabled)
+        #expect(screen.presenter.foodReminderAt != nil)
+
+        screen.presenter.isTrainingRemindersEnabled = false
+        screen.presenter.isWeighInReminderEnabled = false
+        screen.presenter.onFoodReminderTurnedOff()
+
+        #expect(await TestManagers.eventually {
+            interactor.trainingHabit?.reminds == false && !interactor.weighInReminder.isOn && interactor.foodReminderAt == nil
+        })
+        #expect(interactor.trainingHabit?.days == [1, 3])
+        #expect(!screen.presenter.isWeighInReminderEnabled)
+        #expect(screen.presenter.foodReminderAt == nil)
     }
 
     @Test("Test Each Reminder Control Writes The Key The Cloud Function Reads And Keeps The Rest")
@@ -326,18 +368,18 @@ struct NotificationSettingsPresenterTests {
         await TestManagers.eventually { interactor.writeCount == 1 }
         screen.presenter.streakReminderHour = 7
         await TestManagers.eventually { interactor.writeCount == 2 }
-        screen.presenter.isWeeklyDigestEnabled = false
+        screen.presenter.isWeeklyDigestEnabled = true
         await TestManagers.eventually { interactor.writeCount == 3 }
 
         let stored = try storedKeys(interactor.privateUserSettings)
         #expect(stored["social_push_streak_reminder"] as? Bool == true)
         #expect(stored["reminder_hour"] as? Int == 7)
-        #expect(stored["social_push_weekly_digest"] as? Bool == false)
+        #expect(stored["social_push_weekly_digest"] as? Bool == true)
         #expect(stored["fcm_token"] as? String == "tok")
         #expect(stored["social_push_likes"] as? Bool == false)
         #expect(screen.presenter.isStreakReminderEnabled)
         #expect(screen.presenter.streakReminderHour == 7)
-        #expect(!screen.presenter.isWeeklyDigestEnabled)
+        #expect(screen.presenter.isWeeklyDigestEnabled)
         let expectedEvents = ["NotificationsView_StreakReminder_Toggle", "NotificationsView_ReminderHour_Changed", "NotificationsView_WeeklyDigest_Toggle"]
         #expect(interactor.trackedEventNames.filter { !$0.contains("_SaveSetting_") } == expectedEvents)
         #expect(await TestManagers.eventually {
@@ -356,10 +398,10 @@ struct NotificationSettingsPresenterTests {
         let screen = makeScreen()
         screen.interactor.updateError = DevToolsTestError.failed
 
-        screen.presenter.isWeeklyDigestEnabled = false
+        screen.presenter.isWeeklyDigestEnabled = true
         await TestManagers.eventually { !screen.router.alertedErrors.isEmpty }
 
         #expect(screen.router.alertedErrors.count == 1)
-        #expect(screen.presenter.isWeeklyDigestEnabled)
+        #expect(!screen.presenter.isWeeklyDigestEnabled)
     }
 }

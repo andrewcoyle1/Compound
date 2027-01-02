@@ -258,8 +258,8 @@ extension WorkoutTrackerView {
         setActions.openPlateCalculator(for: delegate(for: exercise).rowDelegate(for: item.set, showAutoRanges: false))
     }
 
-    func deleteSet(_ fixing: TrackerStage.Fix) {
-        guard let item = presenter.stageSet(fixing.draft.id, in: fixing.exerciseId), let exercise = binding(for: fixing.exerciseId) else { return }
+    func deleteSet(_ setId: String, in exerciseId: String) {
+        guard let item = presenter.stageSet(setId, in: exerciseId), let exercise = binding(for: exerciseId) else { return }
         let name = ActiveWorkout.tileName(of: item.set, in: item.exercise, members: [item.exercise])
         setActions.onDeleteSetPressed(setId: item.set.id, setName: name, exercise: exercise)
     }

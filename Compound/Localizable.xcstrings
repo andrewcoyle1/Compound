@@ -1010,6 +1010,16 @@
         }
       }
     },
+    "%@ logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ registrada"
+          }
+        }
+      }
+    },
     "%@ logged in %@." : {
       "localizations" : {
         "es" : {
@@ -10253,6 +10263,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve solo a %1$@ el %2$@."
+          }
+        }
+      }
+    },
+    "Back to Rest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al descanso"
           }
         }
       }
@@ -52613,7 +52633,6 @@
       }
     },
     "Back" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {

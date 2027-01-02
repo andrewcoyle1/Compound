@@ -16,6 +16,8 @@ enum TrackerMoment: String, CaseIterable {
     case adjusting = "STARTSCREEN_TRACKER_ADJUSTING"
     case nextExercise = "STARTSCREEN_TRACKER_NEXT_EXERCISE"
     case warmup = "STARTSCREEN_TRACKER_WARMUP"
+    case warmupLogged = "STARTSCREEN_TRACKER_WARMUP_LOGGED"
+    case nextOpen = "STARTSCREEN_TRACKER_NEXT_OPEN"
     case drop = "STARTSCREEN_TRACKER_DROP"
     case levels = "STARTSCREEN_TRACKER_LEVELS"
     case superset = "STARTSCREEN_TRACKER_SUPERSET"
@@ -88,6 +90,8 @@ struct TrackerMomentScreen: View {
             WorkoutSetModel(id: "s3", authorId: authorId, index: 4, reps: 8, weightKg: 62.5, isWarmup: false, dateCreated: now)
         ]
         switch moment {
+        case .warmupLogged:
+            putTwoWarmupsFirst(in: &session.exercises[0], at: now)
         case .superset where session.exercises.count > 1:
             for index in 0..<2 { session.exercises[index].supersetGroupId = "tracker-moment" }
             session.exercises[1].sets.removeAll { $0.isWarmup }
@@ -120,6 +124,14 @@ struct TrackerMomentScreen: View {
         }
     }
 
+    /// Two warm-ups and nothing logged: no rest comes between them.
+    private func putTwoWarmupsFirst(in exercise: inout WorkoutExerciseModel, at date: Date) {
+        for index in exercise.sets.indices { exercise.sets[index].completedAt = nil }
+        exercise.sets.insert(
+            WorkoutSetModel(id: "w2", authorId: exercise.authorId, index: 2, reps: 5, weightKg: 50, isWarmup: true, dateCreated: date), at: 1
+        )
+    }
+
     private func finish(_ session: inout WorkoutSessionModel, at date: Date) {
         for index in session.exercises.indices {
             for set in session.exercises[index].sets.indices where session.exercises[index].sets[set].completedAt == nil {
@@ -144,18 +156,29 @@ struct TrackerMomentScreen: View {
         case .adjusting:
             logNext(in: tracker)
             tracker.onNextSetPressed()
+        case .warmupLogged: logNext(in: tracker)
         case .nextExercise:
             logNext(in: tracker)
             logNext(in: tracker)
-        case .fixing, .moveSheet: tracker.tiles.first { $0.id == "s1" }.map(tracker.onTilePressed)
+        case .fixing, .moveSheet, .nextOpen: openTile(moment == .nextOpen ? "s2" : "s1", in: tracker)
         case .keypad: tracker.rulers.first.map(tracker.onFigurePressed)
         case .holding: tracker.nextSet.map { tracker.startHold($0.set.id, at: Date().addingTimeInterval(-22)) }
+        default: leaveSet(at: moment, in: tracker)
+        }
+        tracker.stage.sheet = sheet(at: moment)
+    }
+
+    private func leaveSet(at moment: TrackerMoment, in tracker: WorkoutTrackerPresenter) {
+        switch moment {
         case .paused: tracker.onPauseResumePressed()
         case .list: tracker.onNamePressed()
         case .deleted: tracker.workoutSession.exercises[0].sets.removeLast()
         default: break
         }
-        tracker.stage.sheet = sheet(at: moment)
+    }
+
+    private func openTile(_ id: String, in tracker: WorkoutTrackerPresenter) {
+        tracker.tiles.first { $0.id == id }.map(tracker.onTilePressed)
     }
 
     private func sheet(at moment: TrackerMoment) -> TrackerStage.Sheet? {

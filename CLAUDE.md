@@ -381,7 +381,7 @@ cannot apply. If a rule fires, use the token; do not suppress it.
   No client may write to a collection whose model fails it. A client silently drops a document it
   cannot decode, so the shapes stay **frozen**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
 - `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
-  `progression`, `tracker`, `program`, and `progress` from `maths/`) and the program-import samples. `maths/` is the source of
+  `progression`, `tracker`, `program`, and `progress` and `plan` from `maths/`) and the program-import samples. `maths/` is the source of
   truth: change an expected value only with a deliberate change to a calculation. The Swift tests read these files. The Dart packages
   test against their own frozen copies in `test/fixtures/`.
 - `contracts/catalogue/` holds the bundled `Prebuilt*.json`. The SwiftUI app's copies in
@@ -436,7 +436,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD, or 1.96 for one picked out of many. Weight and expenditure by their own SD; `liftChange`, `repsChange`, `tapeChange` and `stepsChange` by a published error or the log's own scatter. Body fat, shoulders and bust get no verdict. Show the change that was judged | `docs/specs/adaptive-expenditure.md`, `docs/research/real-change.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
-| Training plan | `trainingPlan`, `trainingSeason`: every week to a race, or to each race of a season, from the person's answers, by fixed rules. Seven distances, and settings held to `PLAN_LIMITS`. `weekWorkouts` and `zoneTarget` (`planWorkout.ts`) turn a session into warm-up, repeats and cool-down, and a zone into a pace, power or heart rate. `adjustWeek` (`planHealth.ts`) eases or stops a week for a sore spot, an illness or days off. No screen uses it yet | `docs/specs/training-plan.md` |
+| Training plan | `trainingPlan`, `trainingSeason`: every week to a race, or to each race of a season, from the person's answers, by fixed rules. Seven distances, and settings held to `PLAN_LIMITS`. `weekWorkouts` and `zoneTarget` (`planWorkout.ts`) turn a session into warm-up, repeats and cool-down, and a zone into a pace, power or heart rate. `adjustWeek` (`planHealth.ts`) eases or stops a week for a sore spot, an illness or days off. `planCheck` (`planProgress.ts`) proposes writing the plan again when training fell behind or stopped, and never applies it. Raise `PLAN_GENERATOR` when a change alters an existing plan's weeks. No screen uses it yet | `docs/specs/training-plan.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
 | Volume | `hardSets` (RPE ≥ 6, drops 0.5, secondaries 0.5), one 10–20 band with four tiers | `docs/specs/training-volume.md` |
 

@@ -136,6 +136,38 @@ what stands in for what and its 90 and 60 minutes, light lifts with any sore spo
 one trial's session), every days-off band and share, and the 28 days. None of them is a finding. **A physiotherapist or
 a sports doctor should read this table before a screen uses it.**
 
+## When the plan is written again
+
+`planCheck` in `maths/src/planProgress.ts` looks at the weeks that are over and returns at most one proposal: a reason,
+and the answers to write the plan again with. **It only proposes.** The person accepts the new plan or keeps theirs, and
+a proposal that was turned down stays away for 14 days.
+
+| What it sees | What it proposes |
+|---|---|
+| The last two full weeks each had under 70% of their minutes done, with no illness or sore spot in either. | `behind`: a plan that starts from the average of those two weeks, and from the longest swim, ride and run of the last four weeks. |
+| No session for 28 days, or two weeks in a row with an illness and no training. | `break`: a plan that starts from half of what was done before, with an easier first week. |
+| A sore spot that stopped the same sport two weeks in a row. | `break`: the same answers with that sport in `careful`, so that it is held where it is and kept easy. Its longest session is the longest really done in four weeks, if that is shorter. |
+| More done than planned, or a missed session. | Nothing. A plan never grows by itself, and a missed session is never made up. |
+
+- **Weeks that don't count** toward `behind`: an easier week, a week with any race, and the weeks before the last main
+  race. The two weeks it looks at can have an easier one between them.
+- **A week is judged as it was shown.** Days off already made it smaller (`adjustWeek`), and the 70% is of that.
+- **The start is never lower than half** of the last two weeks with training before the low ones, whatever the reason.
+  Two weeks off would otherwise start someone fit from an hour a week. Half is what `adjustWeek` keeps after 14 to 27
+  days off. With nothing at all done in four weeks, the longest sessions are halved too.
+- **The start is never higher than the old plan's start**, so a new plan can only ask for the same or less at first.
+- The new plan starts on the next Monday (today, on a Monday), and never in the easy weeks after a race. In a season it
+  keeps the races still to come, and what an earlier triathlon gave them: some cross-training, and having raced before.
+- In the last week of a plan there is nothing left to propose.
+
+**Every number here is Compound's own choice, and none has a study behind it:** 70%, two weeks, 28 days, 14 days, the
+half, and not growing a plan for extra work. `PLAN_PROGRESS` holds them. The one sourced rule they lean on is the long
+run's: it grows from what was really done in the last four weeks. Halving the longest run after four weeks off is less
+strict than that rule, which would have nothing to grow from.
+
+**`PLAN_GENERATOR`** is the number of the rules that wrote a plan. A saved plan keeps its answers and this number, not
+its weeks (`training-plan-saved.md`), so a change here that alters an existing plan's weeks must raise it.
+
 ## What it asks, and what each answer does
 
 | Answer | What it changes |
@@ -195,13 +227,20 @@ No source settles these. Each must be listed under `ownChoices` in the method no
 ## What it doesn't do
 
 - It gives no injury score, and doesn't promise to prevent injury.
-- It does not read what was done: it is written once. Stage 4 changes that.
-- It diagnoses nothing. `adjustWeek` changes one week at a time and does not yet move the weeks after it.
+- It does not read what was done by itself. `planCheck` is given it, and no screen does so yet.
+- It diagnoses nothing. `adjustWeek` changes one week at a time and does not move the weeks after it.
 - A swim workout is in minutes, not lengths of the pool.
 - It does not yet take a threshold from logged sessions, or change one without a test. "Easy", "steady" and "hard" are by feel.
 - It can't tell if someone is fit to start. It asks about chest pain, fainting and heart conditions, and sends them to a doctor.
 
 ## How it is checked
+
+`contracts/fixtures/plan-parity.json` holds 46 made-up people: every distance under every profile, with their weeks, some
+of their workouts, changed weeks and proposals, and the zones and settings. `npm run plan-parity` in `maths/` writes it, a
+test there fails when it is out of date, and the Swift copy is held to it. Write it again only for a deliberate change.
+
+`maths/test/planProgress.test.ts` tries 3,000 made-up plans and ways of following them, and checks that a proposal never
+starts from more than the plan it replaces, and is not itself written again on its first day.
 
 `maths/test/planHealth.test.ts` changes every week of every plan 12 times, with random sore spots, illnesses and days off,
 and checks that it is never bigger or harder than planned, that a stopped sport has no session left, and that its
@@ -220,7 +259,7 @@ That proves the rules hold. It does not prove a plan is good: no coach has read 
 
 ## Before a screen uses it
 
-- A parity fixture in `contracts/fixtures/` and the Swift copy.
+- The Swift copy, held to `contracts/fixtures/plan-parity.json`.
 - The method note in `Compound/Components/Science/`, with the choices above listed as Compound's own.
 - New optional Firestore documents for the answers and the sessions, with their rules. That is a backend change, and the
   owner's to approve.

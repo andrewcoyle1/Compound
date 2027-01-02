@@ -1,5 +1,11 @@
 import { addDays, daysBetween, isoWeekday } from './dayKey.ts';
 
+/**
+ * Which rules wrote a plan. A saved plan keeps this number, not its weeks, so raise it with any change here or in
+ * `planWorkout.ts` that alters the weeks of a plan someone already has. `contracts/fixtures/plan-parity.json` shows when one does.
+ */
+export const PLAN_GENERATOR = 1;
+
 export type PlanSport = 'swim' | 'ride' | 'run';
 export type PlanPhase = 'base' | 'build' | 'specific' | 'taper' | 'recovery';
 export type RaceDistance = 'sprint' | 'olympic' | 'half' | 'full' | 'tenK' | 'halfMarathon' | 'marathon';
@@ -187,6 +193,27 @@ function changed(value: unknown, change: unknown, path: string): unknown {
   return Object.fromEntries(Object.entries(value).map(([key, part]) => [key, changed(part, changes[key], path ? `${path}.${key}` : key)]));
 }
 
+/**
+ * The same, from changes kept by their path, as a saved plan keeps them: `hardShare.base`, or
+ * `distances.half.longest.ride`. `distance.longest.ride` changes every distance. A path that isn't a setting is ignored.
+ */
+export function planSettingsAt(paths: Readonly<Record<string, number>>, from: PlanSettings = TRAINING_PLAN): PlanSettings {
+  const names = Object.keys(from.distances);
+  const changes: Record<string, unknown> = {};
+  // A change to every distance comes first, so that one distance's own wins.
+  const isEvery = (path: string) => path.startsWith('distance.');
+  const sorted = Object.keys(paths).sort((a, b) => Number(isEvery(b)) - Number(isEvery(a)));
+  for (const path of sorted) {
+    for (const full of isEvery(path) ? names.map((name) => path.replace('distance', `distances.${name}`)) : [path]) {
+      const keys = full.split('.');
+      const last = keys.pop()!;
+      const at = keys.reduce((part, key) => (part[key] ??= {}) as Record<string, unknown>, changes);
+      at[last] = paths[path];
+    }
+  }
+  return planSettings(changes as PlanSettingsChanges, from);
+}
+
 const everyDistance = (change: (d: DistanceSettings) => PlanSettingsPart<DistanceSettings>): PlanSettingsChanges['distances'] =>
   Object.fromEntries(Object.entries(TRAINING_PLAN.distances).map(([name, d]) => [name, change(d)]));
 
@@ -346,9 +373,8 @@ export function trainingSeason(input: TrainingSeasonInput, settings: PlanSetting
   const last = races.at(-1);
   const legDay = bestLegDay(input, settings);
   if (!last) return { weeks: [], blocks: [], warnings: [], legDay };
-  const chosen = races.filter((r) => r.priority === 'A');
-  const mains = chosen.length > 0 ? chosen : [last];
-  const crossTrain = input.crossTrain ?? mains.some((r) => settings.distances[r.distance].bricks);
+  const mains = mainRaces(races);
+  const crossTrain = keepsCrossTraining(input, settings);
 
   const weeks: PlanWeek[] = [];
   const blocks: SeasonBlock[] = [];
@@ -382,6 +408,18 @@ export function trainingSeason(input: TrainingSeasonInput, settings: PlanSetting
     else numbered[at] = aroundRace(numbered[at]!, race, settings);
   }
   return { weeks: numbered, blocks, warnings: unique2(warnings), legDay };
+}
+
+/** The races a season is written for: every A race, or the last race when there is none. */
+export function mainRaces(races: readonly SeasonRace[]): SeasonRace[] {
+  const sorted = [...races].sort((a, b) => a.day.localeCompare(b.day));
+  const chosen = sorted.filter((r) => r.priority === 'A');
+  return chosen.length > 0 ? chosen : sorted.slice(-1);
+}
+
+/** Whether a season's running plans keep some riding and swimming: as asked, or because it has a triathlon. */
+export function keepsCrossTraining(input: Pick<TrainingSeasonInput, 'races' | 'crossTrain'>, settings: PlanSettings = TRAINING_PLAN): boolean {
+  return input.crossTrain ?? mainRaces(input.races).some((r) => settings.distances[r.distance].bricks);
 }
 
 const unique2 = <T>(items: readonly T[]) => [...new Set(items)];

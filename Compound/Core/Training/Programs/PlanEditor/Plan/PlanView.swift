@@ -83,7 +83,7 @@ struct PlanView: View {
         }
         .toolbar { toolbar }
         .scrollDismissesKeyboard(.interactively)
-        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: presenter.isNaming || presenter.movingPlace != nil) { foot }
+        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: footStaysWhole) { foot }
         .reducedMotionAnimation(.plate, value: editor.plan.workoutTemplates.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -211,6 +211,9 @@ struct PlanView: View {
     private var footPhase: FootPhase {
         FootPhase(main: presenter.main, isNaming: presenter.isNaming, isChanged: presenter.change != nil)
     }
+
+    /// Folded, it has no room for the keyboard's note, the moving buttons or Undo.
+    private var footStaysWhole: Bool { presenter.isNaming || presenter.movingPlace != nil || presenter.change != nil }
 
     @ViewBuilder
     private var foot: some View {

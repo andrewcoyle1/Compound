@@ -37,6 +37,7 @@ struct GymRackPresenterTests {
         func showGymEquipmentListView(delegate: GymProfileDelegate) { list = delegate }
         func showEditWeightRangeView(delegate: EditWeightRangeDelegate) { stack = delegate }
         func dismissScreen() { dismissals += 1 }
+        func dismissLastScreen() { record("back") }
 
         func showEditFreeWeightView(freeWeight: Binding<FreeWeights>) { record("editFreeWeight") }
         func showEditLoadableBarView(loadableBar: Binding<LoadableBars>) { record("editLoadableBar") }
@@ -87,6 +88,22 @@ struct GymRackPresenterTests {
         presenter.onAddPressed()
 
         #expect(!host.hasUnsavedChanges)
+        #expect(router.dismissals == 0)
+    }
+
+    @Test("A bar weighed at home goes back to adding it")
+    func weighsBar() {
+        let presenter = adding(.bar, to: makeHost())
+
+        presenter.onNoNumberPressed()
+        presenter.onWeighed(BarWeighing(with: 90, without: 80))
+        presenter.onWeighedPressed()
+        #expect(presenter.weight == 10)
+
+        presenter.onNoNumberPressed()
+        presenter.onCantWeighPressed()
+        #expect(presenter.isUnweighed)
+        #expect(router.shown == ["weigh", "back", "weigh", "back"])
         #expect(router.dismissals == 0)
     }
 

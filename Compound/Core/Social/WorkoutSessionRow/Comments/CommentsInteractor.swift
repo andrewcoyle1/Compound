@@ -14,7 +14,6 @@ protocol CommentsInteractor: ReportInteractor {
     /// `parent` is the comment it answers, whose author hears about the reply.
     func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws
     func deleteComment(id: String) async throws
-    func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws
 }
 
 extension CoreInteractor: CommentsInteractor { }

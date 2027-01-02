@@ -112,6 +112,7 @@ private final class PhotoTaken: NSObject, AVCapturePhotoCaptureDelegate {
 enum CameraCrop {
     /// Plenty to tell foods apart, and a fraction of a full photo's memory.
     static let longestSide: CGFloat = 2_048
+    private static let quality: CGFloat = 0.8
 
     /// The middle of a picture, as far as a frame of this size shows when the picture fills it.
     static func visible(of picture: CGSize, in frame: CGSize) -> CGRect {
@@ -126,6 +127,22 @@ enum CameraCrop {
             width: size.width,
             height: size.height
         )
+    }
+
+    /// A photo to send, no larger than it needs to be: one from the library can be many times that.
+    @concurrent
+    static func jpeg(of photo: UIImage) async -> Data? {
+        let size = CGSize(width: photo.size.width * photo.scale, height: photo.size.height * photo.scale)
+        guard size.width > 0, size.height > 0 else { return nil }
+        let scale = longestSide / max(size.width, size.height)
+        guard scale < 1 else { return photo.jpegData(compressionQuality: quality) }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let small = CGSize(width: size.width * scale, height: size.height * scale)
+        return UIGraphicsImageRenderer(size: small, format: format).jpegData(withCompressionQuality: quality) { _ in
+            photo.draw(in: CGRect(origin: .zero, size: small))
+        }
     }
 
     /// The right way up, cut and made no larger than it needs to be. Off the main actor: a photo is large.

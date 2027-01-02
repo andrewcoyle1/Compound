@@ -12,10 +12,13 @@ protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
     #endif
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
     func showWorkoutTrackerView()
+    func showWeekNoteView(delegate: WeekNoteDelegate)
+    func showHabitSetUpView(delegate: HabitSetUpDelegate)
     func showMesocycleLibraryView()
     func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate)
     func showAddMealView(delegate: AddMealDelegate)
     func showMealDetailView(delegate: MealDetailDelegate)
+    func showShortDayView(presenter: TodayPresenter, reading: ShortDayReading, onGone: @escaping () -> Void)
     func showLogWeightView()
     func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?)
     func showWeekStoryView(delegate: WeekStoryDelegate)

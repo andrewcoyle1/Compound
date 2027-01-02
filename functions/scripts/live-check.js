@@ -487,6 +487,9 @@ const SECTIONS = {
         });
     },
 
+    // eraseOutsideRecords is never started from here either: the services can't undo it. Its first runs are checked by
+    // hand, as docs/erasing-deleted-accounts.md says.
+
     // deleteUnusedGuests is never started from here: it would delete other people's old guests. This checks what it
     // decides by, on a guest as Firebase really stores one.
     async guests() {

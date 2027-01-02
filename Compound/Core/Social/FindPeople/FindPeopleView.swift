@@ -56,7 +56,7 @@ struct FindPeopleView: View {
             }
         }
         if !presenter.suggestions.isEmpty {
-            Text(presenter.hasCommonFriends ? "Trains with people you know" : "People to follow")
+            Text("Trains with people you know")
                 .plateFont(.plateTitle)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, Spacing.s)

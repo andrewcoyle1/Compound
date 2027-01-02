@@ -1,0 +1,2975 @@
+{
+ "rests": [
+  {
+   "name": "nothing asked yet",
+   "input": [],
+   "expected": false
+  },
+  {
+   "name": "one yes",
+   "input": [
+    {
+     "daysAgo": 1,
+     "answer": "yes"
+    }
+   ],
+   "expected": false
+  },
+  {
+   "name": "two yeses",
+   "input": [
+    {
+     "daysAgo": 1,
+     "answer": "yes"
+    },
+    {
+     "daysAgo": 5,
+     "answer": "yes"
+    }
+   ],
+   "expected": true
+  },
+  {
+   "name": "two ignored",
+   "input": [
+    {
+     "daysAgo": 3,
+     "answer": "ignored"
+    },
+    {
+     "daysAgo": 4,
+     "answer": "ignored"
+    }
+   ],
+   "expected": true
+  },
+  {
+   "name": "a yes and an ignored",
+   "input": [
+    {
+     "daysAgo": 1,
+     "answer": "yes"
+    },
+    {
+     "daysAgo": 2,
+     "answer": "ignored"
+    }
+   ],
+   "expected": false
+  },
+  {
+   "name": "two missed meals",
+   "input": [
+    {
+     "daysAgo": 1,
+     "answer": "missed"
+    },
+    {
+     "daysAgo": 2,
+     "answer": "missed"
+    }
+   ],
+   "expected": false
+  },
+  {
+   "name": "two yeses before a missed meal",
+   "input": [
+    {
+     "daysAgo": 1,
+     "answer": "missed"
+    },
+    {
+     "daysAgo": 2,
+     "answer": "yes"
+    },
+    {
+     "daysAgo": 3,
+     "answer": "yes"
+    }
+   ],
+   "expected": false
+  },
+  {
+   "name": "in any order",
+   "input": [
+    {
+     "daysAgo": 9,
+     "answer": "missed"
+    },
+    {
+     "daysAgo": 2,
+     "answer": "yes"
+    },
+    {
+     "daysAgo": 1,
+     "answer": "yes"
+    }
+   ],
+   "expected": true
+  },
+  {
+   "name": "fourteen days on",
+   "input": [
+    {
+     "daysAgo": 14,
+     "answer": "yes"
+    },
+    {
+     "daysAgo": 20,
+     "answer": "yes"
+    }
+   ],
+   "expected": true
+  },
+  {
+   "name": "fifteen days on",
+   "input": [
+    {
+     "daysAgo": 15,
+     "answer": "yes"
+    },
+    {
+     "daysAgo": 20,
+     "answer": "yes"
+    }
+   ],
+   "expected": false
+  }
+ ],
+ "shortDay": [
+  {
+   "name": "forgot dinner",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": [
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "forgot lunch",
+   "input": {
+    "kcal": 1650,
+    "target": null,
+    "meals": [
+     "dinner"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": [
+     "lunch"
+    ]
+   }
+  },
+  {
+   "name": "very light, every meal there",
+   "input": {
+    "kcal": 1300,
+    "target": null,
+    "meals": [
+     "lunch",
+     "dinner"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "only a coffee",
+   "input": {
+    "kcal": 40,
+    "target": null,
+    "meals": [],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": [
+     "lunch",
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "light, every meal there",
+   "input": {
+    "kcal": 1750,
+    "target": null,
+    "meals": [
+     "lunch",
+     "dinner"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "big lunch, skipped dinner",
+   "input": {
+    "kcal": 2050,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": [
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "forgot a snack",
+   "input": {
+    "kcal": 2000,
+    "target": null,
+    "meals": [
+     "lunch",
+     "dinner"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "a planned low day",
+   "input": {
+    "kcal": 1450,
+    "target": 1500,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": [
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "a target above the usual changes nothing",
+   "input": {
+    "kcal": 1750,
+    "target": 3000,
+    "meals": [
+     "lunch",
+     "dinner"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "third day in the app",
+   "input": {
+    "kcal": 1100,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": null,
+    "missing": []
+   }
+  },
+  {
+   "name": "six full days are too few",
+   "input": {
+    "kcal": 1100,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": null,
+    "missing": []
+   }
+  },
+  {
+   "name": "seven full days are enough",
+   "input": {
+    "kcal": 1100,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": [
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "nothing logged",
+   "input": {
+    "kcal": 0,
+    "target": null,
+    "meals": [],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": [
+     "lunch",
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "full days past the window do not count",
+   "input": {
+    "kcal": 1100,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 23,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 24,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 25,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 26,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 27,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 28,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 29,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 30,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 31,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 32,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 33,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 34,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 35,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 36,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": null,
+    "missing": []
+   }
+  },
+  {
+   "name": "the oldest of more than fourteen are left out",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 15,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 16,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 17,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 18,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 19,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 20,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 21,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 22,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 23,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 24,
+      "kcal": 900,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": [
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "no times in the day",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": null,
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "no times in the past",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": null
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": null
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": null
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": null
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": null
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": null
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": null
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": null
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": null
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": null
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": null
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": null
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": null
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": null
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "dinner on ten of fourteen is most days",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": true,
+    "usual": 2300,
+    "missing": [
+     "dinner"
+    ]
+   }
+  },
+  {
+   "name": "dinner on nine of fourteen is not",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2250,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2380,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2190,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2420,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2310,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2280,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2350,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2240,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2330,
+      "meals": [
+       "lunch"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2290,
+      "meals": [
+       "lunch"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "just at sixty percent",
+   "input": {
+    "kcal": 1380,
+    "target": null,
+    "meals": [
+     "lunch",
+     "dinner"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2300,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2300,
+    "missing": []
+   }
+  },
+  {
+   "name": "just at eighty-five percent",
+   "input": {
+    "kcal": 1700,
+    "target": null,
+    "meals": [
+     "lunch"
+    ],
+    "past": [
+     {
+      "daysBefore": 1,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 2,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 3,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 4,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 5,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 6,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 7,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 8,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 9,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 10,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 11,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 12,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 13,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     },
+     {
+      "daysBefore": 14,
+      "kcal": 2000,
+      "meals": [
+       "lunch",
+       "dinner"
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "asks": false,
+    "usual": 2000,
+    "missing": [
+     "dinner"
+    ]
+   }
+  }
+ ],
+ "usualMeal": [
+  {
+   "name": "none yet",
+   "input": [],
+   "expected": null
+  },
+  {
+   "name": "one",
+   "input": [
+    {
+     "kcal": 780,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 28
+    }
+   ],
+   "expected": {
+    "kcal": 780,
+    "protein": 45,
+    "carbs": 80,
+    "fat": 28
+   }
+  },
+  {
+   "name": "the middle, each figure on its own",
+   "input": [
+    {
+     "kcal": 700,
+     "protein": 50,
+     "carbs": 60,
+     "fat": 25
+    },
+    {
+     "kcal": 900,
+     "protein": 40,
+     "carbs": 100,
+     "fat": 35
+    },
+    {
+     "kcal": 780,
+     "protein": 45,
+     "carbs": 70,
+     "fat": 30
+    }
+   ],
+   "expected": {
+    "kcal": 780,
+    "protein": 45,
+    "carbs": 70,
+    "fat": 30
+   }
+  },
+  {
+   "name": "between two",
+   "input": [
+    {
+     "kcal": 700,
+     "protein": 40,
+     "carbs": 60,
+     "fat": 20
+    },
+    {
+     "kcal": 800,
+     "protein": 50,
+     "carbs": 80,
+     "fat": 30
+    }
+   ],
+   "expected": {
+    "kcal": 750,
+    "protein": 45,
+    "carbs": 70,
+    "fat": 25
+   }
+  },
+  {
+   "name": "the last fourteen only",
+   "input": [
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 800,
+     "protein": 45,
+     "carbs": 80,
+     "fat": 30
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    },
+    {
+     "kcal": 100,
+     "protein": 1,
+     "carbs": 1,
+     "fat": 1
+    }
+   ],
+   "expected": {
+    "kcal": 800,
+    "protein": 45,
+    "carbs": 80,
+    "fat": 30
+   }
+  }
+ ]
+}

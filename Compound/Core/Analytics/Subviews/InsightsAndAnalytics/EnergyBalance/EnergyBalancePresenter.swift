@@ -242,11 +242,11 @@ class EnergyBalancePresenter {
     /// From the page about the scale, back to the weeks behind it.
     func onWeeksPressed() {
         onSpanPicked(.weeks)
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 
     func onDonePressed() {
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 
     func onAskCoachPressed() {

@@ -63,23 +63,14 @@ struct TraySearch: View {
 
     @ViewBuilder
     private var estimate: some View {
-        switch presenter.wordsEstimate.state {
-        case .asking:
+        if presenter.wordsEstimate.state == .asking {
             HStack(spacing: Spacing.s) {
                 MarkLoader(style: .eaten)
                 Text("Analyzing meal…").plateFont(.detail).foregroundStyle(.inkSecondary)
             }
-        case .offline:
+        } else {
             estimateButton
-            problem("You're offline. Connect to the internet to estimate a meal.")
-        case .failed:
-            estimateButton
-            problem("Couldn't get an estimate right now. Try again, or add it another way below.")
-        case .found(0):
-            estimateButton
-            problem("No foods recognized. Try naming each food and its amount.")
-        case .idle, .found:
-            estimateButton
+            if let text = presenter.wordsEstimate.state.problem(isPhoto: false) { problem(text) }
         }
     }
 

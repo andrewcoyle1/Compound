@@ -37,6 +37,8 @@ enum CheckInSchedule {
         return isoCalendar.date(byAdding: .day, value: -offset, to: startOfDay) ?? startOfDay
     }
 
+    private static let halfWeek: TimeInterval = 3.5 * 86_400
+
     /// Days from Monday, so Monday is 0 and Sunday is 6.
     static func dayOffsetInWeek(weekday: Int) -> Int {
         ((weekday - 2) % 7 + 7) % 7
@@ -61,10 +63,12 @@ enum CheckInSchedule {
         let checkInOffset = dayOffsetInWeek(weekday: settings.checkInWeekday)
         guard todayOffset >= checkInOffset else { return .notDue }
 
-        if let completed = record?.lastCompletedWeekStart, completed >= weekStart { return .notDue }
-        if let skipped = record?.lastSkippedWeekStart, skipped >= weekStart { return .notDue }
-
-        return .due(weekStart: weekStart)
+        // Each is a Monday midnight where the person was then. Somewhere else it can be Sunday, so the week is
+        // told from its middle.
+        let isDealtWith = [record?.lastCompletedWeekStart, record?.lastSkippedWeekStart].compactMap { $0 }.contains { monday in
+            Self.weekStart(for: monday.addingTimeInterval(halfWeek), calendar: calendar) >= weekStart
+        }
+        return isDealtWith ? .notDue : .due(weekStart: weekStart)
     }
 
     private static func isoWeekday(for date: Date, calendar: Calendar) -> Int {

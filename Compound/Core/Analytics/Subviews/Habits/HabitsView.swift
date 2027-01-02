@@ -41,6 +41,7 @@ struct HabitsView: View {
                 if let week = presenter.weeks.first(where: { $0.id == id }) { presenter.onWeekPressed(week) }
             }
             .padding(.vertical, Spacing.xs)
+            if presenter.weeks.contains(where: { $0.shorts > 0 || $0.isFilled }) { TubeLegend() }
             WeekDays(days: HabitDays.days(of: presenter.week, presenter: presenter)) { presenter.onDayPressed($0) }
             ProgressNote(symbol: Symbol.coach, title: presenter.note.title, detail: presenter.note.detail, method: presenter.noteMethod)
             help
@@ -66,6 +67,31 @@ struct HabitsView: View {
                 detail: String(localized: "logged \(late.kept) of the last \(late.weeks)"),
                 symbol: Symbol.calendar, isPicked: false
             ) { presenter.onLateDayPressed() }
+        } else if presenter.habit == .trained {
+            training
+        }
+    }
+
+    @ViewBuilder
+    private var training: some View {
+        if let plan = presenter.trainingPlan {
+            ChoiceRow(title: plan.title, detail: plan.detail, symbol: Symbol.duration, isPicked: false) {
+                presenter.onTrainingPlanPressed(.when)
+            }
+            ChoiceRow(
+                title: presenter.identity.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? String(localized: "Who are you becoming?"),
+                detail: nil, symbol: Symbol.profile, isPicked: false
+            ) { presenter.onTrainingPlanPressed(.who) }
+        } else if presenter.offersTrainingPlan {
+            ChoiceRow(
+                title: String(localized: "Pick Your Days"), detail: String(localized: "A day and a moment make the next one easier to start."),
+                symbol: Symbol.calendar, isPicked: false
+            ) { presenter.onTrainingPlanPressed(.when) }
+        }
+        if presenter.log.first(.trained) != nil {
+            ProgressNote(
+                symbol: Symbol.spareWeek, title: presenter.spares.title, detail: presenter.spares.detail, method: .weeklySessionGoal
+            )
         }
     }
 
@@ -77,6 +103,8 @@ struct HabitsView: View {
             isEnough: week.isEnough,
             isAway: week.isAway && !week.isEnough,
             isPicked: week.id == presenter.picked,
+            shorts: week.shorts,
+            filled: week.isFilled ? max(0, week.enough - week.count) : 0,
             spoken: presenter.spoken(week)
         )
     }
@@ -136,6 +164,26 @@ struct HabitsView: View {
             Image(systemName: Symbol.more)
         }
         .accessibilityLabel("More")
+    }
+}
+
+/// What the beads are.
+private struct TubeLegend: View {
+    var body: some View {
+        AdaptiveStack(spacing: Spacing.l) {
+            key(Text("whole")) { TubeBead(kind: .whole) }
+            key(Text("ten minutes")) { TubeBead(kind: .short) }
+            key(Text("filled by a spare")) { TubeBead(kind: .spare) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+
+    private func key(_ words: Text, @ViewBuilder bead: () -> TubeBead) -> some View {
+        HStack(spacing: Spacing.xs) {
+            bead().frame(width: 34, height: 18)
+            words.plateFont(.note).foregroundStyle(.inkSecondary)
+        }
     }
 }
 

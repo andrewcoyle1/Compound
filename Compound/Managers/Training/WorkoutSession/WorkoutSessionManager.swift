@@ -144,7 +144,14 @@ class WorkoutSessionManager {
         let sessions = try await userWorkoutSessionSyncEngine.getDocumentsAsync { session in
             session.workoutTemplateId == templateId
         }
-        return sessions.sortedByKeyPath(keyPath: \.dateCreated, ascending: false).first
+        return Self.wholeOrAny(sessions.sortedByKeyPath(keyPath: \.dateCreated, ascending: false)).first
+    }
+
+    /// Without the ten-minute ones, whose first sets say little about the whole workout. Where there is
+    /// nothing else, their weights are still better than a blank.
+    private static func wholeOrAny(_ sessions: [WorkoutSessionModel]) -> [WorkoutSessionModel] {
+        let whole = sessions.filter { $0.isShort != true }
+        return whole.isEmpty ? sessions : whole
     }
 
     // MARK: - Write
@@ -266,7 +273,7 @@ class WorkoutSessionManager {
             .filter { inMesocycleId == nil || $0.mesocycleId == inMesocycleId }
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
 
-        return Array(cached.prefix(max(limit, 0)))
+        return Array(Self.wholeOrAny(cached).prefix(max(limit, 0)))
     }
 
     /// The last `limit` completed sessions that included a given exercise, whatever workout they
@@ -287,7 +294,7 @@ class WorkoutSessionManager {
             .filter { inMesocycleId == nil || $0.mesocycleId == inMesocycleId }
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
 
-        return Array(cached.prefix(max(limit, 0)))
+        return Array(Self.wholeOrAny(cached).prefix(max(limit, 0)))
     }
 }
 
@@ -462,9 +469,5 @@ extension CoreInteractor {
 
     func deleteComment(id: String) async throws {
         try await commentsManager.deleteComment(id: id)
-    }
-
-    func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws {
-        try await commentsManager.toggleCommentLike(id: id, userId: userId, isLiked: isLiked)
     }
 }

@@ -150,7 +150,7 @@ extension MethodInfo {
     static let checkInRules = MethodInfo(
         id: "check-in-rules",
         title: "Check-In Rules",
-        summary: "The weekly check-in cleans up the week before your targets are reviewed. Days you mark as incomplete, and days inside a logging break, are left out of your expenditure estimate's intake but still count as weigh-ins. A day you mark as a fast counts as a real, low intake. Any other day logged at under half your expenditure is read as partly logged and skipped, which is why a fast check-in only asks about those days. It asks for a weigh-in if you have none from the last three days.",
+        summary: "The weekly check-in cleans up the week before your targets are reviewed. Days you mark as incomplete, and days inside a logging break, are left out of your expenditure estimate's intake but still count as weigh-ins. A day you mark as a fast counts as a real, low intake. Any other day logged at under half your expenditure is read as partly logged and skipped, which is why a fast check-in asks about those days, and about yesterday when it looks short. It asks for a weigh-in if you have none from the last three days.",
         formula: """
         incomplete or in a break → intake not read; weigh-in still used
         fast → intake read as logged (0 kcal if nothing logged)

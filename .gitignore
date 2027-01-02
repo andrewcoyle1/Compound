@@ -66,3 +66,6 @@ docs/codebase-map.md
 
 # Python
 __pycache__/
+
+# Photos of meals and their weighed figures, for functions/scripts/food-ai-accuracy.js. They are personal.
+/weighed-meals/

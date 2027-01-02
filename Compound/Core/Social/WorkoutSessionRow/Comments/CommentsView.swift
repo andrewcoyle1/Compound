@@ -157,20 +157,13 @@ private struct CommentBubble: View {
     }
 
     private func bubble(isOwn: Bool) -> some View {
-        let likes = comment.likedByUserIds.count
-        return VStack(alignment: .leading, spacing: Spacing.xxs) {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
             if !isOwn {
                 Text(verbatim: "\(comment.authorName ?? String(localized: "Unknown")), \(CircleWords.ago(comment.dateCreated))")
                     .plateFont(.note)
                     .foregroundStyle(.inkSecondary)
             }
             Text(presenter.attributedText(for: comment)).plateFont(.body)
-            if likes > 0 {
-                Label { Text(verbatim: likes.formatted()) } icon: { Image(systemName: Symbol.cheerOn) }
-                    .plateFont(.noteStrong)
-                    .foregroundStyle(isOwn ? Color.onAccent : .inkSecondary)
-                    .accessibilityLabel(likes == 1 ? String(localized: "1 like") : String(localized: "\(likes) likes"))
-            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(isOwn ? Color.onAccent : .inkPrimary)
@@ -195,9 +188,6 @@ private struct CommentBubble: View {
 
     @ViewBuilder
     private func menu(isOwn: Bool) -> some View {
-        Button(presenter.isLikedByReader(comment) ? "Unlike comment" : "Like comment", systemImage: Symbol.cheer) {
-            presenter.onLikePressed(comment)
-        }
         Button("Reply", systemImage: Symbol.reply) { presenter.onReplyPressed(comment) }
         if isOwn {
             Button("Take It Back", systemImage: Symbol.undo, role: .destructive) { presenter.onDeletePressed(comment) }

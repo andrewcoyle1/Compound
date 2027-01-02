@@ -56,7 +56,7 @@ struct PlanBreakView: View {
             ProgressNote(
                 symbol: Symbol.streak,
                 title: String(localized: "Your run of weeks"),
-                detail: String(localized: "A week with nothing in it doesn't end a run. A short one does."),
+                detail: String(localized: "A week with nothing in it doesn't end a run. A short one does, once no spare is left."),
                 method: .weeklySessionGoal
             )
         }

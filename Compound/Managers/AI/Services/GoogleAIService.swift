@@ -42,9 +42,26 @@ struct GoogleAIService: AIService {
         return json
     }
 
-    func analyzeFood(imageData: Data) async throws -> String {
-        let payload: [String: Any] = ["imageBase64": imageData.base64EncodedString()]
-        let result = try await functions.httpsCallable("foodAnalyze").call(payload)
+    func analyzeFood(imageData: Data, note: String?) async throws -> String {
+        try await foods("foodAnalyze", ["imageBase64": imageData.base64EncodedString(), "note": note])
+    }
+
+    func describeMeal(text: String) async throws -> String {
+        try await foods("mealDescribe", ["description": text])
+    }
+
+    /// The foods come back named in the app's language, and none is put in the library: the meal logger does
+    /// that for the ones that are logged.
+    private func foods(_ function: String, _ input: [String: String?]) async throws -> String {
+        var payload: [String: Any] = input.compactMapValues { $0 }
+        payload["savesFoods"] = false
+        payload["language"] = Bundle.main.preferredLocalizations.first.flatMap { Locale(identifier: $0).language.languageCode?.identifier }
+        let result: HTTPSCallableResult
+        do {
+            result = try await functions.httpsCallable(function).call(payload)
+        } catch {
+            throw Self.requestError(error) ?? error
+        }
         guard let dict = result.data as? [String: Any],
               let json = dict["result"] as? String else {
             throw GoogleAIError.invalidResponse
@@ -52,14 +69,16 @@ struct GoogleAIService: AIService {
         return json
     }
 
-    func describeMeal(text: String) async throws -> String {
-        let payload: [String: Any] = ["description": text]
-        let result = try await functions.httpsCallable("mealDescribe").call(payload)
-        guard let dict = result.data as? [String: Any],
-              let json = dict["result"] as? String else {
-            throw GoogleAIError.invalidResponse
+    /// The function's refusals carry a `reason` in their details (`countAiCall` in `functions/index.js`).
+    static func requestError(_ error: Error) -> AIRequestError? {
+        let error = error as NSError
+        guard error.domain == FunctionsErrorDomain else { return nil }
+        let reason = (error.userInfo[FunctionsErrorDetailsKey] as? [String: Any])?["reason"] as? String
+        switch FunctionsErrorCode(rawValue: error.code) {
+        case .resourceExhausted: return reason == "burst" ? .tooManyAtOnce : .dailyLimit
+        case .deadlineExceeded: return .tookTooLong
+        default: return nil
         }
-        return json
     }
 
     enum GoogleAIError: LocalizedError {

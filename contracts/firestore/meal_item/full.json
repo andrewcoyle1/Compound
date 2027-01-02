@@ -1,6 +1,7 @@
 {
   "amount": 1.5,
   "displayName": "Overnight Oats",
+  "isEstimate": true,
   "itemId": "meal_item_contract_full",
   "nutrients": {
     "added_sugars": 15.5,

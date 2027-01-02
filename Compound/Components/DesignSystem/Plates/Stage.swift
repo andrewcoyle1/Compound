@@ -53,7 +53,9 @@ struct StageScreen<Top: View, Under: View>: View {
                 HStack(alignment: .top, spacing: Spacing.xl) {
                     top
                         .frame(maxWidth: StageMetrics.maxWidth)
-                        .background(Color.surface, in: .rect(cornerRadius: StageMetrics.radius, style: .continuous))
+                        .background(Color.surface)
+                        // A picture that runs off the edge ends there, and not over what is beside the stage.
+                        .clipShape(.rect(cornerRadius: StageMetrics.radius, style: .continuous))
                     VStack(spacing: PlateMetrics.gap) { under }
                         .frame(maxWidth: .infinity)
                 }

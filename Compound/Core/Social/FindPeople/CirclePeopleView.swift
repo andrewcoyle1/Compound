@@ -50,10 +50,10 @@ struct CirclePeopleView: View {
                         .accessibilityLabel(spoken(member))
                 }
             }
-            if friends.count > 1 {
+            if presenter.peopleWhoFollowBack > 1 {
                 ChoiceRow(
                     title: String(localized: "On your bar: \(presenter.peopleOnBar) people"),
-                    detail: barDetail(friends.count),
+                    detail: barDetail,
                     symbol: Symbol.friends,
                     isPicked: false,
                     action: presenter.onChooseBarPressed
@@ -68,9 +68,9 @@ struct CirclePeopleView: View {
         .modifier(CheerAllFoot(presenter: presenter, isShown: side == .today))
     }
 
-    private func barDetail(_ count: Int) -> String {
+    private var barDetail: String {
         if presenter.hasChosenBar { return String(localized: "The ones you chose.") }
-        if presenter.peopleOnBar >= count { return String(localized: "Everyone. Choose who.") }
+        if presenter.peopleOnBar >= presenter.peopleWhoFollowBack { return String(localized: "Everyone who follows you back. Choose who.") }
         return String(localized: "You and the ones who trained last. Choose who.")
     }
 

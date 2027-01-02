@@ -242,7 +242,8 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `BodyMeasurementsManager` | Body measurements and scale weight |
 | `StepsManager` | Daily step history |
 | `GoalManager` | The weight goal. Each goal is its own document in `users/{uid}/goals` (`goal_id`), and the user's `currentGoalId` names the running one; documents from before goal ids sit under the user id. The rules freeze where a goal started (`starting_weight_kg`, `created_at`), so editing changes only objective, target and rate, and a fresh start is a new goal with the old one marked abandoned (`WeightGoalChoices`) |
-| `WeeklyStreak` (`Core/Social/CircleGoals`) | The one streak: consecutive weeks meeting the weekly session goal (`CircleWeek.goal`). Stamped on sessions as `week_streak_count`, and copied to `users/{uid}/private/settings` (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) for the streak reminder. SwiftfulGamification (+Firebase) is still linked in the project but nothing imports it; remove it from the project when convenient |
+| `WeeklyStreak` (`Core/Social/CircleGoals`) | The one streak: consecutive weeks meeting the weekly session goal (`CircleWeek.goal`). Every fourth met week earns a spare week, two at most, which fills a week that came up short; `maths/src/weeklyStreak.ts` is the reference, and spares are counted, never stored. Stamped on sessions as `week_streak_count`, and copied to `users/{uid}/private/settings` (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) for the streak reminder. SwiftfulGamification (+Firebase) is still linked in the project but nothing imports it; remove it from the project when convenient |
+| `TrainingHabit` (`Managers/Training/Habit`) | The days and the moment someone picked to train at, in private settings; picking days sets the weekly goal. `TrainingHabitAgenda` works out what waits today and when to remind. Ten-minute workouts (`is_short`) count toward the week and never toward weights or usual figures. Spec: `docs/specs/swiftui/training-habit.md` |
 | `CoachManager` | The AI coach (see Backend and `docs/specs/ai-coach.md`): streams answers from `coachChat`, reads the saved chats in `users/{uid}/coach_chats` (the function writes them; the app only reads and deletes), and holds consent in private settings (`coach_consent`, written `false` on withdrawal because saves merge). The coach screen checks premium, then consent, itself, so every way in behaves the same. A screen offers it by adopting `AskCoachRouter` and passing a `CoachContext`, from `AskCoachToolbarItem` or inside a `CoachEntry`, which show only to someone who consented and hasn't switched it off (`coach_enabled`). **Hidden for everyone since 31 Dec 2026 (owner)** by `CoachAccess.isReleased`. There is one chat a day: `CoachConversation` holds the screen's rules, and `CoachDrawing` reads what the coach draws |
 | `HealthKitManager` / `HKWorkoutManager` | HealthKit read/write |
 | `LiveActivityManager` | Dynamic Island / Lock Screen workout tracking |
@@ -434,6 +435,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD, or 1.96 for one picked out of many. Weight and expenditure by their own SD; `liftChange`, `repsChange`, `tapeChange` and `stepsChange` by a published error or the log's own scatter. Body fat, shoulders and bust get no verdict. Show the change that was judged | `docs/specs/adaptive-expenditure.md`, `docs/research/real-change.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
+| 70.3 plan | `trainingPlan`: every week to the race from the person's answers, by fixed rules. No screen uses it yet | `docs/specs/training-plan.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
 | Volume | `hardSets` (RPE ≥ 6, drops 0.5, secondaries 0.5), one 10–20 band with four tiers | `docs/specs/training-volume.md` |
 
@@ -555,6 +557,13 @@ so a connection belongs to the Compound account, not the device: signing out kee
 **Food calls** (`functions/food-ai.js`). `foodAnalyze`, `mealDescribe` and `nutritionLabelAnalyze` each pass an output
 schema: without one Gemini answers JSON of any shape, and genkit 1.45 broke all meal estimates that way (1 Jan 2027).
 After changing a prompt or a schema, run `node scripts/food-ai-eval.js` as for the coach below.
+- **How accurate they are** is measured by `node scripts/food-ai-accuracy.js`, against meals that were weighed
+  (`meals`, from the gitignored `weighed-meals/`) or the public Nutrition5k dishes (`nutrition5k`). Run it before
+  and after changing the prompt or the model.
+- The SwiftUI app sends `savesFoods: false`, so the server makes no foods: the app gives a guess the figures of the user's own
+  food of that name, and saves a new food only once its meal is logged (`newFoods`). Older apps send nothing and still get
+  one made for every guess.
+- An AI's foods are checked in `EstimateCheck`, off the plate until they are added, and carry `isEstimate` on the logged item until the user puts them right.
 
 **Live check** (`functions/scripts/live-check.js`). Calls every function for real on `compound-development`, with its own
 temporary accounts and App Check debug token, and removes them. Run it on the owner's Mac mini, which has the credentials:
@@ -609,7 +618,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
-- `onUserDeleted` first writes `erasures/{uid}`, a server-only list of accounts whose records outside Firestore must go.
+- `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
+  works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel
+  token that expires every year, are in `docs/erasing-deleted-accounts.md`.
 - A workout's notes are in `users/{uid}/workout_notes/{session_id}`, which only its author reads: whoever may see a workout
   downloads all of it. `PrivateNotesSessionService` parts them on a save and joins them on a read, so the rest of the
   app sees whole workouts, and `withNotes` in `functions/coach.js` does the same for the coach.

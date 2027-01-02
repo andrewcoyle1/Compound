@@ -95,10 +95,10 @@ struct WorkoutLog {
         }
     }
 
-    /// The same workout's earlier times, an easy round's beside easy rounds only.
+    /// The same workout's earlier times, an easy round's beside easy rounds only, and never ten minutes of it.
     func past(of templateId: String?, isEasy: Bool, before date: Date) -> [WorkoutSessionModel] {
         guard let templateId else { return [] }
-        return sessions.filter { $0.workoutTemplateId == templateId && ($0.isDeload ?? false) == isEasy && $0.dateCreated < date }
+        return sessions.filter { $0.workoutTemplateId == templateId && $0.isShort != true && ($0.isDeload ?? false) == isEasy && $0.dateCreated < date }
     }
 
     func usual(of templateId: String?, isEasy: Bool, before date: Date, _ measure: LoadMeasure) -> Double? {

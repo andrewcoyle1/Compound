@@ -30,6 +30,7 @@ struct WeekStoryTests {
         var adherenceNote: AdherenceNote?
         var openLoggingBreak: LoggingBreak?
         var annotations: [String: NutritionDayAnnotation] = [:]
+        var foodDays: FoodDays { FoodDays(meals: userMeals, annotations: Array(annotations.values)) { _ in 2_600 } }
         /// Set to make the next write fail, which the story must not walk past.
         var saveError: Error?
         var completeError: Error?
@@ -128,11 +129,15 @@ struct WeekStoryTests {
         return interactor
     }
 
-    private func start(_ interactor: Interactor, router: Router? = nil, past: Bool = false) -> WeekStoryPresenter {
+    private func start(
+        _ interactor: Interactor, router: Router? = nil, past: Bool = false, defaults: UserDefaults? = nil
+    ) -> WeekStoryPresenter {
         let now = now
         // Looking back goes by calendar week, which the fixture's seven days only fill when the week starts with them.
         let calendar = past ? WeekStory.finishedDays(before: now, calendar: calendar).calendar : calendar
-        let presenter = WeekStoryPresenter(interactor: interactor, router: router ?? Router(), calendar: calendar, now: { now })
+        let presenter = WeekStoryPresenter(
+            interactor: interactor, router: router ?? Router(), calendar: calendar, now: { now }, defaults: defaults ?? .standard
+        )
         presenter.onViewAppear(delegate: WeekStoryDelegate(week: past ? .past(date: day(28)) : .checkIn(weekStart: weekStart)))
         return presenter
     }
@@ -221,6 +226,33 @@ struct WeekStoryTests {
         interactor.nutritionStrategySettings.fastCheckIn = true
         #expect(start(interactor).incompleteQuestionDays.map(\.dayKey) == [day(26).dayKey])
         interactor.nutritionStrategySettings.partialLoggingEnabled = false
+        #expect(start(interactor).incompleteQuestionDays.isEmpty)
+    }
+
+    @Test("Test Yesterday Is Asked About When It Looks Short, And No Day Twice")
+    func testShortYesterday() async throws {
+        let defaults = UserDefaults(suiteName: "week-story-\(UUID().uuidString)") ?? .standard
+        let interactor = makeInteractor()
+        interactor.nutritionStrategySettings.fastCheckIn = true
+        // Over half of what is burned, and under 60% of what they log.
+        interactor.userMeals = (10...27).map { meal($0) } + [meal(28, calories: 1_350)]
+        let presenter = start(interactor, defaults: defaults)
+        #expect(presenter.incompleteQuestionDays.map(\.dayKey) == [day(28).dayKey])
+
+        // Finished without marking it, so Today doesn't ask either.
+        presenter.onFinishPressed()
+        #expect(await TestManagers.eventually { presenter.isCompleted })
+        #expect(ShortDayAnswers(defaults: defaults, userId: "me").isAnswered(day(28).dayKey))
+        #expect(start(interactor, defaults: defaults).incompleteQuestionDays.isEmpty)
+    }
+
+    @Test("Test A Day Already Said To Be Everything Isn't Asked About Again")
+    func testAnsweredDay() {
+        let interactor = makeInteractor()
+        interactor.nutritionStrategySettings.fastCheckIn = true
+        interactor.userMeals[3] = meal(26, calories: 900)
+        #expect(start(interactor).incompleteQuestionDays.count == 1)
+        interactor.annotations[day(26).dayKey] = NutritionDayAnnotation(dayKey: day(26).dayKey, authorId: "me", isFastingDay: true)
         #expect(start(interactor).incompleteQuestionDays.isEmpty)
     }
 
@@ -351,6 +383,22 @@ struct WeekStoryTests {
 
         interactor.targetProposal = proposal
         #expect(presenter.target == .change(proposal))
+    }
+
+    /// The check-in was put off to Wednesday and took a new target, and the next one is on time.
+    @Test("A target under a week old isn't said to fit", arguments: [(daysAgo: 5, isNew: true), (daysAgo: 7, isNew: false)])
+    func testNewTarget(daysAgo: Int, isNew: Bool) {
+        let interactor = makeInteractor()
+        interactor.currentDietPlan = DietPlan(
+            planId: "me", userId: "me", createdAt: now.addingTimeInterval(Double(-daysAgo) * 86_400), tdeeEstimate: 2_700,
+            preferredDiet: "balanced", calorieFloor: "standard", trainingType: "moderate", calorieDistribution: "even",
+            proteinIntake: "moderate", days: targets
+        )
+        let presenter = start(interactor)
+        #expect(presenter.target == .same)
+        #expect(presenter.sameText == (isNew
+            ? "Your target is less than a week old, so it stays for now."
+            : "Your target still fits what you burn. Nothing needs to change."))
     }
 
     @Test("Test Why The Target Moves")

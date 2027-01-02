@@ -8,6 +8,8 @@
 @MainActor
 protocol TodaysWorkoutCardRouter: GlobalRouter {
     func showWorkoutTrackerView()
+    func showShorterView(presenter: TodaysWorkoutCardPresenter, onPutOff: @escaping () -> Void)
+    func dismissLastScreen()
     func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate)
     func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate)
 }

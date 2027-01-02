@@ -333,13 +333,17 @@ floor 4 sets (6 from age 60); suggestions rounded to whole sets`,
   },
   'habits.weeklyGoal': {
     title: 'weeklyGoalMethodTitle',
-    summary: 'weeklyGoalMethodSummary',
+    summary: 'weeklyGoalSparesMethodSummary',
     formula: `week met = sessions in the week ≥ goal
-streak = consecutive met weeks, this week included once met
+streak = met weeks since the last short week with no spare,
+         this week included once met
+short week = 1 to goal − 1 sessions; a week with none is passed over
+spare weeks: +1 at every 4th met week in a row, 2 at most
+a short week, once over, uses 1 spare and keeps the streak
 default goal 3; range 1–7`,
-    limitations: 'weeklyGoalMethodLimitations',
-    ownChoices: 'weeklyGoalMethodOwnChoices',
-    citations: [citations.bull2020, citations.currier2026, citations.lally2010],
+    limitations: 'weeklyGoalSparesMethodLimitations',
+    ownChoices: 'weeklyGoalSparesMethodOwnChoices',
+    citations: [citations.bull2020, citations.currier2026, citations.lally2010, citations.sharif2021],
   },
   'habits.stepGoal': {
     title: 'stepGoalMethodTitle',

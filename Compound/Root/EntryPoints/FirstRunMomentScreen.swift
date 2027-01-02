@@ -23,6 +23,10 @@ enum FirstRunMoment: String, CaseIterable {
     case signIn = "STARTSCREEN_FIRST_SIGN_IN"
     case keep = "STARTSCREEN_FIRST_KEEP"
     case trainingOnly = "STARTSCREEN_FIRST_TRAINING_ONLY"
+    // The morning after a day of food that looks short
+    case shortDay = "STARTSCREEN_SHORT_DAY"
+    case shortDaySheet = "STARTSCREEN_SHORT_DAY_MISSING"
+    case shortDayAdded = "STARTSCREEN_SHORT_DAY_ADDED"
 }
 
 struct FirstRunMomentScreen: View {
@@ -45,6 +49,8 @@ struct FirstRunMomentScreen: View {
                 workoutStage: { builder.todaysWorkoutStage(router: router, delegate: $0) },
                 weekCard: { _ in EmptyView() }
             )
+        case .shortDay, .shortDaySheet, .shortDayAdded:
+            shortDay(sample, router: coreRouter)
         case .about, .aboutHeight, .number:
             AboutYouView(presenter: aboutYou(sample, router: coreRouter))
         case .notice:
@@ -55,6 +61,23 @@ struct FirstRunMomentScreen: View {
             builder.authView(router: router, delegate: AuthDelegate(isWelcome: true))
         case .keep:
             builder.authView(router: router)
+        }
+    }
+
+    private func shortDay(_ sample: FirstRunSample, router coreRouter: CoreRouter) -> some View {
+        let presenter = TodayPresenter(interactor: sample, router: coreRouter, defaults: sample.defaults)
+        return TodayView(
+            presenter: presenter,
+            delegate: TodayDelegate(opensOn: { $0 == .weighIn }),
+            workoutStage: { builder.todaysWorkoutStage(router: router, delegate: $0) },
+            weekCard: { _ in EmptyView() }
+        )
+        .task {
+            // After the cover this stands in has arrived.
+            try? await Task.sleep(for: .milliseconds(700))
+            guard let reading = presenter.shortDay else { return }
+            if moment == .shortDaySheet { presenter.onShortDayMissedPressed(reading) }
+            if moment == .shortDayAdded { await presenter.onAddUsualMealPressed(reading) }
         }
     }
 
@@ -90,7 +113,8 @@ struct FirstRunSample {
         return defaults
     }
 
-    private var isSetUp: Bool { moment == .half || moment == .loaded || moment == .number }
+    private var isShortDay: Bool { moment == .shortDay || moment == .shortDaySheet || moment == .shortDayAdded }
+    private var isSetUp: Bool { moment == .half || moment == .loaded || moment == .number || isShortDay }
 
     var userId: String? { author }
 
@@ -116,7 +140,15 @@ struct FirstRunSample {
 
     var activeMesocycle: Mesocycle? { moment == .loaded ? base.activeMesocycle : nil }
     var activeMesocycleRun: MesocycleSchedule.Run? { moment == .loaded ? base.activeMesocycleRun : nil }
-    var currentDietPlan: DietPlan? { moment == .loaded ? base.currentDietPlan : nil }
+    var currentDietPlan: DietPlan? {
+        guard moment == .loaded else { return nil }
+        let target = DailyMacroTarget(calories: 2_350, proteinGrams: 160, carbGrams: 250, fatGrams: 78)
+        return DietPlan(
+            planId: author, userId: author, createdAt: Date(), tdeeEstimate: 2_750, preferredDiet: PreferredDiet.balanced.rawValue,
+            calorieFloor: CalorieFloor.standard.rawValue, trainingType: "", calorieDistribution: CalorieDistribution.even.rawValue,
+            proteinIntake: ProteinIntake.moderate.rawValue, days: Array(repeating: target, count: 7)
+        )
+    }
 }
 
 extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor, HealthNoticeInteractor, GymPickInteractor, DataPermissionInteractor {
@@ -149,10 +181,13 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     var workoutSessions: [WorkoutSessionModel] { [] }
     var activeSession: WorkoutSessionModel? { nil }
     var draftMeal: MealLogModel? { nil }
-    var bodyMeasurements: [BodyMeasurementEntry] { [] }
+    var bodyMeasurements: [BodyMeasurementEntry] {
+        guard isShortDay else { return [] }
+        return [BodyMeasurementEntry(authorId: author, weightKg: 82.6, date: Date().addingTimeInterval(-2 * 86_400))]
+    }
     var checkInState: CheckInState { .notDue }
     var openLoggingBreak: LoggingBreak? { nil }
-    var userMeals: [MealLogModel] { [] }
+    var userMeals: [MealLogModel] { isShortDay ? shortDayMeals : [] }
     var stepsHistory: [StepsModel] { [] }
     var analyticsSettings: AnalyticsSettings { base.analyticsSettings }
     var stravaIsConnected: Bool { false }
@@ -161,17 +196,49 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     var privateUserSettings: PrivateUserSettings { PrivateUserSettings() }
     var weeklyStreak: WeeklyStreak { base.weeklyStreak }
 
+    // MARK: - A day of food that looks short
+
+    var nutritionStrategySettings: NutritionStrategySettings { NutritionStrategySettings(authorId: author) }
+    var foodDays: FoodDays { FoodDays(meals: userMeals) { _ in 2_600 } }
+    func saveNutritionDayAnnotations(_ annotations: [NutritionDayAnnotation]) async throws { }
+    func saveMeal(_ meal: MealLogModel) async throws { }
+    func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws { }
+
+    /// Three weeks of whole days, and a yesterday without its dinner.
+    private var shortDayMeals: [MealLogModel] {
+        let calendar = Calendar.current
+        return (1...21).flatMap { back -> [MealLogModel] in
+            guard let day = calendar.date(byAdding: .day, value: -back, to: calendar.startOfDay(for: Date())) else { return [] }
+            let meals: [(hour: Int, foods: [(String, Double)])] = [
+                (8, [("Oatmeal", 480), ("Banana", 105)]), (13, [("Turkey Sandwich", 615), ("Greek Yogurt", 500)]),
+                (19, [("Chicken Breast", 330), ("White Rice", 380), ("Broccoli", 70)])
+            ]
+            return meals.filter { back > 1 || $0.hour < 17 }.map { meal in
+                MealLogModel(
+                    mealId: "\(back)-\(meal.hour)", authorId: author, dayKey: day.dayKey,
+                    date: calendar.date(bySettingHour: meal.hour, minute: 0, second: 0, of: day) ?? day,
+                    items: meal.foods.map { name, kcal in
+                        MealItemModel(
+                            itemId: name, sourceType: .ingredient, sourceId: name, displayName: name, amount: 1, unit: "serving",
+                            nutrients: [.calories: kcal]
+                        )
+                    }
+                )
+            }
+        }
+    }
+
     func startBlankWorkout() async throws { }
     func deleteActiveSession() throws { }
     func deleteDraftMeal() throws { }
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
         DailyMacroTarget(calories: 0, proteinGrams: 0, carbGrams: 0, fatGrams: 0)
     }
-    func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget? {
-        moment == .loaded ? DailyMacroTarget(calories: 2_350, proteinGrams: 160, carbGrams: 250, fatGrams: 78) : nil
-    }
     func markCheckInSkipped(weekStart: Date) async throws { }
     func endLoggingBreak() async throws { }
+    func moveTrainingToTomorrow() async { }
+    func weekNote(now: Date) -> WeekNote? { nil }
+    func markWeekNoteTold(_ note: WeekNote) { }
     func syncStepsFromHealthKit(fromScratch: Bool) async { }
     func canRequestHealthDataAuthorisation() -> Bool { false }
     func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws { }

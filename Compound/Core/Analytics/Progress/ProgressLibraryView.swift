@@ -23,9 +23,9 @@ struct ProgressLibraryView: View {
             }
         }
         .reducedMotionAnimation(.plate, value: presenter.range)
-        .reducedMotionAnimation(.plate, value: presenter.showsEveryLift)
+        .reducedMotionAnimation(.plate, value: presenter.opened)
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $presenter.search, prompt: Text("A lift, a measurement, a food figure"))
+        .searchable(text: $presenter.search, prompt: Text("Lifts, measurements, food"))
         .searchToolbarBehavior(.minimize)
         .toolbar {
             DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
@@ -46,7 +46,7 @@ struct ProgressLibraryView: View {
             let others = library.findings.dropFirst()
             if !others.isEmpty {
                 let plates = ForEach(others) { finding in
-                    SmallFinding(finding: finding, figures: presenter.figures) { presenter.onFindingPressed(finding) }
+                    SmallFinding(finding: finding, figures: presenter.figures, isAlone: others.count == 1) { presenter.onFindingPressed(finding) }
                 }
                 // One alone goes across.
                 if others.count == 1 { plates } else { PlateGrid { plates } }
@@ -83,7 +83,7 @@ struct ProgressLibraryView: View {
         if !section.isEmpty {
             PlateRows {
                 ForEach(presenter.rows(section)) { row($0) }
-                if presenter.moreLifts(section) > 0 { moreLifts(presenter.moreLifts(section)) }
+                if presenter.more(section) > 0 { more(section) }
                 if !section.stale.isEmpty {
                     Text("Not logged lately")
                         .plateFont(.noteStrong)
@@ -124,17 +124,24 @@ struct ProgressLibraryView: View {
         ProgressLibraryRow(row: row, figures: presenter.figures, isHidden: presenter.isHidden(row)) { presenter.onRowPressed(row) }
     }
 
-    private func moreLifts(_ count: Int) -> some View {
-        Button { presenter.onMoreLiftsPressed() } label: {
+    private func moreTitle(_ section: ProgressLibrary.Section) -> String {
+        let count = presenter.more(section)
+        if presenter.opened.contains(section.group) { return String(localized: "Show Fewer") }
+        return section.group == .training ? String(localized: "\(count) More Lifts") : String(localized: "\(count) More Measurements")
+    }
+
+    private func more(_ section: ProgressLibrary.Section) -> some View {
+        Button { presenter.onMorePressed(section.group) } label: {
             HStack {
-                Text(presenter.showsEveryLift ? "Show Fewer" : "\(count) More Lifts").plateFont(.detailStrong)
+                Text(verbatim: moreTitle(section)).plateFont(.detailStrong)
                 Spacer(minLength: Spacing.s)
                 Image(systemName: "chevron.down")
                     .plateFont(.noteStrong)
                     .foregroundStyle(.inkSecondary)
-                    .rotationEffect(.degrees(presenter.showsEveryLift ? 180 : 0))
+                    .rotationEffect(.degrees(presenter.opened.contains(section.group) ? 180 : 0))
                     .accessibilityHidden(true)
             }
+            .padding(.vertical, Spacing.s)
             .frame(minHeight: PlateMetrics.action)
             .contentShape(.rect)
         }

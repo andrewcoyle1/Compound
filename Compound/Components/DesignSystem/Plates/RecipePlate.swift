@@ -69,6 +69,30 @@ extension RecipePicture {
     }
 }
 
+// MARK: - A logged meal
+
+extension RecipePicture {
+    static let mostInAMeal = 5
+
+    /// The meal's foods on a plate, the heaviest first, or its one dish. A food that fits no drawing is left out.
+    init(meal: MealLogModel) {
+        let foods = meal.items.enumerated().sorted { first, second in
+            let weight = { (item: MealItemModel) in item.resolvedGrams ?? item.resolvedMilliliters ?? 0 }
+            return (-weight(first.element), first.offset) < (-weight(second.element), second.offset)
+        }
+        var pictures: [FoodPicture] = []
+        for food in foods where !Self.isCookingLiquid(food.element.displayName) {
+            guard let picture = FoodPicture(named: food.element.displayName), picture != .plate else { continue }
+            if !pictures.contains(picture) { pictures.append(picture) }
+        }
+        if pictures.count == 1, pictures[0].isDish {
+            self = .dish(pictures[0])
+        } else {
+            self = .plate(Array(pictures.prefix(Self.mostInAMeal)))
+        }
+    }
+}
+
 extension RecipeTemplateModel {
     var shownPicture: RecipePicture {
         RecipePicture(name: name, ingredients: ingredients, picked: picture.flatMap(FoodPicture.init(rawValue:)))
@@ -92,12 +116,14 @@ struct RecipeArt: View {
 
     let picture: RecipePicture
     var size: CGFloat = listSize
+    /// The foods drop onto their plate one after another when it is put up.
+    var isServed = false
 
     var body: some View {
         Group {
             switch picture {
             case .dish(let dish): Image(dish.assetName).resizable().scaledToFit()
-            case .plate(let foods): RecipePlate(foods: foods, size: size)
+            case .plate(let foods): RecipePlate(foods: foods, size: size, isServed: isServed)
             }
         }
         .frame(width: size, height: size)
@@ -109,15 +135,18 @@ struct RecipeArt: View {
 private struct RecipePlate: View {
     let foods: [FoodPicture]
     let size: CGFloat
+    let isServed: Bool
 
     var body: some View {
         ZStack {
             Image("FoodArt/recipePlate").resizable().scaledToFit()
-            ForEach(Array(zip(foods, places)), id: \.0) { food, place in
+            ForEach(Array(zip(foods, places).enumerated()), id: \.element.0) { index, spot in
+                let (food, place) = spot
                 Image(food.assetName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: size * place.size, height: size * place.size)
+                    .drops(index, when: isServed)
                     .position(x: size * place.center.x, y: size * place.center.y)
                     .transition(.opacity)
             }
@@ -134,18 +163,36 @@ private struct RecipePlate: View {
         switch foods.count {
         case 0, 1: [Place(center: UnitPoint(x: 0.5, y: 0.49), size: 0.62)]
         case 2: [Place(center: UnitPoint(x: 0.35, y: 0.42), size: 0.47), Place(center: UnitPoint(x: 0.65, y: 0.57), size: 0.44)]
-        default:
+        case 3:
             [
                 Place(center: UnitPoint(x: 0.5, y: 0.31), size: 0.44),
                 Place(center: UnitPoint(x: 0.31, y: 0.62), size: 0.4),
                 Place(center: UnitPoint(x: 0.68, y: 0.62), size: 0.4)
+            ]
+        case 4:
+            [
+                Place(center: UnitPoint(x: 0.35, y: 0.34), size: 0.39),
+                Place(center: UnitPoint(x: 0.66, y: 0.34), size: 0.37),
+                Place(center: UnitPoint(x: 0.33, y: 0.64), size: 0.36),
+                Place(center: UnitPoint(x: 0.66, y: 0.65), size: 0.36)
+            ]
+        default:
+            [
+                Place(center: UnitPoint(x: 0.35, y: 0.28), size: 0.36),
+                Place(center: UnitPoint(x: 0.66, y: 0.3), size: 0.33),
+                Place(center: UnitPoint(x: 0.22, y: 0.56), size: 0.31),
+                Place(center: UnitPoint(x: 0.47, y: 0.7), size: 0.35),
+                Place(center: UnitPoint(x: 0.72, y: 0.59), size: 0.29)
             ]
         }
     }
 }
 
 #Preview {
-    let pictures: [RecipePicture] = [.plate([.chicken, .rice, .broccoli]), .plate([.eggs, .cheese]), .plate([.potato]), .plate([]), .dish(.pancakes)]
+    let pictures: [RecipePicture] = [
+        .plate([.chicken, .rice, .broccoli]), .plate([.chicken, .rice, .broccoli, .carrot]), .plate([.steak, .bread, .lentils, .potato, .cheese]),
+        .plate([.eggs, .cheese]), .plate([.potato]), .plate([]), .dish(.pancakes)
+    ]
     VStack(spacing: Spacing.xl) {
         ForEach(Array(pictures.enumerated()), id: \.offset) { _, picture in
             HStack(spacing: Spacing.xl) {

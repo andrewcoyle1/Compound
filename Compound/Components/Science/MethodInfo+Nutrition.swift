@@ -21,6 +21,7 @@ extension MethodInfo {
             proteinTarget,
             macroSplit,
             quickAdd,
+            shortFoodDay,
             monthAverage,
             calorieFloor,
             calorieCycling,
@@ -92,6 +93,24 @@ extension MethodInfo {
         limitations: "A guess stays a guess. Labels round their figures and fiber gives less than 4 kcal a gram, so macros and calories on the same label often differ a little. Drinks vary with their strength and their size.",
         ownChoices: "The four percentiles, the 90 days and needing at least five meals are Compound's choices. So is asking again about a meal more than twice as big as your biggest.",
         citations: [.fao2003, .medlinePlusAlcohol, .niaaaStandardDrink]
+    )
+
+    static let shortFoodDay = MethodInfo(
+        id: "short-food-day",
+        title: "Was That Everything?",
+        summary: "In the morning, Today asks about yesterday only when the log looks short: under 60% of what you usually log, or under 85% with a lunch or dinner missing that you log most days. Your usual is the middle of your last 14 full days, or that day's target when it is lower. A usual meal is the middle of your last 14 of that meal. Adding what you forgot keeps the day, and leaving it out takes the day away from your averages and from what you burn.",
+        formula: """
+        usual = median(last 14 full days, out of 28), 7 at least
+        line = min(usual, that day's target)
+        ask when eaten < 0.60 × line,
+              or eaten < 0.85 × line and a lunch or dinner is missing
+        missing = not logged, and logged on ≥ 70% of those days
+        usual meal = median(last 14), each figure on its own
+        2 yeses or 2 ignored in a row → no question for 14 days
+        """,
+        limitations: "It can't tell a forgotten meal from a skipped one, so it asks rather than guesses. A light day is not a wrong day. Lunch is what you logged from 11 AM to 4 PM and dinner from 5 PM to 10 PM, so a late dinner can look like a missing one. People also tend to log less than they eat on days that look whole.",
+        ownChoices: "The 60%, the 85%, the 70%, the 14, 28 and 7 days, the two weeks of quiet and the hours of each meal are Compound's own choices. They were picked on made-up histories to catch most forgotten dinners for a few questions a month. No study sets them.",
+        citations: [.lichtman1992]
     )
 
     static let monthAverage = MethodInfo(

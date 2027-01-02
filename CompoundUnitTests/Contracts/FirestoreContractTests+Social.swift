@@ -209,7 +209,7 @@ enum NotificationMirror {
 }
 
 /// `FirebaseCommentsService`: `addComment`'s dictionary, then the fields set later by name
-/// (`deleted_at` by `deleteComment`, `liked_by_user_ids` by `toggleCommentLike`, `hidden` by the
+/// (`deleted_at` by `deleteComment`, `liked_by_user_ids` by the older apps, `hidden` by the
 /// `onReportCreated` function). The read is `fetchComments`' parse, except that it keeps a
 /// deleted comment: the thread drops any document whose `deleted_at` is not nil, NSNull included,
 /// so `deleted_at` must never be written as null. `addComment` passes a nil optional

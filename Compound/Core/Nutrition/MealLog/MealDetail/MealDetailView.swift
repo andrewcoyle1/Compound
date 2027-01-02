@@ -147,6 +147,7 @@ struct MealDetailView<Scanner: View>: View {
             .id(open.id)
             if presenter.typing == nil {
                 NutrientLine(nutrients: edit.item.nutrients)
+                if edit.item.isEstimate == true { EstimateMark() }
                 if presenter.canFixFigures {
                     Button("Fix Its Figures", systemImage: Symbol.edit, action: presenter.onFixFiguresPressed)
                         .buttonStyle(PlateCanvasStyle())

@@ -14,6 +14,10 @@ import SwiftUI
 struct TodaysWorkoutCardPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, TodaysWorkoutCardInteractor {
+        var agenda: TrainingHabitAgenda?
+        func trainingAgenda(now: Date) -> TrainingHabitAgenda? { agenda }
+        private(set) var movedToTomorrow = 0
+        func moveTrainingToTomorrow() async { movedToTomorrow += 1 }
         var activeMesocycle: Mesocycle?
         var activeMesocycleRun: MesocycleSchedule.Run?
         var workoutSessions: [WorkoutSessionModel] = []
@@ -70,6 +74,8 @@ struct TodaysWorkoutCardPresenterTests {
     }
 
     private final class Router: TodaysWorkoutCardRouter {
+        func showShorterView(presenter: TodaysWorkoutCardPresenter, onPutOff: @escaping () -> Void) { shown.append("shorter") }
+        func dismissLastScreen() { shown.append("dismissLast") }
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
         private(set) var detailDelegates: [WorkoutTemplateDetailDelegate] = []
@@ -149,6 +155,7 @@ struct TodaysWorkoutCardPresenterTests {
         let session = try #require(screen.interactor.activeSession)
         #expect(session.exercises.map { $0.sets.map(\.id) } == [["s1", "s2"], ["s1", "s2"]])
         #expect(session.exercises.first?.sets.last?.weightKg == 100)
+        #expect(session.isShort == true)
     }
 
     @Test("Test The Whole Workout Keeps Its Sets")
@@ -188,6 +195,62 @@ struct TodaysWorkoutCardPresenterTests {
         screen.presenter.onStartPressed()
 
         #expect(await TestManagers.eventually { screen.interactor.startedTemplateIds == ["pull"] })
+    }
+
+    /// The day says when, the plan only what: a picked day waits for the next workout, rest or not.
+    @Test("Test A Picked Day Outranks The Plan's Rest")
+    func testAPickedDayOutranksTheRest() async {
+        let rest = WorkoutTemplateModel(id: "rest", authorId: "author-1", name: "Rest", exercises: [])
+        let pull = WorkoutTemplateModel(id: "pull", authorId: "author-1", name: "Pull", exercises: day.exercises)
+        let screen = makeScreen()
+        let mesocycle = Mesocycle(
+            id: "meso-1", authorId: "author-1", name: "Block", icon: "dumbbell", colour: "#FF0000",
+            numMicrocycles: 4, workoutTemplates: [day, rest, pull], dateCreated: Date(timeIntervalSince1970: 0)
+        )
+        screen.interactor.activeMesocycle = mesocycle
+        screen.interactor.activeMesocycleRun = MesocycleSchedule.Run(mesocycle: mesocycle, startedAt: Date(timeIntervalSince1970: 0))
+        let now = Date()
+        let yesterday = now.addingTimeInterval(-86_400)
+        let today = Calendar.current.startOfDay(for: now)
+        screen.interactor.workoutSessions = [
+            WorkoutSessionModel(authorId: "author-1", name: "Push", workoutTemplateId: "push", mesocycleId: "meso-1",
+                                dateCreated: yesterday, endedAt: yesterday, exercises: []),
+            // The plan logs its rest day itself.
+            WorkoutSessionModel(authorId: "author-1", name: "Rest", workoutTemplateId: "rest", mesocycleId: "meso-1",
+                                dateCreated: today, endedAt: today, exercises: [], isRestDay: true)
+        ]
+        #expect(screen.presenter.isTodayRestDay)
+
+        screen.interactor.agenda = TrainingHabitAgenda(
+            habit: TrainingHabit(days: Array(1...7), cue: "After work", minutes: 1_050), goal: 7, workouts: [yesterday], now: now
+        )
+
+        #expect(!screen.presenter.isTodayRestDay)
+        #expect(screen.presenter.todaysWorkoutTemplate?.name == "Pull")
+        #expect(screen.presenter.completedSession == nil)
+        #expect(screen.presenter.stageLines.first == "After work")
+        screen.presenter.onStartPressed()
+        #expect(await TestManagers.eventually { screen.interactor.startedTemplateIds == ["pull"] })
+        #expect(screen.interactor.startedMicrocycles == [1])
+    }
+
+    @Test("Test Shorter Offers Another Day, And Ten Minutes Where That Is Shorter")
+    func testShorter() async {
+        let screen = makeScreen()
+        await screen.presenter.loadTargets()
+        // One set is as short as it gets.
+        #expect(screen.presenter.shorterChoices.contains(.tomorrow))
+        #expect(!screen.presenter.shorterChoices.contains(.tenMinutes))
+        var putOff = 0
+        screen.presenter.onShorterPressed { putOff += 1 }
+        #expect(screen.router.shown == ["shorter"])
+        #expect(screen.presenter.shorterChoice == .tomorrow)
+
+        screen.presenter.onShorterConfirmed { putOff += 1 }
+
+        #expect(await TestManagers.eventually { putOff == 1 })
+        #expect(screen.interactor.movedToTomorrow == 1)
+        #expect(screen.interactor.startedTemplateIds.isEmpty)
     }
 
     @Test("Test Start Opens The Tracker Without The Preview")

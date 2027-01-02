@@ -32,6 +32,11 @@ extension GlobalRouter {
         router.dismissScreen()
     }
 
+    /// Dismiss the screen in front, for pages that share one presenter and so one router.
+    func dismissLastScreen() {
+        router.dismissLastScreen()
+    }
+
     /// Dismiss the closest .sheet or .fullScreenCover to this screen.
     func dismissEnvironment() {
         router.dismissEnvironment()

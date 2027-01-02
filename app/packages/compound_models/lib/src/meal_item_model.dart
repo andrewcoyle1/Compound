@@ -32,6 +32,9 @@ abstract final class MealItemModelKeys {
   /// `nutrients`.
   static const nutrients = 'nutrients';
 
+  /// `isEstimate`, from the SwiftUI app.
+  static const isEstimate = 'isEstimate';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     itemId,
@@ -43,6 +46,7 @@ abstract final class MealItemModelKeys {
     resolvedGrams,
     resolvedMilliliters,
     nutrients,
+    isEstimate,
   ];
 }
 
@@ -75,6 +79,9 @@ class const MealItemModel({
 
   /// The amount in millilitres, when known.
   final double? resolvedMilliliters,
+
+  /// Whether an AI judged it. Kept as stored: only the SwiftUI app reads it.
+  final bool? isEstimate,
 }) {
   /// Creates a [MealItemModel].
   this;
@@ -98,6 +105,7 @@ class const MealItemModel({
     nutrients: NutrientMap.fromFirestore(
       readMap(data[MealItemModelKeys.nutrients]),
     ),
+    isEstimate: data[MealItemModelKeys.isEstimate] as bool?,
   );
 
   /// The Firestore-shaped map Swift writes: a null field is left out.
@@ -111,5 +119,6 @@ class const MealItemModel({
     MealItemModelKeys.resolvedGrams: ?resolvedGrams,
     MealItemModelKeys.resolvedMilliliters: ?resolvedMilliliters,
     MealItemModelKeys.nutrients: nutrients.toFirestore(),
+    MealItemModelKeys.isEstimate: ?isEstimate,
   };
 }

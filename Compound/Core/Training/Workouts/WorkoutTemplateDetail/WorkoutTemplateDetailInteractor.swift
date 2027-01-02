@@ -59,4 +59,11 @@ extension WorkoutStartInteractor {
         // The workout has started either way; a failed cut leaves the planned weights, not no workout.
         try? updateActiveSession(session)
     }
+
+    /// Ten minutes of the workout that just started. A failed cut leaves the whole workout, not none.
+    func keepActiveSessionShort() {
+        guard var session = activeSession else { return }
+        session.keepShortSets()
+        try? updateActiveSession(session)
+    }
 }

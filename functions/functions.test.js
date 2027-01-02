@@ -429,6 +429,73 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.deepEqual(storage.files.sort(), ["exercises/e1", "ingredient_templates/food1", "recipe_templates/rec1"]);
     });
 
+    describe("eraseOutsideRecords", () => {
+        const calls = [];
+        let status;
+        const realFetch = globalThis.fetch;
+        const hosts = { "api.revenuecat.com": "revenuecat", "eu.mixpanel.com": "mixpanel", "analyticsadmin.googleapis.com": "analytics", "metadata.google.internal": "metadata" };
+        before(() => {
+            Object.assign(process.env, {
+                REVENUECAT_PROJECT_ID: "proj1", REVENUECAT_ERASE_KEY: "rc-key", MIXPANEL_PROJECT_TOKEN: "mp-project", MIXPANEL_ERASE_TOKEN: "mp-token", ANALYTICS_PROPERTY_ID: "123",
+            });
+            // The emulator reset in beforeEach still needs the real fetch.
+            globalThis.fetch = async (url, init = {}) => {
+                const service = hosts[new URL(url).hostname];
+                if (!service) return realFetch(url, init);
+                calls.push({ service, url: String(url), ...init });
+                return new Response(JSON.stringify({ access_token: "ga-token" }), { status: status[service] ?? 200 });
+            };
+        });
+        after(() => { globalThis.fetch = realFetch; });
+        beforeEach(() => { calls.length = 0; status = {}; });
+        const daysAgo = (days) => ({ requested_at: new Date(Date.now() - days * 24 * HOUR) });
+        const asked = (service) => calls.filter((call) => call.service === service);
+
+        test("asks all three to erase an account, as each one's API has it, and is then done with it", async () => {
+            await seed({ "erasures/u": daysAgo(2), "erasures/v": daysAgo(3) });
+            status.revenuecat = 404; // It never had them, which will do.
+            await run(fns.eraseOutsideRecords, {});
+            assert.deepEqual(asked("revenuecat").map(({ method, url, headers }) => [method, url, headers.Authorization]), ["v", "u"].map((uid) => [
+                "DELETE", `https://api.revenuecat.com/v2/projects/proj1/customers/${uid}`, "Bearer rc-key"]));
+            const [mixpanel] = asked("mixpanel");
+            assert.equal(asked("mixpanel").length, 1);
+            assert.deepEqual([mixpanel.method, mixpanel.url, mixpanel.headers.Authorization],
+                ["POST", "https://eu.mixpanel.com/api/app/data-deletions/v3.0?token=mp-project", "Bearer mp-token"]);
+            assert.deepEqual(JSON.parse(mixpanel.body), { distinct_ids: ["v", "u"], compliance_type: "GDPR" });
+            assert.deepEqual(asked("analytics").map(({ method, url, headers, body }) => [method, url, headers.Authorization, JSON.parse(body)]), ["v", "u"].map((userId) => [
+                "POST", "https://analyticsadmin.googleapis.com/v1alpha/properties/123:submitUserDeletion", "Bearer ga-token", { userId }]));
+            for (const uid of ["u", "v"]) assert.equal(await exists(`erasures/${uid}`), false);
+        });
+
+        test("leaves one deleted today for tomorrow, and never erases someone who still has a profile", async () => {
+            await seed({ "erasures/new": daysAgo(0.5), "erasures/back": daysAgo(2), "users/back": { user_id: "back" } });
+            await run(fns.eraseOutsideRecords, {});
+            assert.deepEqual(calls, []);
+            assert.equal(await exists("erasures/new"), true);
+            assert.equal(await exists("erasures/back"), false);
+        });
+
+        test("a refusal is reported, and only that service is asked again", async () => {
+            await seed({ "erasures/u": daysAgo(2) });
+            status.mixpanel = 401;
+            await assert.rejects(run(fns.eraseOutsideRecords, {}), /1 refused\. Mixpanel answered 401/);
+            assert.deepEqual((await read("erasures/u")).accepted.sort(), ["analytics", "revenuecat"]);
+            calls.length = 0;
+            status = {};
+            await run(fns.eraseOutsideRecords, {});
+            assert.deepEqual(calls.map((call) => call.service), ["mixpanel"]);
+            assert.equal(await exists("erasures/u"), false);
+        });
+
+        test("without a token for Google Analytics it is asked nothing, and the entry stays", async () => {
+            await seed({ "erasures/u": daysAgo(2) });
+            status.metadata = 500;
+            await assert.rejects(run(fns.eraseOutsideRecords, {}), /metadata server answered 500/);
+            assert.deepEqual(asked("analytics"), []);
+            assert.deepEqual((await read("erasures/u")).accepted.sort(), ["mixpanel", "revenuecat"]);
+        });
+    });
+
     describe("deleteUnusedGuests", () => {
         const old = new Date(Date.now() - 400 * 86_400_000).toUTCString();
         const recent = new Date().toUTCString();

@@ -15,6 +15,7 @@ import SwiftUI
 struct HabitsPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, HabitsInteractor {
+        var trainingHabit: TrainingHabit?
         var userId: String? = "me"
         var workoutSessions: [WorkoutSessionModel] = []
         var bodyMeasurements: [BodyMeasurementEntry] = []
@@ -50,6 +51,7 @@ struct HabitsPresenterTests {
     }
 
     private final class Router: HabitsRouter {
+        func showHabitSetUpView(delegate: HabitSetUpDelegate) { shown.append("setUp") }
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
         private(set) var mealDays: [String] = []
@@ -64,7 +66,7 @@ struct HabitsPresenterTests {
         func showHabitYearView(presenter: HabitsPresenter) { shown.append("year") }
         func showHabitLineView(presenter: HabitsPresenter) { shown.append("line") }
         func showAlert(error: Error) { alerts += 1 }
-        func dismissScreen() { shown.append("dismiss") }
+        func dismissLastScreen() { shown.append("dismiss") }
     }
 
     /// Weeks from Monday, in the zone the dates below are made in.
@@ -347,5 +349,43 @@ struct HabitsPresenterTests {
         await presenter.onShownChanged(.weighedIn, isShown: true)
         #expect(presenter.habits == [.weighedIn, .trained])
         #expect(!interactor.analyticsSettings.isWeightHidden)
+    }
+
+    /// Ten minutes counts as one, and a week a spare filled says so.
+    @Test("Test Short Workouts And Filled Weeks Show In The Weeks")
+    func testShortWorkoutsAndFilledWeeks() throws {
+        // Four weeks at 3, from November 23, then one workout in the week of December 21.
+        var sessions = [(23, 11), (24, 11), (25, 11), (30, 11), (1, 12), (2, 12), (7, 12), (8, 12), (9, 12), (14, 12), (15, 12), (16, 12), (22, 12)]
+            .map { session($0.0, month: $0.1) }
+        sessions[12].isShort = true
+        interactor.workoutSessions = sessions
+        let presenter = HabitsPresenter(interactor: interactor, router: router, now: Self.now, calendar: Self.calendar)
+        presenter.onHabitPicked(.trained)
+
+        let filled = try #require(presenter.weeks.dropLast().last)
+        #expect(filled.isFilled)
+        #expect(filled.shorts == 1)
+        #expect(filled.count == 1)
+        presenter.onWeekPressed(filled)
+        #expect(presenter.standing == "A spare week filled the gap")
+        #expect(presenter.spares.title == "No spare week yet")
+        #expect(presenter.spares.detail == "The next comes at 8 weeks.")
+    }
+
+    @Test("Test The Training Plan Is Offered Only After A Workout")
+    func testTheTrainingPlan() {
+        let presenter = HabitsPresenter(interactor: interactor, router: router, now: Self.now, calendar: Self.calendar)
+        #expect(!presenter.offersTrainingPlan)
+        interactor.workoutSessions = [session(29)]
+        presenter.reload()
+        #expect(presenter.offersTrainingPlan)
+
+        interactor.trainingHabit = TrainingHabit(days: [1, 3], cue: "After work", minutes: 1_050, reminds: true)
+
+        #expect(!presenter.offersTrainingPlan)
+        #expect(presenter.trainingPlan?.title == "After work")
+        #expect(presenter.trainingPlan?.detail == "Mon and Wed, reminder on")
+        presenter.onTrainingPlanPressed(.when)
+        #expect(router.shown == ["setUp"])
     }
 }

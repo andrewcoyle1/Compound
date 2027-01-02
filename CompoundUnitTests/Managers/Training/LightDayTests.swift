@@ -43,6 +43,21 @@ struct LightDayTests {
         ), now: Self.now) == .easyRound)
     }
 
+    @Test("The plan's light lift is that workout too, and doing all of it outranks the plan")
+    func plan() {
+        func day(ask: LighterAsk?, _ deload: DeloadType = .none, round: Int = 2) -> LightDay? {
+            LightDay(templateId: "legs", round: round, mesocycle: block(deload), ask: ask, planned: [self.ask], now: Self.now)
+        }
+        var whole = ask
+        whole.isWhole = true
+        #expect(day(ask: nil) == .plan)
+        #expect(day(ask: nil, round: 3) == nil)
+        #expect(day(ask: ask) == .asked)
+        #expect(day(ask: whole) == nil)
+        let first = LighterAsk(day: Self.now, mesocycleId: "block", round: 1, templateId: "legs")
+        #expect(LightDay(templateId: "legs", round: 1, mesocycle: block(.start), ask: nil, planned: [first], now: Self.now) == .easyRound)
+    }
+
     @Test("It is kept on the phone, and forgotten at sign-out")
     func kept() async throws {
         let defaults = try #require(UserDefaults(suiteName: "LightDayTests"))

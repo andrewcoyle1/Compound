@@ -35,6 +35,8 @@ struct TodayRacePlan: Equatable {
     struct Note: Equatable {
         let title: String
         let detail: String
+        /// It is about the lighter workout, which has its own method note.
+        var isLight = false
     }
 
     let weekId: String
@@ -74,8 +76,15 @@ struct TodayRacePlan: Equatable {
         let lift = onToday.first { $0.session.kind == .lift }
         liftWaits = lift == nil
         let next = PlanDay.adding(1, to: today)
-        if lift?.session.effort == .light {
-            liftNote = Note(title: String(localized: "Keep today’s lift light"), detail: String(localized: "Your legs have other work this week."))
+        if let lift, lift.session.effort == .light {
+            // A sore spot or an illness makes a lift light as well, and then it isn't the week's work.
+            let isPlannedLight = week.week.week.sessions[lift.index].effort == .light
+            liftNote = Note(
+                title: String(localized: "A light lift in your plan today"),
+                detail: isPlannedLight
+                    ? String(localized: "Your plan eases off this week.") : String(localized: "Because of how you are this week."),
+                isLight: true
+            )
         } else if lift == nil, tomorrow?.matches.planned.contains(where: { $0.session.day == next && $0.session.kind == .lift }) == true {
             liftNote = Note(title: String(localized: "Lift tomorrow"), detail: String(localized: "The next workout in your program, as always."))
         } else {

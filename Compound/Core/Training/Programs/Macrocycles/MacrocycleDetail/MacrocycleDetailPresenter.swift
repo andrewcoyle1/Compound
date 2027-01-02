@@ -85,7 +85,7 @@ class MacrocycleDetailPresenter {
             router.showBlockEndView()
         case .nextWorkout:
             let delegate = WorkoutTemplateDetailDelegate(
-                nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, ask: interactor.lighterAsk
+                nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, light: interactor
             ) { [weak self] in
                 Task { @MainActor in self?.router.showWorkoutTrackerView() }
             }

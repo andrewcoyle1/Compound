@@ -35,6 +35,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
     private let mesocycleManager: MesocycleManager
     private let userManager: UserManager
     private let macrocycleManager: MacrocycleManager?
+    private let trainingPlanManager: TrainingPlanManager?
     private let stravaManager: StravaManager?
     private let logManager: LogManager
     /// Where the tracker keeps the exercise the user is on and the rests set by hand on a row.
@@ -55,6 +56,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
         mesocycleManager: MesocycleManager,
         userManager: UserManager,
         macrocycleManager: MacrocycleManager? = nil,
+        trainingPlanManager: TrainingPlanManager? = nil,
         stravaManager: StravaManager? = nil,
         logManager: LogManager = LogManager(services: []),
         screenStateStore: UserDefaults = ActiveWorkoutScreenState.appGroupStore,
@@ -73,6 +75,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
         self.mesocycleManager = mesocycleManager
         self.userManager = userManager
         self.macrocycleManager = macrocycleManager
+        self.trainingPlanManager = trainingPlanManager
         self.stravaManager = stravaManager
         self.logManager = logManager
         self.screenStateStore = screenStateStore
@@ -188,6 +191,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
             mesocycles: mesocycleManager,
             users: userManager,
             macrocycles: macrocycleManager,
+            trainingPlan: trainingPlanManager,
             strava: stravaManager,
             logger: logManager
         ))

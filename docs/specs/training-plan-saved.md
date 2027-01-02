@@ -160,7 +160,7 @@ Rules that hold throughout:
 
 `plan_weeks` gains one more optional field for the decline: `declined_on`, a day.
 
-**Lifting.** The plan only says which days are lifting days and whether a lift is full or light. What the lift is still comes from the program’s queue (`MesocycleSchedule`), unchanged. A light day shows as a note on the queue’s workout. The plan never reorders or skips the queue.
+**Lifting.** The plan only says which days are lifting days and whether a lift is full or light. What the lift is still comes from the program’s queue (`MesocycleSchedule`), unchanged. A light day makes the queue’s next workout lighter, by the one rule in `LightDay`. The plan never reorders or skips the queue.
 
 **Structure**, following the app’s rules (View, Presenter, Interactor, Manager):
 
@@ -266,6 +266,10 @@ The boards are on the page "The training plan's screens". What they and this des
 - **Today** opens on the planned swim, ride or run. On a day with no lift in the plan, the program's next workout stays on
   the ribbon, last, and the day doesn't open on it. It can still be done. A session done counts toward no checklist and no
   weekly goal yet. A race on the day itself has no stage of its own: the week shows it.
+- **A light lifting day really is lighter.** The program's next workout is cut that day as an easy round is: half the working
+  sets, 90% of the weight (`TrainingPlanManager.lightWorkouts`). It is worked out and never saved. An easy round, "Make it
+  lighter" and the plan never add up: a workout is cut once. Its page has "Do All of It", which holds for that day, and "Not
+  Feeling It?" still has ten minutes, another day and skipping. A lift left out of the week changes nothing in the program.
 - **"Not Today"** opens the days left in the week. Leaving a session out altogether is on the session's own page.
 - **Training** has one row above the library: to make a plan, or to see it. No board shows it.
 - **Changing the answers** starts "training now" from the last four weeks when at least four sessions were marked done in

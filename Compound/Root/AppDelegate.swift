@@ -109,6 +109,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             mesocycleManager: container.resolve(MesocycleManager.self)!,
             userManager: container.resolve(UserManager.self)!,
             macrocycleManager: container.resolve(MacrocycleManager.self),
+            trainingPlanManager: container.resolve(TrainingPlanManager.self),
             stravaManager: container.resolve(StravaManager.self),
             logManager: container.resolve(LogManager.self)!,
             openLogs: { [weak self] in await self?.builder.interactor.openKeptLogs() },

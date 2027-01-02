@@ -77,6 +77,70 @@ struct TrainingPlanManagerTests {
         #expect(manager.activePlan?.replacesPlanId == "plan-1")
     }
 
+    // MARK: - Light lifts
+
+    private var block: MesocycleSchedule.Run {
+        let days = ["upper", "legs"].map { id in
+            WorkoutTemplateModel(id: id, authorId: "me", name: id, exercises: [
+                WorkoutTemplateExercise(exercise: .mock, setTargets: [.standard(setNumber: 1)], setRestTimers: false)
+            ])
+        }
+        return MesocycleSchedule.Run(mesocycle: Mesocycle(
+            id: "block", authorId: "me", name: "Block", icon: "dumbbell", colour: "#FF0000", numMicrocycles: 4, workoutTemplates: days
+        ), startedAt: .distantPast)
+    }
+
+    private struct LightLift {
+        let key: String
+        let noon: Date
+        let monday: String
+        let index: Int
+    }
+
+    private func lightDay() throws -> LightLift {
+        for week in try #require(RacePlan(.mock)).weeks {
+            if let index = week.week.sessions.firstIndex(where: { $0.kind == .lift && $0.effort == .light }) {
+                let key = week.week.sessions[index].day
+                let midnight = try #require(Date(dayKey: key))
+                return LightLift(key: key, noon: midnight.addingTimeInterval(12 * 3600), monday: week.week.monday, index: index)
+            }
+        }
+        throw TrainingPlanManager.SaveError.noSuchPlan
+    }
+
+    @Test("A light lift lightens the program's next workout, and nothing after it is done")
+    func lightWorkouts() async throws {
+        let day = try lightDay()
+        let manager = await manager(plans: [.mock])
+        func today(_ sessions: [WorkoutSessionModel] = []) -> LighterAsk? {
+            manager.lightWorkouts(of: block, sessions: sessions, now: day.noon).first { Calendar.current.isDate($0.day, inSameDayAs: day.noon) }
+        }
+        #expect(today() == LighterAsk(day: day.noon, mesocycleId: "block", round: 1, templateId: "upper"))
+        let done = WorkoutSessionModel(
+            authorId: "me", name: "upper", workoutTemplateId: "upper", mesocycleId: "block",
+            dateCreated: day.noon.addingTimeInterval(-7200), endedAt: day.noon.addingTimeInterval(-3600), exercises: []
+        )
+        #expect(today([done])?.templateId == "upper")
+        #expect(today([done])?.round == 1)
+        // The evening before, it is tomorrow's.
+        #expect(manager.lightWorkouts(of: block, sessions: [], now: day.noon.addingTimeInterval(-86_400)).contains {
+            Calendar.current.isDate($0.day, inSameDayAs: day.noon)
+        })
+        #expect(manager.lightWorkouts(of: nil, sessions: [], now: day.noon).isEmpty)
+    }
+
+    @Test("A lift left out, a full one and a switched-off plan lighten nothing")
+    func nothingLighter() async throws {
+        let day = try lightDay()
+        let skipped = PlanWeekRecord(planId: "plan-1", userId: "me", monday: day.monday, skipped: [day.index])
+        let plan = try #require(RacePlan(.mock))
+        #expect(plan.hasLightLift(on: day.key, weeks: []))
+        #expect(!plan.hasLightLift(on: day.key, weeks: [skipped]))
+        #expect(!plan.hasLightLift(on: "2027-01-04", weeks: []))
+        #expect(!plan.hasLightLift(on: "2026-12-01", weeks: []))
+        #expect(await manager(plans: [.mock], isReleased: false).lightWorkouts(of: block, sessions: [], now: day.noon).isEmpty)
+    }
+
     @Test("With two active plans the newest is followed")
     func newestIsFollowed() async {
         let manager = await manager(plans: [

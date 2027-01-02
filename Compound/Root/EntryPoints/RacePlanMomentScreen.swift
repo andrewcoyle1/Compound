@@ -27,6 +27,8 @@ enum RacePlanMoment: String, CaseIterable {
     case proposal = "STARTSCREEN_RACEPLAN_PROPOSAL"
     case today = "STARTSCREEN_RACEPLAN_TODAY"
     case todayDone = "STARTSCREEN_RACEPLAN_TODAY_DONE"
+    case light = "STARTSCREEN_RACEPLAN_LIGHT"
+    case lightWorkout = "STARTSCREEN_RACEPLAN_LIGHT_WORKOUT"
     case training = "STARTSCREEN_RACEPLAN_TRAINING"
     case noRace = "STARTSCREEN_RACEPLAN_NO_RACE"
     case yearSummary = "STARTSCREEN_RACEPLAN_YEAR_SUMMARY"
@@ -77,12 +79,12 @@ struct RacePlanMomentScreen: View {
             if let delegate = RacePlanSample.session(for: moment, in: interactor) { one(delegate, interactor, core) }
         case .proposal:
             RacePlanProposalView(presenter: RacePlanProposalPresenter(interactor: interactor, router: core, now: now))
-        case .today, .todayDone:
-            today(builder, TodayPresenter(interactor: interactor, router: core, now: now))
+        case .today, .todayDone, .light:
+            today(builder, TodayPresenter(interactor: interactor, router: core, now: moment == .light ? { Date() } : now))
         case .shareBar, .shareRoad, .shareSports:
             share(interactor, core)
-        case .training:
-            builder.trainingView(delegate: TrainingDelegate(), router: router)
+        case .training, .lightWorkout:
+            training(interactor, builder)
         }
     }
 
@@ -115,10 +117,21 @@ struct RacePlanMomentScreen: View {
     private func today(_ builder: CoreBuilder, _ presenter: TodayPresenter) -> some View {
         TodayView(
             presenter: presenter,
-            delegate: TodayDelegate(opensOn: { if case .cardio = $0 { true } else { false } }),
+            delegate: TodayDelegate(opensOn: { if case .cardio = $0 { moment != .light } else { moment == .light && $0 == .workout } }),
             workoutStage: { builder.todaysWorkoutStage(router: router, delegate: $0) },
             weekCard: { builder.workoutStreakCardView(router: router, delegate: $0) }
         )
+    }
+
+    @ViewBuilder
+    private func training(_ interactor: CoreInteractor, _ builder: CoreBuilder) -> some View {
+        if moment == .training {
+            builder.trainingView(delegate: TrainingDelegate(), router: router)
+        } else if let delegate = WorkoutTemplateDetailDelegate(
+            nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions, light: interactor, onStart: { }
+        ) {
+            builder.workoutTemplateDetailView(router: router, delegate: delegate)
+        }
     }
 
     private func answers(_ interactor: CoreInteractor, _ core: CoreRouter) -> MakeRacePlanPresenter {
@@ -195,6 +208,36 @@ private enum RacePlanSample {
         for _ in 0..<50 where interactor.racePlan?.isForRace != false { try? await Task.sleep(for: .milliseconds(100)) }
     }
 
+    /// A plan with a light lift on the day it really is, because the workout's screens go by the phone's clock.
+    private static func startWithLightLift(in interactor: CoreInteractor) async {
+        let day = Date().dayKey
+        var answers = TrainingPlanRecord.mock.answers
+        answers.liftDays = Array(1...7)
+        answers.restDays = []
+        let plans = (0..<12).map { weeks in
+            let from = PlanDay.adding(-7 * weeks, to: PlanDay.monday(of: day))
+            return TrainingPlanRecord(
+                id: "plan-light", userId: TrainingPlanRecord.mock.userId, createdAt: Date(), from: from,
+                generator: TrainingPlanRecord.currentGenerator, status: .known(.active),
+                races: [PlanRace(day: PlanDay.adding(174, to: from), distance: .known(.half), priority: .known(.main))],
+                answers: answers, profile: TrainingPlanRecord.mock.profile, thresholds: TrainingPlanRecord.mock.thresholds
+            )
+        }
+        guard let plan = plans.first(where: { RacePlan($0)?.hasLightLift(on: day, weeks: []) == true }) else { return }
+        interactor.askForLighter(nil)
+        try? await interactor.startRacePlan(plan, on: day, because: .answers)
+        for _ in 0..<50 where interactor.racePlan?.record.id != plan.id { try? await Task.sleep(for: .milliseconds(100)) }
+    }
+
+    /// The moments with nothing trained yet.
+    private static func startApart(for moment: RacePlanMoment, in interactor: CoreInteractor) async {
+        if moment == .empty {
+            try? await interactor.endRacePlan(as: .abandoned, on: today)
+        } else {
+            await startWithLightLift(in: interactor)
+        }
+    }
+
     static func make(for moment: RacePlanMoment) async -> CoreInteractor {
         let interactor = CoreInteractor(container: DevPreview.shared.container())
         // Signing the sample in takes a moment.
@@ -203,8 +246,8 @@ private enum RacePlanSample {
         for _ in 0..<50 where !interactor.cardioSessions.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
         // Answered, so that Today doesn't ask over the picture.
         try? await interactor.setStreakReminder(isEnabled: false)
-        if moment == .empty {
-            try? await interactor.endRacePlan(as: .abandoned, on: today)
+        if [.empty, .light, .lightWorkout].contains(moment) {
+            await startApart(for: moment, in: interactor)
             return interactor
         }
         await startWithoutRace(for: moment, in: interactor)
@@ -240,4 +283,5 @@ private enum RacePlanSample {
 #Preview("An eased week") { RouterView { RacePlanMomentScreen(router: $0, moment: .eased) } }
 #Preview("A new plan") { RouterView { RacePlanMomentScreen(router: $0, moment: .proposal) } }
 #Preview("Sharing a week") { RouterView { RacePlanMomentScreen(router: $0, moment: .shareBar) } }
+#Preview("A light lift") { RouterView { RacePlanMomentScreen(router: $0, moment: .light) } }
 #Preview("Today") { RouterView { RacePlanMomentScreen(router: $0, moment: .today) } }

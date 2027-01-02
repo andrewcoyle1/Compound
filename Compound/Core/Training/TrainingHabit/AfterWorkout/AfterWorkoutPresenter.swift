@@ -52,12 +52,7 @@ final class AfterWorkoutPresenter {
         self.router = router
         after = delegate.after
         breakUntil = interactor.breakUntil
-        isLighterDay = delegate.after.session.isDeload == true && interactor.lighterAsk.map { ask in
-            ask.covers(
-                templateId: delegate.after.session.workoutTemplateId ?? "", round: ask.round,
-                mesocycleId: delegate.after.session.mesocycleId, now: delegate.after.session.dateCreated
-            )
-        } == true
+        isLighterDay = interactor.wasLighterForItsDay(delegate.after.session)
     }
 
     var step: AfterWorkout.Step { after.steps[place] }

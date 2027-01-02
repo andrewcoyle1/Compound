@@ -72,7 +72,7 @@ extension MethodInfo {
     static let lighterDay = MethodInfo(
         id: "training.lighterDay",
         title: "A Lighter Day",
-        summary: "When you pick Make it lighter, that day's workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next time is the full workout. Lifters and coaches cut sets and effort in the same way when they plan an easier week.",
+        summary: "When you pick Make it lighter, or your training plan has a light lift that day, the workout keeps about half its working sets (half, rounded up, so 4 becomes 2 and 3 becomes 2) at 90% of the planned weight, rounded to the nearest weight your equipment makes, and a step lighter where that would be the planned weight. Reps and warm-ups stay. It counts as one workout toward your week. It never lowers your next weights and isn't used for your usual time, so the next full workout carries on where you were. Lifters and coaches cut sets and effort in the same way when they plan an easier week.",
         formula: """
         sets kept = max(1, ⌈planned working sets × 0.5⌉)
         weight = planned weight × 0.90, rounded to the nearest the equipment makes below the plan
@@ -82,7 +82,7 @@ extension MethodInfo {
         time = usual time × sets kept ÷ planned sets
         """,
         limitations: "The sources describe easier weeks that were planned ahead, not one day picked on the spot, and no trial has tested that. Many lighter days in a row are simply less training.",
-        ownChoices: "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices.",
+        ownChoices: "Using the easier week's cut for a single day, half the sets, 90% of the weight and counting it as a whole workout toward your week are Compound's own choices. So is keeping lifts light in a training plan's easier weeks, in the last weeks before a race and in a week with a sore spot.",
         citations: [.rogerson2024, .bell2022]
     )
 

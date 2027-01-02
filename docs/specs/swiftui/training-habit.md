@@ -16,7 +16,8 @@ Approved by the owner as drawn, 1 Jan 2027. Training only: calories and weight a
   kept. "Not Feeling It?" on Today offers it first. It doesn't start the workout, and "Do All of It" undoes it. The
   workout is stored as `is_deload`, so it counts toward the week and progression reads past it. Why it is light is kept
   on the phone and never sent. `LightDay` is the one answer to whether a workout is light, for Today, every Start
-  button, the widgets and the reminders. A new reason is a case there.
+  button, Siri, the widgets and the reminders. A new reason is a case there. The training plan's light lifts are one
+  (`docs/specs/training-plan-saved.md`).
 - **A short night** is one line over the workout on Today: under 6 hours asleep and an hour under the usual, the middle of
   the last 28 nights with at least 14. It changes nothing in the workout. It doesn't show on a rest day, after training,
   before 4 am, over a workout already made lighter, or when no sleep was found, which is never said. Under 2 hours is read

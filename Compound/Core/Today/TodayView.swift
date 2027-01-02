@@ -111,7 +111,10 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
             TodayPlanWeekPlate(content: today) { presenter.onRacePlanWeekPressed(today) }
                 .settles(0)
             if let note = today.liftNote, presenter.hasActiveMesocycle {
-                ProgressNote(symbol: Symbol.workout, title: note.title, detail: note.detail)
+                ProgressNote(
+                    symbol: note.isLight ? Symbol.lighter : Symbol.workout, title: note.title, detail: note.detail,
+                    method: note.isLight ? .lighterDay : nil
+                )
                     .settles(1)
             }
         }

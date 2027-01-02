@@ -13,6 +13,6 @@ test('a night is short only under six hours, and an hour under the usual', () =>
 
 test('each minute asleep counts once', () => {
   for (const { name, input, expected } of cases.minutesAsleep!) {
-    assertMatches(minutesAsleep(input.spans, input.from, input.to), expected, name);
+    assertMatches(minutesAsleep(input.spans, input.start, input.end), expected, name);
   }
 });

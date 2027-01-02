@@ -28,22 +28,11 @@ private struct Fixture: Decodable {
     struct Span: Decodable {
         let start: Double
         let end: Double
-
-        enum CodingKeys: String, CodingKey {
-            case start = "from"
-            case end = "to"
-        }
     }
     struct Spans: Decodable {
         let spans: [Span]
         let start: Double
         let end: Double
-
-        enum CodingKeys: String, CodingKey {
-            case spans
-            case start = "from"
-            case end = "to"
-        }
     }
 
     let shortNight: [Case<Nights, Finding>]

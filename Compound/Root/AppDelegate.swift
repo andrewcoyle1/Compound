@@ -69,8 +69,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     /// No push address, no Apple Health session and no logging from the Lock Screen without the yes.
     private func followDataPermission(application: UIApplication, container: DependencyContainer) {
+        var isLaunch = true
         container.resolve(DataPermissionManager.self)?.follow { [weak self] mayKeepData in
             self?.setReceivesPush(mayKeepData, application: application)
+            self?.followWhatsNew(mayKeepData: mayKeepData, hadTheApp: isLaunch, container: container)
             if mayKeepData {
                 self?.registerLiveActivityIntentHandler(container: container)
                 self?.restoreActiveWorkout(container: container)
@@ -80,6 +82,22 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                 #endif
             }
         }
+        isLaunch = false
+    }
+
+    /// Somebody who had said yes before this launch had the app already, and is told what changed in it. Whoever says yes
+    /// now is new. The Mock scheme has neither news nor tips, unless a `WhatsNewMoment` opens them.
+    private func followWhatsNew(mayKeepData: Bool, hadTheApp: Bool, container: DependencyContainer) {
+        #if !MOCK
+        guard !Utilities.isUITesting else { return }
+        if mayKeepData {
+            container.resolve(WhatsNewManager.self)?.begin(hadTheApp: hadTheApp)
+            AppTips.start()
+        } else {
+            // Signed out: whoever comes next is not told of it.
+            container.resolve(WhatsNewManager.self)?.markTold()
+        }
+        #endif
     }
 
     /// Siri and Shortcuts reach the app through this interactor (see `AppIntentsBridge`). The

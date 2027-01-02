@@ -37,6 +37,7 @@ struct SettingChangerTests {
         func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { record("food") }
         func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) { record("burn") }
         func showTrainingOnlyView() { record("trainingOnly") }
+        func showWhatsNewVersionsView() { record("whatsNew") }
         func showUnsentWorkView(delegate: UnsentWorkDelegate) { record("unsent") }
         func showYourPlanView(delegate: YourPlanDelegate) { record("plan") }
         func showShareSheet(items: [Any]) { record("share") }

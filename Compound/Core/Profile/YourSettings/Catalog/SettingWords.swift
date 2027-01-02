@@ -118,6 +118,7 @@ extension SettingPlace {
 
     private var appWords: String {
         switch self {
+        case .whatsNew: String(localized: "changes, news, update, updates, version, release, features", comment: "Search words for What's New, separated by commas.")
         case .connections: String(localized: "health, healthkit, strava, watch, apple watch, sync, integration, steps, sleep, night, garmin, import, link", comment: "Search words for Connections, separated by commas.")
         case .siri: String(localized: "voice, hey, shortcut, shortcuts, speak, talk", comment: "Search words for Siri, separated by commas.")
         case .coach: String(localized: "ai, history, conversation, questions", comment: "Search words for Your chats, separated by commas.")

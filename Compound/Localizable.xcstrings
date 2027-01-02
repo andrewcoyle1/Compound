@@ -1679,6 +1679,26 @@
         }
       }
     },
+    "%@, and %lld more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ y %2$lld más"
+          }
+        }
+      }
+    },
+    "%@, and before it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ y las anteriores"
+          }
+        }
+      }
+    },
     "%@, and it counts" : {
       "localizations" : {
         "es" : {
@@ -1975,6 +1995,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, la mejor del día"
+          }
+        }
+      }
+    },
+    "%@, the one you have" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, la que tienes"
           }
         }
       }
@@ -4990,6 +5020,46 @@
         }
       }
     },
+    "%lld smaller changes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld smaller change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld smaller changes"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cambio más pequeño"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cambios más pequeños"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld spare weeks" : {
       "localizations" : {
         "en" : {
@@ -6722,6 +6792,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un día más ligero la llena como cualquier otro."
+          }
+        }
+      }
+    },
+    "A lighter day still counts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más ligero también cuenta"
           }
         }
       }
@@ -11222,6 +11302,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambia quién ve este entrenamiento"
+          }
+        }
+      }
+    },
+    "changes, news, update, updates, version, release, features" : {
+      "comment" : "Search words for What's New, separated by commas.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cambios, noticias, actualización, actualizaciones, versión, funciones"
           }
         }
       }
@@ -19777,6 +19868,16 @@
         }
       }
     },
+    "How to Add It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo añadirlo"
+          }
+        }
+      }
+    },
     "how we work it out" : {
       "localizations" : {
         "es" : {
@@ -20247,6 +20348,16 @@
         }
       }
     },
+    "in this version, and before it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en esta versión y en las anteriores"
+          }
+        }
+      }
+    },
     "In training" : {
       "localizations" : {
         "es" : {
@@ -20453,6 +20564,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambió más de lo que varían tus propias semanas. No se cuentan las semanas con menos de 4 días de pasos."
+          }
+        }
+      }
+    },
+    "It offers a meal once you've had it three times." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece una comida cuando la has tomado tres veces."
           }
         }
       }
@@ -22027,6 +22148,16 @@
         }
       }
     },
+    "Keep this one to yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda este solo para ti"
+          }
+        }
+      }
+    },
     "Keep what you logged" : {
       "localizations" : {
         "es" : {
@@ -23189,6 +23320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar estiramiento"
+          }
+        }
+      }
+    },
+    "Log this from your Home Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra esto desde la pantalla de inicio"
           }
         }
       }
@@ -28499,6 +28640,16 @@
         }
       }
     },
+    "Open Social" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Social"
+          }
+        }
+      }
+    },
     "Open the Plan" : {
       "localizations" : {
         "es" : {
@@ -31811,6 +31962,16 @@
         }
       }
     },
+    "Search for Compound and swipe to What's Next." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca Compound y desliza hasta Qué sigue."
+          }
+        }
+      }
+    },
     "Search or describe" : {
       "localizations" : {
         "es" : {
@@ -33104,6 +33265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "desde el %@, toca cuando vuelva a funcionar"
+          }
+        }
+      }
+    },
+    "Since you last updated" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde tu última actualización"
           }
         }
       }
@@ -35358,6 +35529,16 @@
         }
       }
     },
+    "Tap Add Widget, then Done." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Añadir widget y luego OK."
+          }
+        }
+      }
+    },
     "Tap any number to fix it" : {
       "localizations" : {
         "es" : {
@@ -35374,6 +35555,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "toca lo que quieras cambiar"
+          }
+        }
+      }
+    },
+    "Tap Edit, then Add Widget." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Editar y luego Añadir widget."
           }
         }
       }
@@ -35554,6 +35745,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vibración al acabar el descanso"
+          }
+        }
+      }
+    },
+    "Tap “Friends See It”. It still counts toward your week and your records." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca «La ven tus amigos». Sigue contando para tu semana y tus récords."
+          }
+        }
+      }
+    },
+    "Tap “Not Feeling It?” for half the sets and 10% less weight." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca «¿Sin ganas?» para hacer la mitad de las series con un 10% menos de peso."
           }
         }
       }
@@ -38998,6 +39209,16 @@
         }
       }
     },
+    "Touch and hold an empty part of your Home Screen." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada una zona vacía de la pantalla de inicio."
+          }
+        }
+      }
+    },
     "Touch and hold to delete" : {
       "localizations" : {
         "es" : {
@@ -41954,6 +42175,16 @@
         }
       }
     },
+    "What's New" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades"
+          }
+        }
+      }
+    },
     "What's Next" : {
       "localizations" : {
         "es" : {
@@ -44282,6 +44513,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has hecho %1$@ esta semana, así que has alcanzado tu objetivo de %2$lld."
+          }
+        }
+      }
+    },
+    "You've had it %@ times. The What's Next widget logs it in one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La has tomado %@ veces. El widget Qué sigue la registra con un toque."
           }
         }
       }

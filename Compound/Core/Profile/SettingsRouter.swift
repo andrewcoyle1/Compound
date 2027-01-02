@@ -32,6 +32,7 @@ protocol SettingsRouter: SettingChangerRouter, ShareSheetRouter, YourPlanEntryRo
     func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate)
     func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate)
     func showTrainingOnlyView()
+    func showWhatsNewVersionsView()
     func showUnsentWorkView(delegate: UnsentWorkDelegate)
 }
 

@@ -12,7 +12,7 @@ import UIKit
 /// and data/services, supporting HealthKit session handling, local persistence, notifications,
 /// user event tracking, rest timing, preferences, and history management.
 @MainActor
-protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceResolving {
+protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceResolving, TipOffering {
 
     // MARK: - User and Session Properties
 

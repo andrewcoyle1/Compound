@@ -100,6 +100,14 @@ extension WorkoutTrackerView {
     }
 
     var allDoneButtons: some View {
+        VStack(spacing: Spacing.m) {
+            if presenter.showsPrivateTip { TipPlate(tip: PrivateWorkoutTip(), pointsAt: .trailingHalf) }
+            allDonePair
+        }
+        .task { await presenter.updatePrivateTip() }
+    }
+
+    private var allDonePair: some View {
         PlateButtonPair {
             Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
             if presenter.canKeepPrivate {

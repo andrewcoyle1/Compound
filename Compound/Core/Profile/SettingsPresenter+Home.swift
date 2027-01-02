@@ -45,6 +45,7 @@ extension SettingsPresenter {
         case .subscription: subscriptionStatus
         case .goal: weightGoalStatus
         case .signOut: String(localized: "signed in with \(signInMethod)")
+        case .whatsNew: whatsNewDetail ?? place.detail
         default: place.detail
         }
     }
@@ -61,7 +62,7 @@ extension SettingsPresenter {
         switch place.group {
         case .you, .yours, .people: openAccount(place)
         case .train, .eat: openScreen(place)
-        case .app: openApp(place)
+        case .app: if place == .whatsNew { router.showWhatsNewVersionsView() } else { openApp(place) }
         }
     }
 

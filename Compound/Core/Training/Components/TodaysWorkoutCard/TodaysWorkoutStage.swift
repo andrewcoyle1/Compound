@@ -78,10 +78,16 @@ struct TodaysWorkoutStage: View {
                     ShortNightLine(night: night) { presenter.onShortNightPressed(night) }
                     PlateButtonPair { startButtons }
                 }
+            } else if presenter.showsLighterTip {
+                VStack(spacing: Spacing.m) {
+                    TipPlate(tip: LighterDayTip(), pointsAt: .trailingButton)
+                    PlateButtonPair { startButtons }
+                }
             } else {
                 startButtons
             }
         }
+        .onChange(of: presenter.isLighterTipDue, initial: true) { presenter.updateLighterTip() }
     }
 
     @ViewBuilder private var startButtons: some View {
